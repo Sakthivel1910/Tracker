@@ -218,12 +218,12 @@
     {
       "id": "t1",
       "text": "Soak 1/2 cup Green Gram + Chickpeas at 9:00 PM",
-      "done": true
+      "done": false
     },
     {
       "id": "t2",
       "text": "Batch roast & grind Pumpkin + Sunflower + Flax seeds",
-      "done": true
+      "done": false
     },
     {
       "id": "t3",
