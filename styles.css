@@ -108,8 +108,8 @@ html, body {
 .quick-add-orb {
   width: 38px; height: 38px;
   border-radius: 50%;
-  border: 1px solid rgba(186, 240, 228, 0.42);
-  background: radial-gradient(circle at 30% 30%, rgba(167, 243, 208, 0.42), rgba(15, 118, 110, 0.26));
+  border: 1px solid rgba(186, 240, 228, 0.56);
+  background: radial-gradient(circle at 30% 30%, rgba(167, 243, 208, 0.58), rgba(15, 118, 110, 0.36));
   backdrop-filter: blur(12px);
   color: #F2F7F1;
   display: grid; place-items: center;
@@ -118,10 +118,14 @@ html, body {
   line-height: 1;
   cursor: pointer;
   margin-bottom: 16px;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 4px 14px rgba(0, 25, 25, 0.16);
-  transition: transform 0.2s ease, background 0.25s ease;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.52), 0 0 20px rgba(45, 212, 191, 0.52), 0 0 38px rgba(56, 189, 248, 0.24);
+  transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
 }
-.quick-add-orb:hover { transform: scale(1.06); background: radial-gradient(circle at 30% 30%, rgba(167, 243, 208, 0.56), rgba(15, 118, 110, 0.36)); }
+.quick-add-orb:hover {
+  transform: scale(1.08);
+  background: radial-gradient(circle at 30% 30%, rgba(167, 243, 208, 0.72), rgba(15, 118, 110, 0.46));
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.65), 0 0 26px rgba(45, 212, 191, 0.72), 0 0 48px rgba(56, 189, 248, 0.35);
+}
 
 .nav-list {
   display: flex;
@@ -403,17 +407,19 @@ html, body {
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 .day-node.active .day-liquid-ring {
-  border-color: rgba(236, 253, 245, 0.72);
-  box-shadow: 0 0 10px rgba(154, 231, 209, 0.28), inset 0 0 4px rgba(255, 255, 255, 0.22);
+  border-color: rgba(224, 242, 254, 0.85);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.48), inset 0 0 5px rgba(255, 255, 255, 0.32);
 }
-.day-node.active .day-node-lbl { color: #ffffff; }
+.day-node.active .day-node-lbl { color: #ffffff; text-shadow: 0 0 8px rgba(125, 211, 252, 0.65); }
 .day-node.has-progress .day-liquid-ring {
-  border-color: rgba(122, 212, 189, 0.56);
+  border-color: rgba(125, 211, 252, 0.78);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.38);
 }
 .day-liquid-fill {
   position: absolute;
-  left: -10%; right: -10%; bottom: 0;
-  background: linear-gradient(180deg, rgba(134, 239, 172, 0.34), rgba(74, 222, 128, 0.22));
+  left: -12%; right: -12%; bottom: 0;
+  background: linear-gradient(180deg, rgba(125, 211, 252, 0.82) 0%, rgba(56, 189, 248, 0.86) 52%, rgba(2, 132, 199, 0.92) 100%);
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.65), 0 0 14px rgba(56, 189, 248, 0.55);
   transition: height 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   border-radius: 42% 45% 0 0;
 }
@@ -422,11 +428,12 @@ html, body {
   z-index: 2;
   width: 12px;
   height: 12px;
-  stroke: #b4f7df;
+  stroke: #f0f9ff;
   fill: none;
-  stroke-width: 2.2;
+  stroke-width: 2.3;
   stroke-linecap: round;
   stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px rgba(125, 211, 252, 0.95));
   opacity: 0;
   transition: opacity 0.25s ease;
 }
@@ -568,9 +575,9 @@ html, body {
   100% { transform: scale(1.08); opacity: 0; }
 }
 .habit-card.done {
-  border-color: rgba(186, 240, 228, 0.28);
-  background: radial-gradient(circle at 86% 84%, var(--h-tint) 0%, rgba(255, 255, 255, 0.045) 74%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 25, 25, 0.16);
+  border-color: rgba(186, 240, 228, 0.38);
+  background: radial-gradient(circle at 86% 84%, var(--h-tint) 0%, rgba(255, 255, 255, 0.055) 74%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28), 0 0 20px var(--h-tint), 0 6px 18px rgba(0, 25, 25, 0.16);
 }
 
 .habit-top {
@@ -604,20 +611,23 @@ html, body {
   position: absolute;
   left: -30%; right: -30%; bottom: 0;
   height: 0%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, var(--h-color, #7ad4bd) 68%);
-  opacity: 0.78;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, var(--h-color, #7ad4bd) 68%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55), 0 0 12px var(--h-color, #7ad4bd);
+  opacity: 0.88;
   border-radius: 40% 42% 0 0;
   transition: height 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .habit-card.done .liquid-cb,
-.task-item.done .liquid-cb {
-  border-color: rgba(255, 255, 255, 0.65);
-  box-shadow: 0 0 12px var(--h-tint, rgba(122, 212, 189, 0.35)), inset 0 1px 2px rgba(255, 255, 255, 0.45);
+.task-item.done .liquid-cb,
+.week-task-row.done .liquid-cb {
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 0 16px var(--h-tint, rgba(122, 212, 189, 0.55)), 0 0 8px rgba(255, 255, 255, 0.30), inset 0 1px 2px rgba(255, 255, 255, 0.55);
 }
 .habit-top,
 .habit-bottom { position: relative; z-index: 2; }
 .habit-card.done .liquid-cb-fill,
-.task-item.done .liquid-cb-fill {
+.task-item.done .liquid-cb-fill,
+.week-task-row.done .liquid-cb-fill {
   height: 112%;
   animation: liquidMeniscusWobble 0.65s ease-out;
 }
@@ -638,11 +648,13 @@ html, body {
   stroke-linejoin: round;
   stroke-dasharray: 20;
   stroke-dashoffset: 20;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 8px var(--h-color, #7ad4bd));
   opacity: 0;
   transition: stroke-dashoffset 0.34s ease 0.16s, opacity 0.2s ease;
 }
 .habit-card.done .liquid-cb-tick,
-.task-item.done .liquid-cb-tick {
+.task-item.done .liquid-cb-tick,
+.week-task-row.done .liquid-cb-tick {
   stroke-dashoffset: 0;
   opacity: 1;
 }
@@ -881,21 +893,25 @@ html[data-cycle="day"] .glass-rim {
   display: block;
 }
 
-/* Reference Soft Rolling-Hill Sky Timeline */
+/* Reference Soft Rolling-Hill Radiant Sunlight Sky Timeline */
 .sky-timeline {
   position: relative;
   height: 134px;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: linear-gradient(90deg,
-    #453c6c 0%,
-    #a8c4dd 16%,
-    #d5e6f2 36%,
-    #f6e7d4 54%,
-    #dba38e 70%,
-    #7b5888 84%,
-    #25234a 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    radial-gradient(circle at 38% 18%, rgba(254, 240, 138, 0.88) 0%, rgba(253, 224, 71, 0.38) 18%, rgba(251, 191, 36, 0.10) 42%, transparent 62%),
+    linear-gradient(125deg, transparent 22%, rgba(254, 249, 195, 0.26) 36%, transparent 48%, rgba(254, 240, 138, 0.18) 58%, transparent 72%),
+    linear-gradient(90deg,
+      #43386a 0%,
+      #8ab8dc 15%,
+      #cae5f6 34%,
+      #fef3c7 52%,
+      #f6ad7b 69%,
+      #7c568c 84%,
+      #1e1b4b 100%);
+  border: 1px solid rgba(254, 240, 138, 0.28);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.38), 0 0 24px rgba(253, 224, 71, 0.14);
 }
 
 .sky-timeline::after {
@@ -903,7 +919,7 @@ html[data-cycle="day"] .glass-rim {
   position: absolute;
   left: 0; right: 0; bottom: 0;
   height: 36px;
-  background: linear-gradient(90deg, #4b8259 0%, #5b9365 45%, #466e56 75%, #2b2f52 100%);
+  background: linear-gradient(90deg, #4b8259 0%, #64a36e 45%, #467858 75%, #2b2f52 100%);
   clip-path: polygon(0 45%, 18% 22%, 38% 36%, 58% 18%, 78% 34%, 100% 24%, 100% 100%, 0 100%);
 }
 
@@ -1113,6 +1129,11 @@ html[data-cycle="day"] .glass-rim {
   border-radius: var(--glass-radius);
   overflow: hidden;
   box-shadow: inset 0 1px 1px var(--glass-highlight), 0 4px 20px var(--glass-shadow);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.week-day-card.is-monday {
+  border-color: rgba(147, 197, 253, 0.52);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 0 28px rgba(59, 130, 246, 0.38), 0 8px 24px rgba(0, 20, 25, 0.22);
 }
 .week-day-head {
   padding: 13px 16px;
@@ -1121,6 +1142,7 @@ html[data-cycle="day"] .glass-rim {
   justify-content: space-between;
   align-items: center;
   font-weight: 700;
+  box-shadow: 0 4px 18px rgba(59, 130, 246, 0.22);
 }
 .week-day-tasks { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .week-task-row {
@@ -1132,10 +1154,17 @@ html[data-cycle="day"] .glass-rim {
   border-radius: 10px;
   font-size: 12px;
   background: rgba(255,255,255,0.03);
-  border: 1px solid var(--border-card);
+  border: 1px solid var(--glass-border);
   cursor: pointer;
+  transition: all 0.22s ease;
 }
-.week-task-row.done { opacity: 0.72; text-decoration: line-through; }
+.week-task-row.done {
+  opacity: 1;
+  text-decoration: none;
+  background: linear-gradient(135deg, rgba(125, 211, 252, 0.14), rgba(56, 189, 248, 0.06));
+  border-color: rgba(125, 211, 252, 0.44);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.24);
+}
 
 /* Profile & Goals */
 .profile-layout {
@@ -1205,11 +1234,34 @@ th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; let
   gap: 12px;
   padding: 14px 16px;
   border-radius: var(--glass-radius);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.075), rgba(12, 38, 38, 0.16));
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(12, 42, 52, 0.20));
   backdrop-filter: blur(var(--glass-blur)) saturate(125%);
-  border: 1px solid var(--glass-border);
+  border: 1px solid rgba(125, 211, 252, 0.24);
   box-shadow: inset 0 1px 1px var(--glass-highlight), 0 4px 20px var(--glass-shadow);
   cursor: pointer;
+  transition: all 0.24s ease;
+}
+.buy-card.bought {
+  border-color: rgba(125, 211, 252, 0.44);
+  box-shadow: inset 0 1px 1px rgba(186, 230, 253, 0.30), 0 0 20px rgba(56, 189, 248, 0.22);
+}
+.buy-status-btn {
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid rgba(186, 230, 253, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--glass-text);
+  transition: all 0.22s ease;
+}
+.buy-status-btn.ready {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(16, 185, 129, 0.28));
+  border-color: rgba(125, 211, 252, 0.72);
+  color: #f0f9ff;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45);
 }
 .buy-badge {
   font-size: 11px;
@@ -1251,7 +1303,14 @@ th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; let
 .bar-fill {
   height: 100%;
   border-radius: 999px;
+  box-shadow: 0 0 12px var(--bar-glow, rgba(122, 212, 189, 0.55));
   transition: width 0.4s ease;
+}
+.systems-glow-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-bottom: 10px;
 }
 
 .wo-input {
@@ -1345,12 +1404,18 @@ th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; let
 .btn-mini-add {
   width: 30px; height: 30px;
   border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.16);
-  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(186, 240, 228, 0.48);
+  background: radial-gradient(circle at 30% 30%, rgba(167, 243, 208, 0.34), rgba(15, 118, 110, 0.22));
   color: var(--text-main);
   font-size: 18px;
   cursor: pointer;
   display: grid; place-items: center;
+  box-shadow: 0 0 16px rgba(45, 212, 191, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-mini-add:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 22px rgba(45, 212, 191, 0.70), inset 0 1px 1px rgba(255, 255, 255, 0.6);
 }
 .tasks-list { display: flex; flex-direction: column; gap: 7px; }
 .task-item {

@@ -547,8 +547,8 @@
       const done = state.checks[di].filter(Boolean).length;
       const prot = getDayProtein(di);
       return `
-        <div class="week-day-card">
-          <div class="week-day-head" style="background:${d.color}">
+        <div class="week-day-card ${di === 0 ? "is-monday" : ""}" style="--day-color:${d.color}">
+          <div class="week-day-head" style="background:linear-gradient(135deg, ${d.color}dd, ${d.color}99)">
             <span>${d.name} • ${d.focus}</span>
             <span>${done}/12 • ${prot}g/${calc.proteinGoal}g</span>
           </div>
@@ -557,8 +557,11 @@
               const ok = state.checks[di][ti];
               return `
                 <div class="week-task-row ${ok ? "done" : ""}" data-toggle-day="${di}" data-toggle-task="${ti}">
-                  <span><strong>${t.time}</strong> — ${t.title}</span>
-                  <span>${ok ? "✅" : "⬜"}</span>
+                  <span class="week-task-label"><strong>${t.time}</strong> — ${t.title}</span>
+                  <span class="liquid-cb week-cb" style="--h-color:${d.color};--h-tint:${d.color}66">
+                    <span class="liquid-cb-fill"></span>
+                    <svg class="liquid-cb-tick" viewBox="0 0 16 16"><polyline points="3.5 8.5 6.8 11.8 12.8 4.8"/></svg>
+                  </span>
                 </div>`;
             }).join("")}
           </div>
@@ -569,7 +572,9 @@
   function renderProfileTab() {
     const p = state.profile;
     const calc = calcProfile();
+    const userName = (p.name && String(p.name).trim()) || "Sakthi";
     document.getElementById("profileForm").innerHTML = `
+      <label style="grid-column:span 2">Name<input type="text" data-prof="name" value="${userName}" placeholder="Your name" /></label>
       <label>Age (Years)<input type="number" data-prof="age" value="${p.age}" min="14" max="90" /></label>
       <label>Sex
         <select data-prof="sex">
@@ -625,13 +630,13 @@
       const fc = DATA.foodColors[item.fkey];
       const ok = state.buying[idx];
       return `
-        <div class="buy-card" data-buy-idx="${idx}">
+        <div class="buy-card ${ok ? "bought" : ""}" style="--buy-color:${fc.color}" data-buy-idx="${idx}">
           <div>
-            <span class="buy-badge" style="background:${fc.color}">${item.group}</span>
+            <span class="buy-badge" style="background:linear-gradient(135deg, ${fc.color}, #0ea5e9)">${item.group}</span>
             <div style="font-weight:700;font-size:13.5px;margin-bottom:4px">${item.items}</div>
             <div style="font-size:12px;color:var(--text-muted)">${item.role} • ${item.rule}</div>
           </div>
-          <span class="badge-soft">${ok ? "Ready ✓" : "Buy"}</span>
+          <button type="button" class="buy-status-btn ${ok ? "ready" : "pending"}">${ok ? "✦ Ready ✓" : "Mark Ready"}</button>
         </div>`;
     }).join("");
 
@@ -641,14 +646,47 @@
 
   function renderSystemsTab() {
     const stats = computeWeeklyStats();
-    const renderBars = (list) => list.map(x => `
+    const renderGlowGraph = (list, uid) => {
+      const w = 520, h = 148, padL = 14, padR = 14, padT = 18, padB = 28;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const step = plotW / Math.max(1, list.length);
+      const bw = Math.min(26, step * 0.56);
+      const pts = list.map((x, i) => {
+        const cx = padL + step * i + step * 0.5;
+        const val = Math.max(0.04, Math.min(1, x.pct));
+        const bh = val * plotH;
+        const cy = padT + plotH - bh;
+        return { cx, cy, bh, bw, pct: Math.round(x.pct * 100), color: x.color, short: x.label.split(" ")[0].slice(0, 6) };
+      });
+      const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(" ");
+      return `
+        <svg class="systems-glow-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Glowing progress graph">
+          <defs>
+            <filter id="sysBloom-${uid}" x="-35%" y="-35%" width="170%" height="170%">
+              <feGaussianBlur stdDeviation="3.4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+          ${pts.map(p => `
+            <rect x="${(p.cx - p.bw / 2).toFixed(1)}" y="${padT}" width="${p.bw.toFixed(1)}" height="${plotH}" rx="6" fill="rgba(255,255,255,0.04)"/>
+            <rect x="${(p.cx - p.bw / 2).toFixed(1)}" y="${p.cy.toFixed(1)}" width="${p.bw.toFixed(1)}" height="${p.bh.toFixed(1)}" rx="6" fill="${p.color}" opacity="0.88" filter="url(#sysBloom-${uid})"/>
+            <text x="${p.cx.toFixed(1)}" y="${(p.cy - 5).toFixed(1)}" text-anchor="middle" fill="#e2f2ec" font-size="9" font-weight="700">${p.pct}%</text>
+            <text x="${p.cx.toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="rgba(226,242,236,0.75)" font-size="8.5" font-weight="600">${p.short}</text>
+          `).join("")}
+          <path d="${linePath}" fill="none" stroke="rgba(186,240,228,0.65)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#sysBloom-${uid})"/>
+        </svg>`;
+    };
+
+    const renderBars = (list, uid = null) => (uid ? renderGlowGraph(list, uid) : "") + list.map(x => `
       <div>
         <div class="bar-row-top"><span>${x.label}</span><span>${Math.round(x.pct * 100)}%</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.pct * 100)}%;background:${x.color}"></div></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.pct * 100)}%;background:${x.color};--bar-glow:${x.color}"></div></div>
       </div>`).join("");
 
     document.getElementById("systemsBars").innerHTML = renderBars(
-      DATA.systems.map((s, i) => ({ label: s.name, pct: stats.sysScores[i], color: s.color }))
+      DATA.systems.map((s, i) => ({ label: s.name, pct: stats.sysScores[i], color: s.color })),
+      "sys"
     );
 
     const foodKeys = Object.keys(DATA.foodColors);
@@ -662,7 +700,7 @@
         done = DATA.days.filter((_, di) => state.checks[di][fk === "milk_curd" ? 2 : 4]).length;
       }
       return { label: DATA.foodColors[fk].name, pct: total ? done / total : 0, color: DATA.foodColors[fk].color };
-    }));
+    }), "food");
 
     document.getElementById("vitaminsBars").innerHTML = renderBars(
       DATA.vitamins.map((v, i) => ({ label: `${v.name} (${v.rda})`, pct: stats.vitScores[i], color: "#8b5cf6" }))
@@ -905,7 +943,7 @@
     const profEl = e.target.closest("[data-prof]");
     if (profEl) {
       const key = profEl.dataset.prof;
-      state.profile[key] = profEl.tagName === "SELECT" ? profEl.value : Number(profEl.value);
+      state.profile[key] = (profEl.tagName === "SELECT" || profEl.type === "text") ? profEl.value : Number(profEl.value);
       saveState();
       renderProfileTab();
       renderDashboard();
