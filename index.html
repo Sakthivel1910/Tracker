@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanctuary — Personal Health &amp; Protein Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Permanent Continuous Lotus Pond Backdrop (mounted independently behind every page & glass surface) -->
+  <div class="pond-backdrop" id="pondBackdrop" aria-hidden="true">
+    <canvas class="pond-gl-canvas" id="heroGlCanvas"></canvas>
+    <div class="hero-canvas hidden" id="heroCanvas">
+      <img class="hero-static-fallback" src="assets/lotus-pond/original-reference.jpg" alt="" />
+    </div>
+  </div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <div class="app-shell">
+    <!-- Floating Vertical Pill Sidebar -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <button class="quick-add-orb" id="quickAddBtn" title="Quick Add Task / Timeline Event">+</button>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="dashboard" title="Dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Home</span>
+        </button>
+        <button class="nav-btn" data-tab="planner" title="7-Day Planner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+          <span>7 Days</span>
+        </button>
+        <button class="nav-btn" data-tab="profile" title="Profile & Goals">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+          <span>Profile</span>
+        </button>
+        <button class="nav-btn" data-tab="buying" title="Buying System">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+          <span>Buying</span>
+        </button>
+        <button class="nav-btn" data-tab="systems" title="Body Systems, Vitamins & Workouts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-5 4 4 9-9"/><path d="M17 7h4v4"/></svg>
+          <span>Systems</span>
+        </button>
+        <button class="nav-btn" data-tab="guide" title="Master Science Guide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
+          <span>Guide</span>
+        </button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-btn sync-trigger" id="openSyncBtn" title="GitHub Sync Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.5 9.5 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+          <span class="sync-dot" id="syncDot"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- TAB 1: INTERACTIVE DASHBOARD -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <!-- Transparent Pond Sanctuary Header Window -->
+        <section class="hero-banner" id="heroBanner">
+          <div class="hero-overlay">
+            <div class="hero-left">
+              <h1 class="hero-greeting" id="heroGreeting">Good evening, Sakthi</h1>
+              <p class="hero-subtitle" id="heroSubtitle">Loading today's sanctuary...</p>
+              <div class="stat-pills">
+                <div class="stat-pill glass-control glass-btn"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M12 2c1.5 3.5 5 5.5 5 10a5 5 0 1 1-10 0c0-2.5 1.2-4.8 3-6.5.2 2 1.2 3 2 3.5 0-2.5-.5-4.8 0-7z"/></svg><span id="streakLabel">7 days</span></div>
+                <div class="stat-pill glass-control glass-btn"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fde047" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span id="xpLabel">0 XP today</span></div>
+                <div class="stat-pill glass-control glass-btn accent-pill"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#7ad4bd" stroke-width="2"><path d="M12 21c4.5 0 8-3.6 8-8 0-5.5-5-9.5-8-11-3 1.5-8 5.5-8 11 0 4.4 3.5 8 8 8z"/></svg><span id="proteinHeroLabel">0g / 125g</span></div>
+                <div class="stat-pill glass-control glass-btn" id="syncStatusPill">Local</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7-Day Translucent Glass Progress Capsule -->
+        <div class="day-bar">
+          <div class="day-glass-bar glass-control" id="dashboardDayPills"></div>
+          <div class="day-bar-right">
+            <span class="day-macro-chip glass-control" id="macroChip">Target: 2,660 kcal • 125g P • 367g C • 77g F</span>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Interactive 12 Daily Habits -->
+          <div class="card card-habits">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Habits &amp; Meals</h2>
+                <p class="card-sub" id="habitsSub">0 of 12 done • Zero 10:30 AM office food</p>
+              </div>
+              <div class="bloom-dots" id="bloomDots" title="Completed habits light up the scene"></div>
+            </div>
+            <div class="habits-grid" id="habitsGrid"></div>
+          </div>
+
+          <!-- Interactive WebGL Shader Water Glass -->
+          <div class="card card-water">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Drink water</h2>
+                <p class="card-sub" id="waterSub">0.0 / 3.5 L</p>
+              </div>
+              <span class="badge-soft" id="waterPct">0%</span>
+            </div>
+            <div class="water-stage">
+              <div class="water-canvas-stack" id="waterCanvasStack">
+                <canvas id="waterCanvas" width="210" height="220" aria-label="WebGL Water Shader Glass"></canvas>
+                <canvas id="waterOverlayCanvas" width="210" height="220" aria-hidden="true"></canvas>
+              </div>
+              <div class="water-controls">
+                <button class="btn-glass glass-control glass-btn" id="waterMinusBtn" title="Remove 250 ml">−</button>
+                <button class="btn-glass glass-control glass-btn primary" id="waterPlusBtn">+ Drink a glass</button>
+                <button class="btn-glass glass-control glass-btn" id="waterResetBtn" title="Reset today's water">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tasks Card -->
+          <div class="card card-tasks">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Tasks</h2>
+                <p class="card-sub" id="tasksSub">Prep &amp; Weekly Reminders</p>
+              </div>
+              <button class="btn-mini-add" id="addTaskInlineBtn" title="Add task">+</button>
+            </div>
+            <div class="tasks-list" id="tasksList"></div>
+            <form class="task-add-form hidden" id="taskAddForm">
+              <input type="text" id="taskAddInput" placeholder="Add a prep or daily task..." />
+              <button type="submit" class="btn-primary">Add</button>
+            </form>
+          </div>
+
+          <!-- Interactive Day Sky Timeline -->
+          <div class="card card-timeline-compact">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Daily Rhythm Sky</h2>
+                <p class="card-sub">5:45 AM → 9:00 AM–1:30 PM Work Focus → 10:00 PM Sleep</p>
+              </div>
+              <span class="badge-soft" id="nowClockBadge">Now</span>
+            </div>
+            <div class="sky-timeline" id="skyTimeline">
+              <div class="sky-pills-layer" id="skyPillsLayer"></div>
+              <div class="sky-now-line" id="skyNowLine"></div>
+              <div class="sky-axis">
+                <span>6 AM</span><span>9 AM</span><span>12 PM</span><span>3 PM</span><span>6 PM</span><span>9 PM</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cozy Library Bookshelf -->
+          <div class="card card-library">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Library</h2>
+                <p class="card-sub" id="librarySub">11 finished this year • Click a book to update pages</p>
+              </div>
+              <span class="badge-soft" id="libraryGoalBadge">11 / 24 in 2026</span>
+            </div>
+            <div class="bookshelf-box" id="bookshelfBox"></div>
+          </div>
+
+          <!-- Draggable Sleep Moon Arc -->
+          <div class="card card-sleep">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Sleep</h2>
+                <p class="card-sub" id="sleepTargetSub">Target 8h • 10 PM – 6 AM</p>
+              </div>
+              <span class="badge-soft" id="sleepDiffBadge">—</span>
+            </div>
+            <div class="sleep-arc-wrap">
+              <svg class="sleep-svg" id="sleepSvg" viewBox="0 0 240 138">
+                <defs>
+                  <linearGradient id="sleepGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#c084fc" />
+                    <stop offset="55%" stop-color="#f472b6" />
+                    <stop offset="100%" stop-color="#fde68a" />
+                  </linearGradient>
+                  <filter id="moonGlow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="4" result="blur" />
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+                <path d="M 30 115 A 90 90 0 0 1 210 115" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="11" stroke-linecap="round" />
+                <path d="M 30 115 A 90 90 0 0 1 210 115" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-dasharray="2 12" stroke-linecap="round" />
+                <path id="sleepArcFill" d="M 30 115 A 90 90 0 0 1 210 115" fill="none" stroke="url(#sleepGrad)" stroke-width="11" stroke-linecap="round" />
+                <g id="sleepMoonHandle" class="moon-handle" style="cursor: grab;" filter="url(#moonGlow)">
+                  <circle cx="120" cy="25" r="17" fill="rgba(255,255,255,0.18)" />
+                  <circle cx="120" cy="25" r="11" fill="#f8fafc" />
+                  <circle cx="116.5" cy="22" r="2.1" fill="#cbd5e1" />
+                  <circle cx="123" cy="27.5" r="1.6" fill="#cbd5e1" />
+                  <circle cx="122" cy="20.5" r="1.1" fill="#e2e8f0" />
+                </g>
+              </svg>
+              <div class="sleep-readout">
+                <span class="sleep-hours" id="sleepHoursText">7.5h</span>
+                <span class="sleep-hint">Drag the moon</span>
+              </div>
+              <div class="sleep-week-bars" id="sleepWeekBars"></div>
+            </div>
+          </div>
+
+          <!-- Orchard Miniature Growing Garden -->
+          <div class="card card-orchard">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Orchard</h2>
+                <p class="card-sub" id="orchardSub">0 blooms thriving</p>
+              </div>
+              <span class="badge-soft" id="orchardStageBadge">Stage 1</span>
+            </div>
+            <div class="orchard-stage">
+              <canvas id="orchardCanvas" width="320" height="146" aria-label="Interactive Habit Orchard"></canvas>
+            </div>
+          </div>
+
+          <!-- Interactive Vagus Breathe Orb -->
+          <div class="card card-breathe">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Breathe</h2>
+                <p class="card-sub">A minute is enough</p>
+              </div>
+              <span class="badge-soft" id="breatheCycles">0 cycles</span>
+            </div>
+            <div class="breathe-stage">
+              <button class="breathe-orb" id="breatheOrb" type="button">
+                <span class="breathe-ring"></span>
+                <span class="breathe-label" id="breatheLabel">Begin</span>
+              </button>
+              <p class="breathe-cue" id="breatheCue">4s inhale • 4s hold • 6s exhale</p>
+            </div>
+          </div>
+
+          <!-- Life & Body Balance Rings -->
+          <div class="card card-balance">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Life balance</h2>
+                <p class="card-sub">Live from Today's Checked Habits</p>
+              </div>
+            </div>
+            <div class="balance-wrap">
+              <svg class="balance-rings-svg" viewBox="0 0 180 180" id="balanceRingsSvg"></svg>
+              <div class="balance-legend" id="balanceLegend"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 7-DAY PLANNER -->
+      <section class="tab-panel" id="tab-planner">
+        <div class="panel-header">
+          <div>
+            <h2>7-Day Protocol Planner</h2>
+            <p>Chronological 5:45 AM – 10:00 PM schedule • Every checkbox updates live protein &amp; micronutrients</p>
+          </div>
+          <div class="panel-actions">
+            <button class="btn-secondary" id="resetWeekBtn">Reset All Days</button>
+          </div>
+        </div>
+        <div class="week-grid" id="weekGrid"></div>
+      </section>
+
+      <!-- TAB 3: PROFILE & GOALS -->
+      <section class="tab-panel" id="tab-profile">
+        <div class="panel-header">
+          <div>
+            <h2>Profile &amp; Dynamic Protein / Weight Engine</h2>
+            <p>Edit your manual measurements — BMR, calories, protein goal &amp; weekly target auto-recalculate</p>
+          </div>
+        </div>
+        <div class="profile-layout">
+          <div class="card">
+            <h3 class="section-label">1. Your Manual Inputs</h3>
+            <div class="form-grid" id="profileForm"></div>
+          </div>
+          <div class="card">
+            <h3 class="section-label">2. Live Calculated Targets</h3>
+            <div class="metrics-grid" id="profileOutputs"></div>
+          </div>
+        </div>
+        <div class="card mt-20">
+          <h3 class="section-label">3. Chosen Whole-Food Protein Breakdown (Locked Menu = 125g)</h3>
+          <div class="table-scroll" id="proteinBreakdownTable"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: BUYING SYSTEM -->
+      <section class="tab-panel" id="tab-buying">
+        <div class="panel-header">
+          <div>
+            <h2>Weekly Buying System &amp; Prep Rules</h2>
+            <p id="buyingHeaderSub">Sunday evening grocery checklist + batch roasting rules</p>
+          </div>
+        </div>
+        <div class="buying-grid" id="buyingGrid"></div>
+        <div class="card mt-20">
+          <h3 class="section-label">Daily Prep &amp; Zero-Conflict Absorption Checklist</h3>
+          <div class="prep-list" id="prepList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: BODY SYSTEMS, VITAMINS, MINERALS & WORKOUTS -->
+      <section class="tab-panel" id="tab-systems">
+        <div class="panel-header">
+          <div>
+            <h2>Body Systems, Micronutrients &amp; Calisthenics</h2>
+            <p>Live auto-computed from your 7-day habit checkboxes + editable W1–W4 workout reps</p>
+          </div>
+        </div>
+        <div class="systems-split">
+          <div class="card">
+            <h3 class="section-label">12 Human Body Systems (Unique Colors)</h3>
+            <div class="bars-list" id="systemsBars"></div>
+          </div>
+          <div class="card">
+            <h3 class="section-label">Weekly Food &amp; Habit Consumption</h3>
+            <div class="bars-list" id="foodsBars"></div>
+          </div>
+        </div>
+        <div class="systems-split mt-20">
+          <div class="card">
+            <h3 class="section-label">13 Essential Vitamins</h3>
+            <div class="bars-list" id="vitaminsBars"></div>
+          </div>
+          <div class="card">
+            <h3 class="section-label">8 Essential Minerals</h3>
+            <div class="bars-list" id="mineralsBars"></div>
+          </div>
+        </div>
+        <div class="card mt-20">
+          <h3 class="section-label">Morning Calisthenics (6:00 AM) &amp; Evening Warmup (7:15 PM)</h3>
+          <div class="table-scroll" id="workoutsTable"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: MASTER SCIENCE GUIDE -->
+      <section class="tab-panel" id="tab-guide">
+        <div class="panel-header">
+          <div>
+            <h2>Master Protocol Science Guide</h2>
+            <p>Why 6:50 AM Milk+3-Seeds, 8:15 AM Pulses+Juice+Pulp, 1:50 PM Moringa Hot Water &amp; Light Nights work</p>
+          </div>
+        </div>
+        <div class="guide-grid" id="guideGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Cream Open-Book Reader Modal -->
+  <div class="modal-backdrop hidden" id="bookModal">
+    <div class="open-book-card">
+      <button class="book-close-btn" id="closeBookBtn">✕</button>
+      <div class="book-page book-left">
+        <div class="book-badge-box">
+          <div class="book-open-ico">📖</div>
+          <div class="book-pct-label" id="bookPctLabel">64% read</div>
+        </div>
+        <label class="book-notes-lbl">What stayed with you?
+          <textarea id="bookNoteInput" rows="5" placeholder="A line, a thought, a takeaway to keep..."></textarea>
+        </label>
+      </div>
+      <div class="book-spine-crease"></div>
+      <div class="book-page book-right">
+        <h3 class="book-modal-title" id="bookModalTitle">Book Title</h3>
+        <p class="book-modal-author" id="bookModalAuthor">Author</p>
+        <div class="book-pages-hero">
+          <span class="book-page-num" id="bookPageNum">268</span>
+          <span class="book-page-total" id="bookPageTotal">of 416 pages</span>
+        </div>
+        <input type="range" id="bookPageSlider" min="0" max="416" value="268" class="book-slider" />
+        <div class="book-inc-row">
+          <button type="button" class="book-inc-btn" data-book-inc="5">+5</button>
+          <button type="button" class="book-inc-btn" data-book-inc="10">+10</button>
+          <button type="button" class="book-inc-btn" data-book-inc="25">+25</button>
+        </div>
+        <p class="book-eta" id="bookEta">148 pages to go. At 20 a day, ~7 days left.</p>
+        <div class="book-right-foot">
+          <button type="button" class="book-finish-btn" id="bookFinishBtn">Mark as finished</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Private Repo Sync Modal -->
+  <div class="modal-backdrop hidden" id="syncModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>GitHub Private Repo Storage</h3>
+        <button class="icon-close" id="closeSyncBtn">✕</button>
+      </div>
+      <p class="modal-desc">
+        Store all your daily logs, weights, workouts, and groceries in <code>data.json</code> inside your <strong>private GitHub repo</strong>. Your token stays only in this browser's <code>localStorage</code>.
+      </p>
+      <div class="modal-form">
+        <label>GitHub Username / Owner
+          <input type="text" id="ghOwner" placeholder="e.g. sakthi-dev" />
+        </label>
+        <label>Private Repo Name
+          <input type="text" id="ghRepo" placeholder="e.g. health-sanctuary-tracker" />
+        </label>
+        <div class="two-col">
+          <label>Branch
+            <input type="text" id="ghBranch" value="main" />
+          </label>
+          <label>Data File Path
+            <input type="text" id="ghPath" value="data.json" />
+          </label>
+        </div>
+        <label>Fine-Grained PAT (Contents: Read &amp; Write on this repo only)
+          <input type="password" id="ghToken" placeholder="github_pat_..." />
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="ghAutoSync" />
+          <span>Auto-save to GitHub after changes</span>
+        </label>
+      </div>
+      <div class="modal-status" id="ghModalStatus">Not connected yet — saving locally in browser.</div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="ghPullBtn">Pull from GitHub</button>
+        <button class="btn-primary" id="ghPushBtn">Save &amp; Push to GitHub</button>
+      </div>
+      <div class="modal-footer-tools">
+        <button class="btn-link" id="exportJsonBtn">Download data.json backup</button>
+        <label class="btn-link">Import data.json<input type="file" id="importJsonInput" accept=".json" hidden /></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="lotusPondEngine.js"></script>
+  <script src="waterShader.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+

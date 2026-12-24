@@ -1,0 +1,1264 @@
+(() => {
+  const DATA = window.TRACKER_DATA;
+  const STORAGE_KEY = "sanctuary_tracker_state_v2";
+  const GH_CFG_KEY = "sanctuary_gh_cfg_v1";
+
+  const DEFAULT_STATE = {
+    selectedDay: (new Date().getDay() + 6) % 7, // 0=Mon..6=Sun
+    waterLiters: [2.5, 1.75, 0, 0, 0, 0, 0],
+    sleepHours: [7.5, 7.0, 8.0, 6.5, 7.5, 8.0, 8.5],
+    breatheCycles: 0,
+    checks: [
+      [true, true, true, true, true, true, true, true, true, true, false, false],
+      [true, true, true, true, true, false, false, false, false, false, false, false],
+      [true, true, true, true, true, true, true, false, false, false, false, false],
+      Array(12).fill(false),
+      Array(12).fill(false),
+      Array(12).fill(false),
+      Array(12).fill(false)
+    ],
+    buying: [true, true, true, true, true, true, true, true, true, false],
+    profile: {
+      age: 23,
+      sex: "M",
+      heightCm: 168,
+      weightKg: 55.0,
+      targetKg: 65.0,
+      paceKgWk: 0.35,
+      activity: "Moderate"
+    },
+    workouts: DATA.workouts.map((w, i) => ({
+      w1: [8, 12, 12, 6, 10, 45, 30, 30, 10, 16, 3, 10][i] || 0,
+      w2: "", w3: "", w4: ""
+    })),
+    userTasks: structuredClone(DATA.initialTasks),
+    books: structuredClone(DATA.initialBooks),
+    booksFinished: 11
+  };
+
+  let state = loadLocalState();
+  let ghCfg = loadGhConfig();
+  let lastFileSha = null;
+  let autoSyncTimer = null;
+
+  function loadLocalState() {
+    let base = structuredClone(DEFAULT_STATE);
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) base = { ...base, ...JSON.parse(raw) };
+    } catch {}
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const qw = sp.get("water");
+      if (qw !== null && !Number.isNaN(Number(qw))) base.waterLiters[base.selectedDay] = Number(qw);
+    } catch {}
+    return base;
+  }
+
+  function loadGhConfig() {
+    try {
+      return JSON.parse(localStorage.getItem(GH_CFG_KEY) || "{}");
+    } catch {
+      return {};
+    }
+  }
+
+  function saveState(triggerRemote = true) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (triggerRemote && ghCfg.autoSync && ghCfg.owner && ghCfg.repo && ghCfg.token) {
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(() => pushToGitHub(true), 1200);
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add("hidden"), 2800);
+  }
+
+  // =========================================================================
+  // CLOCK GREETING & LOTUS POND STATIC FALLBACK
+  // =========================================================================
+  function applyThemeAndHero() {
+    const h = new Date().getHours();
+    const greet = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+    document.getElementById("heroGreeting").textContent = `${greet}, ${DATA.userName}`;
+  }
+
+  // =========================================================================
+  // PROFILE & DYNAMIC PROTEIN / CALORIE CALCULATIONS
+  // =========================================================================
+  function calcProfile() {
+    const p = state.profile;
+    const actMap = { Sedentary: 1.2, Light: 1.375, Moderate: 1.55, Intense: 1.725 };
+    const af = actMap[p.activity] || 1.55;
+    const bmr = Math.round(p.sex === "F"
+      ? (10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age - 161)
+      : (10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age + 5));
+    const tdee = Math.round(bmr * af);
+    const calDelta = p.targetKg > p.weightKg ? p.paceKgWk * 1000 : p.targetKg < p.weightKg ? -p.paceKgWk * 1000 : 0;
+    const calories = Math.round((tdee + calDelta) / 10) * 10;
+    const proteinGoal = Math.round(
+      p.targetKg < p.weightKg ? p.weightKg * 2.1 :
+      p.targetKg > p.weightKg ? ((p.weightKg + p.targetKg) / 2) * 2.0833 :
+      p.weightKg * 1.8
+    );
+    const protMin = Math.round(p.weightKg * 2.0);
+    const protMax = Math.round(Math.max(p.weightKg * 2.35, p.targetKg * 2.0));
+    const fatG = Math.round(p.weightKg * 1.4);
+    const carbsG = Math.round((calories - proteinGoal * 4 - fatG * 9) / 4);
+    const waterGoal = Math.round(Math.max(3.2, p.weightKg * 0.064) * 10) / 10;
+    const bmiCur = (p.weightKg / ((p.heightCm / 100) ** 2)).toFixed(1);
+    const bmiTgt = (p.targetKg / ((p.heightCm / 100) ** 2)).toFixed(1);
+    const weeks = p.paceKgWk > 0 ? Math.round(Math.abs(p.targetKg - p.weightKg) / p.paceKgWk) : 0;
+    return { bmr, af, tdee, calories, proteinGoal, protMin, protMax, fatG, carbsG, waterGoal, bmiCur, bmiTgt, weeks };
+  }
+
+  function getDayProtein(dIdx) {
+    return state.checks[dIdx].reduce((sum, ok, idx) => sum + (ok ? DATA.slotProtein[idx] : 0), 0);
+  }
+
+  function getDayXp(dIdx) {
+    return state.checks[dIdx].reduce((sum, ok, idx) => sum + (ok ? DATA.days[dIdx].tasks[idx].xp : 0), 0);
+  }
+
+  // =========================================================================
+  // DASHBOARD RENDERING
+  // =========================================================================
+  function renderDashboard() {
+    const calc = calcProfile();
+    const dIdx = state.selectedDay;
+    const day = DATA.days[dIdx];
+    const doneCount = state.checks[dIdx].filter(Boolean).length;
+    const dayProt = getDayProtein(dIdx);
+    const dayXp = getDayXp(dIdx);
+    const streakDays = state.checks.filter(arr => arr.some(Boolean)).length + 5;
+
+    document.getElementById("heroSubtitle").textContent =
+      `${day.name} (${day.focus}) • ${doneCount} of 12 habits done • Zero 10:30 AM office food`;
+    document.getElementById("streakLabel").textContent = `${streakDays} days`;
+    document.getElementById("xpLabel").textContent = `${dayXp} XP today`;
+    document.getElementById("proteinHeroLabel").textContent = `${dayProt}g / ${calc.proteinGoal}g`;
+    document.getElementById("macroChip").textContent =
+      `Target: ${calc.calories.toLocaleString()} kcal • ${calc.proteinGoal}g P • ${calc.carbsG}g C • ${calc.fatG}g F`;
+
+    // 7-Day Translucent Liquid Progress Capsule (M T W T F S S)
+    const dayPillsEl = document.getElementById("dashboardDayPills");
+    dayPillsEl.innerHTML = DATA.days.map((d, idx) => {
+      const cnt = state.checks[idx].filter(Boolean).length;
+      const pct = Math.round((cnt / 12) * 100);
+      const isComplete = cnt === 12;
+      const hasProgress = cnt > 0;
+      const letter = d.short.slice(0, 1);
+      return `<button class="day-node glass-btn ${idx === dIdx ? "active" : ""} ${hasProgress ? "has-progress" : ""} ${isComplete ? "is-complete" : ""}"
+                      data-day-select="${idx}"
+                      title="${d.name}: ${cnt}/12 completed">
+        <span class="day-node-lbl">${letter}</span>
+        <span class="day-liquid-ring">
+          <span class="day-liquid-fill" style="height:${pct}%"></span>
+          <svg class="day-liquid-check" viewBox="0 0 14 14"><path d="M2.5 7.5L5.5 10.5L11.5 3.5"/></svg>
+        </span>
+      </button>`;
+    }).join("");
+
+    // Bloom dots
+    document.getElementById("bloomDots").innerHTML = state.checks[dIdx]
+      .map(ok => `<span class="bloom-dot ${ok ? "lit" : ""}"></span>`).join("");
+
+    document.getElementById("habitsSub").textContent =
+      `${doneCount} of 12 done • Protein Today: ${dayProt}g / ${calc.proteinGoal}g`;
+
+    // Layered Lotus Blossom Crest for Habit Cards
+    const themeSvg = `<svg viewBox="0 0 24 24" width="19" height="19"><path d="M12 19 Q3 16 3.5 8 Q8.5 11 12 19 Z" fill="currentColor" opacity="0.72"/><path d="M12 19 Q21 16 20.5 8 Q15.5 11 12 19 Z" fill="currentColor" opacity="0.72"/><path d="M12 19 Q5.5 12 6.5 4.5 Q10.5 9 12 19 Z" fill="currentColor" opacity="0.88"/><path d="M12 19 Q18.5 12 17.5 4.5 Q13.5 9 12 19 Z" fill="currentColor" opacity="0.88"/><path d="M12 19 Q8 10.5 12 3 Q16 10.5 12 19 Z" fill="currentColor" stroke="#fff1f2" stroke-width="0.65"/><circle cx="12" cy="17.2" r="2.1" fill="#fde047"/></svg>`;
+    const habitsGridEl = document.getElementById("habitsGrid");
+    const canPatchHabitsInPlace =
+      habitsGridEl.dataset.renderedDay === String(dIdx) &&
+      habitsGridEl.children.length === day.tasks.length;
+
+    if (canPatchHabitsInPlace) {
+      day.tasks.forEach((_, ti) => {
+        const done = !!state.checks[dIdx][ti];
+        const card = habitsGridEl.children[ti];
+        if (!card) return;
+        card.classList.toggle("done", done);
+        card.setAttribute("aria-pressed", String(done));
+        const orb = card.querySelector(".habit-glow-orb");
+        if (orb) orb.style.color = done ? "#fef9c3" : "#cbd5e1";
+      });
+    } else {
+      habitsGridEl.dataset.renderedDay = String(dIdx);
+      habitsGridEl.innerHTML = day.tasks.map((t, ti) => {
+        const fc = DATA.foodColors[t.fkey];
+        const done = !!state.checks[dIdx][ti];
+        const pg = DATA.slotProtein[ti];
+        const streakNum = 12 + ((ti * 7 + dIdx * 3) % 35);
+        return `
+          <button class="habit-card glass-btn ${done ? "done" : ""}"
+                  aria-pressed="${done}"
+                  data-toggle-day="${dIdx}" data-toggle-task="${ti}"
+                  style="--h-color:${fc.color}; --h-tint:${fc.tint}; --h-light:${fc.light}"
+                  title="${t.title}">
+            <div class="habit-top">
+              <div class="habit-top-left">
+                <span class="liquid-cb">
+                  <span class="liquid-cb-fill"></span>
+                  <svg class="liquid-cb-tick" viewBox="0 0 14 14"><path d="M2.5 7.5L5.5 10.5L11.5 3.5"/></svg>
+                </span>
+                <span class="habit-streak"><svg viewBox="0 0 24 24" width="11" height="11" style="vertical-align:-1px;margin-right:2px" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M12 2c1.5 3.5 5 5.5 5 10a5 5 0 1 1-10 0c0-2.5 1.2-4.8 3-6.5.2 2 1.2 3 2 3.5 0-2.5-.5-4.8 0-7z"/></svg>${streakNum}</span>
+              </div>
+              <span class="habit-time">${t.time}</span>
+            </div>
+            <div class="habit-bottom">
+              <div>
+                <div class="habit-title">${t.short}</div>
+                <div class="habit-meta">${pg > 0 ? `${pg}g Protein` : `+${t.xp} XP`}</div>
+              </div>
+              <span class="habit-glow-orb" style="color:${done ? "#fef9c3" : "#cbd5e1"}">${themeSvg}</span>
+            </div>
+          </button>`;
+      }).join("");
+    }
+
+    // Water Glass (drives physics Water Canvas)
+    const wL = state.waterLiters[dIdx] || 0;
+    const wPct = Math.min(1, wL / calc.waterGoal);
+    window.__waterTargetPct = wPct;
+    document.getElementById("waterSub").textContent = `${wL.toFixed(2)} / ${calc.waterGoal} L`;
+    document.getElementById("waterPct").textContent = `${Math.round(wPct * 100)}%`;
+
+    // Orchard Stage sync
+    const oSub = document.getElementById("orchardSub");
+    const oStage = document.getElementById("orchardStageBadge");
+    if (oSub) oSub.textContent = `${doneCount} of 12 blooms flourishing`;
+    if (oStage) oStage.textContent = `Stage ${doneCount >= 10 ? 4 : doneCount >= 6 ? 3 : doneCount >= 3 ? 2 : 1}`;
+
+    // Tasks & Library Widgets
+    renderTasksWidget();
+    renderLibraryWidget();
+
+    // Day Sky Timeline
+    renderSkyTimeline(dIdx);
+
+    // Sleep Moon Arc
+    renderSleepArc(dIdx);
+
+    // Body Balance Rings
+    renderBalanceRings(dIdx, calc);
+  }
+
+  function renderTasksWidget() {
+    const tasks = state.userTasks || [];
+    const doneCnt = tasks.filter(t => t.done).length;
+    document.getElementById("tasksSub").textContent = `${doneCnt} of ${tasks.length} done • Prep & Daily`;
+    const listEl = document.getElementById("tasksList");
+    const sig = tasks.map(t => t.id || t.text).join("|");
+    if (listEl.dataset.sig === sig && listEl.children.length === tasks.length) {
+      tasks.forEach((t, idx) => {
+        const row = listEl.children[idx];
+        if (row) row.classList.toggle("done", !!t.done);
+      });
+      return;
+    }
+    listEl.dataset.sig = sig;
+    listEl.innerHTML = tasks.map((t, idx) => `
+      <div class="task-item ${t.done ? "done" : ""}" data-utask-idx="${idx}">
+        <div class="task-item-left">
+          <span class="liquid-cb" style="--h-color:#B4A0E8; --h-tint:rgba(180,160,232,0.38)">
+            <span class="liquid-cb-fill"></span>
+            <svg class="liquid-cb-tick" viewBox="0 0 14 14"><path d="M2.5 7.5L5.5 10.5L11.5 3.5"/></svg>
+          </span>
+          <span class="task-txt">${t.text}</span>
+        </div>
+        <button class="task-del" type="button" data-utask-del="${idx}" title="Remove">✕</button>
+      </div>`).join("");
+  }
+
+  function renderLibraryWidget() {
+    const books = state.books || [];
+    const fin = state.booksFinished || 11;
+    document.getElementById("librarySub").textContent = `${fin} finished this year • Click a book to update pages`;
+    document.getElementById("libraryGoalBadge").textContent = `${fin} / 24 in 2026`;
+
+    const topSpines = DATA.shelfSpines.slice(0, 4).map(s => `
+      <div class="book-spine" style="height:${s.h}px;background:${s.color}" title="${s.title}"><span>${s.title}</span></div>`).join("");
+    const botSpines = DATA.shelfSpines.map(s => `
+      <div class="book-spine" style="height:${s.h}px;background:${s.color}" title="${s.title}"><span>${s.title}</span></div>`).join("");
+
+    const frontHtml = books.map((b, bi) => `
+      <div class="front-book-wrap" data-open-book="${bi}">
+        <div class="front-cover" style="background:linear-gradient(155deg, ${b.color}, #110c1c)">
+          <span class="front-cover-ribbon"></span>
+          <div class="front-cover-title">${b.title}</div>
+          <svg viewBox="0 0 64 26" width="56" height="22">
+            <path d="M0 16 Q16 4 32 16 T64 14 L64 26 L0 26 Z" fill="${b.accent}" opacity="0.85"/>
+            <path d="M2 18 Q18 8 34 17 T64 15" fill="none" stroke="#fef3c7" stroke-width="1.2" opacity="0.8"/>
+            <circle cx="50" cy="7" r="3" fill="#fde68a" opacity="0.9"/>
+          </svg>
+        </div>
+        <div class="front-book-info">
+          <div class="front-book-name">${b.title}</div>
+          <div class="front-book-prog">Page ${b.page} of ${b.total}</div>
+        </div>
+      </div>`).join("");
+
+    document.getElementById("bookshelfBox").innerHTML = `
+      <div class="shelf-row">
+        <div class="front-books">${frontHtml}</div>
+        <div class="shelf-props-right">
+          <div class="spines-group">${topSpines}</div>
+          <svg viewBox="0 0 48 58" width="44" height="54" title="Butterfly Estate Wisteria Bonsai">
+            <path d="M24 34 Q18 22 10 18 M24 34 Q28 20 36 14 M24 34 L25 10" stroke="#78350f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <circle cx="10" cy="18" r="5" fill="#c4b5fd"/><circle cx="10" cy="24" r="3.5" fill="#a78bfa"/>
+            <circle cx="25" cy="10" r="6" fill="#ddd6fe"/><circle cx="25" cy="17" r="4.2" fill="#8b5cf6"/>
+            <circle cx="36" cy="14" r="5.5" fill="#c4b5fd"/><circle cx="36" cy="20" r="3.8" fill="#a78bfa"/>
+            <circle cx="19" cy="22" r="4.5" fill="#4ade80" opacity="0.8"/>
+            <path d="M14 34 L34 34 Q37 44 31 53 L17 53 Q11 44 14 34 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+            <path d="M14 40 Q24 44 34 40" fill="none" stroke="#3b82f6" stroke-width="1.5"/>
+          </svg>
+        </div>
+      </div>
+      <div class="shelf-row">
+        <div class="spines-group">${botSpines}</div>
+        <div class="shelf-props-right">
+          <div class="goal-frame">
+            <strong>${fin}</strong>
+            <span>of 24 in 2026</span>
+          </div>
+          <div class="candle-prop" title="Taisho Sanctuary Candle"><span class="candle-flame"></span></div>
+          <svg class="cat-prop" viewBox="0 0 46 52" title="Butterfly Estate Sanctuary Cat">
+            <path d="M13 48 L13 28 Q13 20 22 20 Q31 20 31 28 L31 48 Z" fill="#18181b"/>
+            <path d="M16 48 L16 32 Q22 29 28 32 L28 48 Z" fill="#27272a"/>
+            <circle cx="22" cy="15" r="8.5" fill="#18181b"/>
+            <polygon points="14,11 13,2 20,8" fill="#18181b"/>
+            <polygon points="30,11 31,2 24,8" fill="#18181b"/>
+            <polygon points="15,9 14.5,4 18.5,7.5" fill="#f472b6" opacity="0.65"/>
+            <polygon points="29,9 29.5,4 25.5,7.5" fill="#f472b6" opacity="0.65"/>
+            <path d="M31 42 Q41 38 39 26 Q38 22 35 23" stroke="#18181b" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+            <path d="M15 22 Q22 25 29 22" stroke="#ef4444" stroke-width="2.2" fill="none"/>
+            <circle cx="22" cy="24.5" r="2.2" fill="#facc15"/>
+            <ellipse class="cat-eye" cx="18.5" cy="15" rx="1.8" ry="2.0" fill="#fde047"/>
+            <ellipse class="cat-eye" cx="25.5" cy="15" rx="1.8" ry="2.0" fill="#fde047"/>
+            <circle cx="18.8" cy="14.4" r="0.6" fill="#09090b"/>
+            <circle cx="25.8" cy="14.4" r="0.6" fill="#09090b"/>
+          </svg>
+        </div>
+      </div>`;
+  }
+
+  function renderSkyTimeline(dIdx) {
+    const day = DATA.days[dIdx];
+    const layer = document.getElementById("skyPillsLayer");
+    const minH = 5.0, maxH = 22.5;
+
+    layer.innerHTML = day.tasks.map((t, ti) => {
+      const hr = DATA.slotTimesHour[ti];
+      const pct = Math.max(8.5, Math.min(91.0, ((hr - minH) / (maxH - minH)) * 100));
+      const trackY = [5, 29, 53, 75, 16, 40, 64, 26, 54, 14, 42, 68];
+      const topPx = trackY[ti % trackY.length];
+      const done = state.checks[dIdx][ti];
+      return `<button class="sky-pill ${done ? "done" : ""}" style="left:${pct}%; top:${topPx}px"
+                data-toggle-day="${dIdx}" data-toggle-task="${ti}" title="${t.title}">
+                ${t.short}
+              </button>`;
+    }).join("");
+
+    const now = new Date();
+    const nowH = now.getHours() + now.getMinutes() / 60;
+    const nowPct = Math.max(2, Math.min(98, ((nowH - minH) / (maxH - minH)) * 100));
+    document.getElementById("skyNowLine").style.left = `${nowPct}%`;
+    document.getElementById("nowClockBadge").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+
+  // =========================================================================
+  // DRAGGABLE SLEEP MOON ARC
+  // =========================================================================
+  function renderSleepArc(dIdx) {
+    const hrs = state.sleepHours[dIdx] || 7.5;
+    const norm = Math.max(0, Math.min(1, (hrs - 4) / 6)); // 4h..10h
+    const angle = Math.PI * (1 - norm); // pi (left) -> 0 (right)
+    const cx = 120 + 90 * Math.cos(angle);
+    const cy = 115 - 90 * Math.sin(angle);
+
+    const handle = document.getElementById("sleepMoonHandle");
+    handle.setAttribute("transform", `translate(${cx - 120}, ${cy - 25})`);
+
+    const arcLen = 283;
+    const arcFill = document.getElementById("sleepArcFill");
+    arcFill.style.strokeDasharray = `${arcLen}`;
+    arcFill.style.strokeDashoffset = `${arcLen * (1 - norm)}`;
+
+    document.getElementById("sleepHoursText").textContent = `${hrs.toFixed(1)}h`;
+    const diff = 8 - hrs;
+    document.getElementById("sleepDiffBadge").textContent =
+      diff > 0 ? `${diff.toFixed(1)}h short of 8h` : "Optimal 8h+";
+
+    const weekBars = document.getElementById("sleepWeekBars");
+    weekBars.innerHTML = DATA.days.map((d, i) => {
+      const hPct = Math.min(100, Math.round(((state.sleepHours[i] - 4) / 6) * 100));
+      return `
+        <div class="sleep-day-col">
+          <div class="sleep-day-pill"><span style="height:${hPct}%"></span></div>
+          <span>${d.short[0]}</span>
+        </div>`;
+    }).join("");
+  }
+
+  function setupSleepDrag() {
+    const svg = document.getElementById("sleepSvg");
+    let dragging = false;
+    const updateFromPointer = (e) => {
+      const rect = svg.getBoundingClientRect();
+      const px = ((e.clientX - rect.left) / rect.width) * 240;
+      const py = ((e.clientY - rect.top) / rect.height) * 135;
+      const dx = px - 120;
+      const dy = 115 - py;
+      let ang = Math.atan2(Math.max(0, dy), dx);
+      const norm = Math.max(0, Math.min(1, 1 - ang / Math.PI));
+      const hrs = Math.round((4 + norm * 6) * 2) / 2;
+      state.sleepHours[state.selectedDay] = hrs;
+      renderSleepArc(state.selectedDay);
+    };
+    svg.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      svg.setPointerCapture(e.pointerId);
+      updateFromPointer(e);
+    });
+    svg.addEventListener("pointermove", (e) => { if (dragging) updateFromPointer(e); });
+    svg.addEventListener("pointerup", () => { if (dragging) { dragging = false; saveState(); } });
+  }
+
+  // =========================================================================
+  // VAGUS BREATHE ORB
+  // =========================================================================
+  function setupBreatheOrb() {
+    const orb = document.getElementById("breatheOrb");
+    const lbl = document.getElementById("breatheLabel");
+    const cyc = document.getElementById("breatheCycles");
+    cyc.textContent = `${state.breatheCycles} cycles`;
+
+    let running = false;
+    let timer = null;
+
+    const runStep = (phase) => {
+      if (!running) return;
+      orb.classList.remove("inhale", "hold", "exhale");
+      if (phase === "inhale") {
+        orb.classList.add("inhale");
+        lbl.textContent = "Inhale (4s)";
+        timer = setTimeout(() => runStep("hold"), 4000);
+      } else if (phase === "hold") {
+        orb.classList.add("hold");
+        lbl.textContent = "Hold (4s)";
+        timer = setTimeout(() => runStep("exhale"), 4000);
+      } else {
+        orb.classList.add("exhale");
+        lbl.textContent = "Exhale (6s)";
+        timer = setTimeout(() => {
+          state.breatheCycles += 1;
+          cyc.textContent = `${state.breatheCycles} cycles`;
+          saveState();
+          runStep("inhale");
+        }, 6000);
+      }
+    };
+
+    orb.addEventListener("click", () => {
+      running = !running;
+      clearTimeout(timer);
+      if (running) {
+        runStep("inhale");
+      } else {
+        orb.classList.remove("inhale", "hold", "exhale");
+        lbl.textContent = "Begin";
+      }
+    });
+  }
+
+  // =========================================================================
+  // MICRONUTRIENTS, SYSTEMS & BALANCE RINGS
+  // =========================================================================
+  function computeWeeklyStats() {
+    const vitScores = DATA.vitamins.map(v => {
+      const hits = DATA.days.filter((_, di) => v.slots.some(si => state.checks[di][si])).length;
+      return hits / 7;
+    });
+    const minScores = DATA.minerals.map(m => {
+      const hits = DATA.days.filter((_, di) => m.slots.some(si => state.checks[di][si])).length;
+      return hits / 7;
+    });
+    const sysScores = DATA.systems.map(s => {
+      if (s.slots) {
+        const total = s.slots.length * 7;
+        let done = 0;
+        DATA.days.forEach((_, di) => s.slots.forEach(si => { if (state.checks[di][si]) done++; }));
+        return done / total;
+      }
+      const vals = [
+        ...(s.vitIdx || []).map(i => vitScores[i]),
+        ...(s.minIdx || []).map(i => minScores[i])
+      ];
+      return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+    });
+    return {
+      vitScores,
+      minScores,
+      sysScores,
+      vitAvg: vitScores.reduce((a, b) => a + b, 0) / vitScores.length,
+      minAvg: minScores.reduce((a, b) => a + b, 0) / minScores.length,
+      sysAvg: sysScores.reduce((a, b) => a + b, 0) / sysScores.length
+    };
+  }
+
+  function renderBalanceRings(dIdx, calc) {
+    const stats = computeWeeklyStats();
+    const protPct = Math.min(1, getDayProtein(dIdx) / calc.proteinGoal);
+    const items = [
+      { label: "Protein Goal", pct: protPct, color: "#3b82f6", r: 72 },
+      { label: "13 Vitamins", pct: stats.vitAvg, color: "#ec4899", r: 57 },
+      { label: "8 Minerals", pct: stats.minAvg, color: "#10b981", r: 42 },
+      { label: "12 Body Systems", pct: stats.sysAvg, color: "#f59e0b", r: 27 }
+    ];
+
+    document.getElementById("balanceRingsSvg").innerHTML = items.map(it => {
+      const c = 2 * Math.PI * it.r;
+      return `
+        <circle cx="90" cy="90" r="${it.r}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="10"/>
+        <circle cx="90" cy="90" r="${it.r}" fill="none" stroke="${it.color}" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - it.pct)}"
+                transform="rotate(-90 90 90)"/>`;
+    }).join("");
+
+    document.getElementById("balanceLegend").innerHTML = items.map(it => `
+      <div class="bal-row">
+        <span><i class="bal-dot" style="background:${it.color}"></i>${it.label}</span>
+        <span>${Math.round(it.pct * 100)}%</span>
+      </div>`).join("");
+  }
+
+  // =========================================================================
+  // SECONDARY TABS (7-DAY, PROFILE, BUYING, SYSTEMS, GUIDE)
+  // =========================================================================
+  function renderWeekTab() {
+    const calc = calcProfile();
+    document.getElementById("weekGrid").innerHTML = DATA.days.map((d, di) => {
+      const done = state.checks[di].filter(Boolean).length;
+      const prot = getDayProtein(di);
+      return `
+        <div class="week-day-card">
+          <div class="week-day-head" style="background:${d.color}">
+            <span>${d.name} • ${d.focus}</span>
+            <span>${done}/12 • ${prot}g/${calc.proteinGoal}g</span>
+          </div>
+          <div class="week-day-tasks">
+            ${d.tasks.map((t, ti) => {
+              const ok = state.checks[di][ti];
+              return `
+                <div class="week-task-row ${ok ? "done" : ""}" data-toggle-day="${di}" data-toggle-task="${ti}">
+                  <span><strong>${t.time}</strong> — ${t.title}</span>
+                  <span>${ok ? "✅" : "⬜"}</span>
+                </div>`;
+            }).join("")}
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function renderProfileTab() {
+    const p = state.profile;
+    const calc = calcProfile();
+    document.getElementById("profileForm").innerHTML = `
+      <label>Age (Years)<input type="number" data-prof="age" value="${p.age}" min="14" max="90" /></label>
+      <label>Sex
+        <select data-prof="sex">
+          <option value="M" ${p.sex === "M" ? "selected" : ""}>Male (M)</option>
+          <option value="F" ${p.sex === "F" ? "selected" : ""}>Female (F)</option>
+        </select>
+      </label>
+      <label>Height (cm)<input type="number" data-prof="heightCm" value="${p.heightCm}" min="120" max="220" /></label>
+      <label>Current Weight (kg)<input type="number" step="0.1" data-prof="weightKg" value="${p.weightKg}" /></label>
+      <label>Target Weight (kg)<input type="number" step="0.1" data-prof="targetKg" value="${p.targetKg}" /></label>
+      <label>Weekly Pace (kg/wk)<input type="number" step="0.05" data-prof="paceKgWk" value="${p.paceKgWk}" /></label>
+      <label style="grid-column:span 2">Activity Level
+        <select data-prof="activity">
+          <option value="Sedentary" ${p.activity === "Sedentary" ? "selected" : ""}>Sedentary (Desk Only • 1.2)</option>
+          <option value="Light" ${p.activity === "Light" ? "selected" : ""}>Light (1–2d Walk • 1.375)</option>
+          <option value="Moderate" ${p.activity === "Moderate" ? "selected" : ""}>Moderate (6-Day Calisthenics + Office • 1.55)</option>
+          <option value="Intense" ${p.activity === "Intense" ? "selected" : ""}>Intense (Athlete • 1.725)</option>
+        </select>
+      </label>`;
+
+    const tiles = [
+      ["Daily Protein Goal", `${calc.proteinGoal} g/day`],
+      ["Protein Range", `${calc.protMin}–${calc.protMax} g`],
+      ["Daily Calories", `${calc.calories.toLocaleString()} kcal`],
+      ["Resting BMR / TDEE", `${calc.bmr} / ${calc.tdee}`],
+      ["Carbs / Fats", `${calc.carbsG}g C • ${calc.fatG}g F`],
+      ["Water Target", `${calc.waterGoal} L/day`],
+      ["BMI (Now → Goal)", `${calc.bmiCur} → ${calc.bmiTgt}`],
+      ["Gain / Loss Rate", p.targetKg > p.weightKg ? "+0.25–0.50 kg/wk" : "-0.35–0.70 kg/wk"],
+      ["Est. Time to Goal", `${calc.weeks} weeks`]
+    ];
+    document.getElementById("profileOutputs").innerHTML = tiles.map(([l, v]) => `
+      <div class="metric-tile"><div class="metric-lbl">${l}</div><div class="metric-val">${v}</div></div>`).join("");
+
+    const mon = DATA.days[0].tasks;
+    const rows = mon.map((t, ti) => {
+      const pg = DATA.slotProtein[ti];
+      if (pg === 0 && ti !== 11) return "";
+      const pct = Math.round((pg / calc.proteinGoal) * 100);
+      return `<tr><td><strong>${t.time}</strong></td><td>${t.title}</td><td><strong>${pg}g</strong></td><td>${pct}%</td></tr>`;
+    }).join("");
+    document.getElementById("proteinBreakdownTable").innerHTML = `
+      <table><thead><tr><th>Window</th><th>Whole Food Slot</th><th>Protein</th><th>% Goal</th></tr></thead>
+      <tbody>${rows}<tr><td><strong>TOTAL</strong></td><td>100% Real Whole Foods</td><td><strong>125g</strong></td><td><strong>${Math.round((125 / calc.proteinGoal) * 100)}%</strong></td></tr></tbody></table>`;
+  }
+
+  function renderBuyingTab() {
+    const boughtCount = state.buying.filter(Boolean).length;
+    document.getElementById("buyingHeaderSub").textContent =
+      `${boughtCount} / ${DATA.buyingItems.length} Bought • Shop Sunday Evening`;
+
+    document.getElementById("buyingGrid").innerHTML = DATA.buyingItems.map((item, idx) => {
+      const fc = DATA.foodColors[item.fkey];
+      const ok = state.buying[idx];
+      return `
+        <div class="buy-card" data-buy-idx="${idx}">
+          <div>
+            <span class="buy-badge" style="background:${fc.color}">${item.group}</span>
+            <div style="font-weight:700;font-size:13.5px;margin-bottom:4px">${item.items}</div>
+            <div style="font-size:12px;color:var(--text-muted)">${item.role} • ${item.rule}</div>
+          </div>
+          <span class="badge-soft">${ok ? "Ready ✓" : "Buy"}</span>
+        </div>`;
+    }).join("");
+
+    document.getElementById("prepList").innerHTML = DATA.prepRules.map(r => `
+      <div class="prep-item"><strong>${r.when}:</strong> ${r.what}</div>`).join("");
+  }
+
+  function renderSystemsTab() {
+    const stats = computeWeeklyStats();
+    const renderBars = (list) => list.map(x => `
+      <div>
+        <div class="bar-row-top"><span>${x.label}</span><span>${Math.round(x.pct * 100)}%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.pct * 100)}%;background:${x.color}"></div></div>
+      </div>`).join("");
+
+    document.getElementById("systemsBars").innerHTML = renderBars(
+      DATA.systems.map((s, i) => ({ label: s.name, pct: stats.sysScores[i], color: s.color }))
+    );
+
+    const foodKeys = Object.keys(DATA.foodColors);
+    document.getElementById("foodsBars").innerHTML = renderBars(foodKeys.map(fk => {
+      let total = 0, done = 0;
+      DATA.days.forEach((d, di) => d.tasks.forEach((t, ti) => {
+        if (t.fkey === fk) { total++; if (state.checks[di][ti]) done++; }
+      }));
+      if (total === 0) {
+        total = 7;
+        done = DATA.days.filter((_, di) => state.checks[di][fk === "milk_curd" ? 2 : 4]).length;
+      }
+      return { label: DATA.foodColors[fk].name, pct: total ? done / total : 0, color: DATA.foodColors[fk].color };
+    }));
+
+    document.getElementById("vitaminsBars").innerHTML = renderBars(
+      DATA.vitamins.map((v, i) => ({ label: `${v.name} (${v.rda})`, pct: stats.vitScores[i], color: "#8b5cf6" }))
+    );
+    document.getElementById("mineralsBars").innerHTML = renderBars(
+      DATA.minerals.map((m, i) => ({ label: `${m.name} (${m.rda})`, pct: stats.minScores[i], color: "#0ea5e9" }))
+    );
+
+    document.getElementById("workoutsTable").innerHTML = `
+      <table>
+        <thead><tr><th>Split</th><th>Exercise</th><th>Sets</th><th>Goal</th><th>W1</th><th>W2</th><th>W3</th><th>W4</th><th>Hit %</th></tr></thead>
+        <tbody>
+          ${DATA.workouts.map((w, wi) => {
+            const log = state.workouts[wi];
+            const best = Math.max(Number(log.w1) || 0, Number(log.w2) || 0, Number(log.w3) || 0, Number(log.w4) || 0);
+            const hit = Math.min(100, Math.round((best / w.goal) * 100));
+            return `<tr>
+              <td><strong>${w.split}</strong></td><td>${w.name}</td><td>${w.sets}</td><td>${w.goal}</td>
+              ${["w1", "w2", "w3", "w4"].map(wk => `<td><input class="wo-input" type="number" data-wo="${wi}" data-wk="${wk}" value="${log[wk]}" /></td>`).join("")}
+              <td><strong>${hit}%</strong></td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>`;
+  }
+
+  function renderGuideTab() {
+    document.getElementById("guideGrid").innerHTML = DATA.guideCards.map(c => `
+      <div class="guide-card"><h4>${c.title}</h4><p>${c.body}</p></div>`).join("");
+  }
+
+  function renderAll() {
+    applyThemeAndHero();
+    renderDashboard();
+    renderWeekTab();
+    renderProfileTab();
+    renderBuyingTab();
+    renderSystemsTab();
+    renderGuideTab();
+  }
+
+  // =========================================================================
+  // GITHUB PRIVATE REPO CONTENTS API SYNC
+  // =========================================================================
+  function updateSyncUi(statusText, dotMode) {
+    document.getElementById("syncStatusPill").textContent = statusText;
+    const dot = document.getElementById("syncDot");
+    dot.className = `sync-dot ${dotMode || ""}`;
+  }
+
+  async function pullFromGitHub(silent = false) {
+    if (!ghCfg.owner || !ghCfg.repo || !ghCfg.token) {
+      if (!silent) showToast("Enter GitHub Owner, Repo, and Token first.");
+      return;
+    }
+    updateSyncUi("Syncing...", "syncing");
+    const url = `https://api.github.com/repos/${ghCfg.owner}/${ghCfg.repo}/contents/${ghCfg.path || "data.json"}?ref=${ghCfg.branch || "main"}`;
+    try {
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${ghCfg.token}`, Accept: "application/vnd.github+json" }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      lastFileSha = json.sha;
+      const decoded = JSON.parse(decodeURIComponent(escape(atob(json.content.replace(/\n/g, "")))));
+      state = { ...structuredClone(DEFAULT_STATE), ...decoded };
+      saveState(false);
+      renderAll();
+      updateSyncUi("GitHub Connected", "connected");
+      document.getElementById("ghModalStatus").textContent = `Pulled from ${ghCfg.owner}/${ghCfg.repo} cleanly.`;
+      if (!silent) showToast("Loaded latest data.json from GitHub!");
+    } catch (err) {
+      updateSyncUi("Sync Error", "");
+      document.getElementById("ghModalStatus").textContent = `Pull failed: ${err.message}`;
+      if (!silent) showToast(`GitHub pull failed: ${err.message}`);
+    }
+  }
+
+  async function pushToGitHub(silent = false) {
+    if (!ghCfg.owner || !ghCfg.repo || !ghCfg.token) return;
+    updateSyncUi("Saving...", "syncing");
+    const path = ghCfg.path || "data.json";
+    const branch = ghCfg.branch || "main";
+    const url = `https://api.github.com/repos/${ghCfg.owner}/${ghCfg.repo}/contents/${path}`;
+    try {
+      if (!lastFileSha) {
+        const check = await fetch(`${url}?ref=${branch}`, {
+          headers: { Authorization: `Bearer ${ghCfg.token}`, Accept: "application/vnd.github+json" }
+        });
+        if (check.ok) {
+          const existing = await check.json();
+          lastFileSha = existing.sha;
+        }
+      }
+      const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(state, null, 2))));
+      const body = {
+        message: `chore: update health log (${new Date().toISOString().slice(0, 10)})`,
+        content: contentB64,
+        branch
+      };
+      if (lastFileSha) body.sha = lastFileSha;
+
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${ghCfg.token}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const out = await res.json();
+      lastFileSha = out.content.sha;
+      updateSyncUi("GitHub Synced", "connected");
+      document.getElementById("ghModalStatus").textContent = `Saved to ${ghCfg.owner}/${ghCfg.repo} at ${new Date().toLocaleTimeString()}.`;
+      if (!silent) showToast("Saved to private GitHub repo!");
+    } catch (err) {
+      updateSyncUi("Sync Error", "");
+      document.getElementById("ghModalStatus").textContent = `Push failed: ${err.message}`;
+      if (!silent) showToast(`GitHub save failed: ${err.message}`);
+    }
+  }
+
+  // =========================================================================
+  // EVENT WIRING
+  // =========================================================================
+  document.addEventListener("click", (e) => {
+    // Nav tabs
+    const navBtn = e.target.closest(".nav-btn[data-tab]");
+    if (navBtn) {
+      document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.remove("active"));
+      navBtn.classList.add("active");
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById(`tab-${navBtn.dataset.tab}`).classList.add("active");
+      return;
+    }
+
+    // Day select
+    const dayPill = e.target.closest("[data-day-select]");
+    if (dayPill) {
+      state.selectedDay = Number(dayPill.dataset.daySelect);
+      saveState();
+      renderDashboard();
+      return;
+    }
+
+    // Habit toggle (works from Dashboard, Timeline, or 7-Day Planner)
+    const tog = e.target.closest("[data-toggle-day]");
+    if (tog) {
+      const di = Number(tog.dataset.toggleDay);
+      const ti = Number(tog.dataset.toggleTask);
+      const nextVal = !state.checks[di][ti];
+      state.checks[di][ti] = nextVal;
+      saveState();
+      renderDashboard();
+      renderWeekTab();
+      renderSystemsTab();
+      if (nextVal) {
+        requestAnimationFrame(() => {
+          document.querySelectorAll(`.habit-card[data-toggle-day="${di}"][data-toggle-task="${ti}"]`).forEach(card => {
+            card.classList.remove("just-checked");
+            void card.offsetWidth;
+            card.classList.add("just-checked");
+            setTimeout(() => card.classList.remove("just-checked"), 650);
+          });
+        });
+      }
+      return;
+    }
+
+    // Buying toggle
+    const buy = e.target.closest("[data-buy-idx]");
+    if (buy) {
+      const idx = Number(buy.dataset.buyIdx);
+      state.buying[idx] = !state.buying[idx];
+      saveState();
+      renderBuyingTab();
+      return;
+    }
+  });
+
+  // Pointer-Reactive Glass Specular Glare & Liquid-Wave Button Press Ripple
+  document.addEventListener("pointermove", (e) => {
+    const btn = e.target.closest(".glass-btn");
+    if (!btn) return;
+    const r = btn.getBoundingClientRect();
+    btn.style.setProperty("--mx", `${(((e.clientX - r.left) / Math.max(1, r.width)) * 100).toFixed(1)}%`);
+    btn.style.setProperty("--my", `${(((e.clientY - r.top) / Math.max(1, r.height)) * 100).toFixed(1)}%`);
+  });
+
+  document.addEventListener("pointerdown", (e) => {
+    const btn = e.target.closest(".glass-btn");
+    if (!btn) return;
+    const r = btn.getBoundingClientRect();
+    const wave = document.createElement("span");
+    const size = Math.max(r.width, r.height) * 1.4;
+    wave.className = "liquid-press-wave";
+    wave.style.width = `${size}px`;
+    wave.style.height = `${size}px`;
+    wave.style.left = `${e.clientX - r.left}px`;
+    wave.style.top = `${e.clientY - r.top}px`;
+    btn.appendChild(wave);
+    setTimeout(() => wave.remove(), 650);
+  });
+
+  document.getElementById("waterPlusBtn").addEventListener("click", () => {
+    const di = state.selectedDay;
+    state.waterLiters[di] = Math.min(5, Math.round(((state.waterLiters[di] || 0) + 0.25) * 100) / 100);
+    if (window.__triggerWaterSlosh) window.__triggerWaterSlosh(1.0);
+    saveState();
+    renderDashboard();
+  });
+
+  document.getElementById("waterMinusBtn").addEventListener("click", () => {
+    const di = state.selectedDay;
+    state.waterLiters[di] = Math.max(0, Math.round(((state.waterLiters[di] || 0) - 0.25) * 100) / 100);
+    if (window.__triggerWaterSlosh) window.__triggerWaterSlosh(-0.75);
+    saveState();
+    renderDashboard();
+  });
+
+  document.getElementById("waterResetBtn").addEventListener("click", () => {
+    const di = state.selectedDay;
+    state.waterLiters[di] = 0;
+    if (window.__triggerWaterSlosh) window.__triggerWaterSlosh(-0.5);
+    saveState();
+    renderDashboard();
+  });
+
+  document.getElementById("resetWeekBtn").addEventListener("click", () => {
+    state.checks = Array.from({ length: 7 }, () => Array(12).fill(false));
+    state.waterLiters = Array(7).fill(0);
+    saveState();
+    renderAll();
+    showToast("Week checkboxes cleared.");
+  });
+
+  document.addEventListener("input", (e) => {
+    const profEl = e.target.closest("[data-prof]");
+    if (profEl) {
+      const key = profEl.dataset.prof;
+      state.profile[key] = profEl.tagName === "SELECT" ? profEl.value : Number(profEl.value);
+      saveState();
+      renderProfileTab();
+      renderDashboard();
+      return;
+    }
+
+    const woEl = e.target.closest("[data-wo]");
+    if (woEl) {
+      const wi = Number(woEl.dataset.wo);
+      const wk = woEl.dataset.wk;
+      state.workouts[wi][wk] = woEl.value === "" ? "" : Number(woEl.value);
+      saveState();
+      renderSystemsTab();
+    }
+  });
+
+  // Sync Modal Controls
+  const modal = document.getElementById("syncModal");
+  document.getElementById("openSyncBtn").addEventListener("click", () => {
+    document.getElementById("ghOwner").value = ghCfg.owner || "";
+    document.getElementById("ghRepo").value = ghCfg.repo || "";
+    document.getElementById("ghBranch").value = ghCfg.branch || "main";
+    document.getElementById("ghPath").value = ghCfg.path || "data.json";
+    document.getElementById("ghToken").value = ghCfg.token || "";
+    document.getElementById("ghAutoSync").checked = !!ghCfg.autoSync;
+    modal.classList.remove("hidden");
+  });
+  document.getElementById("closeSyncBtn").addEventListener("click", () => modal.classList.add("hidden"));
+
+  const readModalConfig = () => {
+    ghCfg = {
+      owner: document.getElementById("ghOwner").value.trim(),
+      repo: document.getElementById("ghRepo").value.trim(),
+      branch: document.getElementById("ghBranch").value.trim() || "main",
+      path: document.getElementById("ghPath").value.trim() || "data.json",
+      token: document.getElementById("ghToken").value.trim(),
+      autoSync: document.getElementById("ghAutoSync").checked
+    };
+    localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghCfg));
+  };
+
+  document.getElementById("ghPushBtn").addEventListener("click", () => { readModalConfig(); pushToGitHub(); });
+  document.getElementById("ghPullBtn").addEventListener("click", () => { readModalConfig(); pullFromGitHub(); });
+
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "data.json";
+    a.click();
+  });
+
+  document.getElementById("importJsonInput").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const text = await file.text();
+    state = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(text) };
+    saveState();
+    renderAll();
+    showToast("Imported data.json!");
+  });
+
+  // Book Reader Modal + Quick Add + 60fps Canvas Ambient Particles (Koi, Snow, Fireflies)
+  let activeBookIdx = 0;
+  function openBookModal(bi) {
+    activeBookIdx = bi;
+    const b = state.books[bi];
+    document.getElementById("bookModalTitle").textContent = b.title;
+    document.getElementById("bookModalAuthor").textContent = b.author;
+    document.getElementById("bookPageNum").textContent = b.page;
+    document.getElementById("bookPageTotal").textContent = `of ${b.total} pages`;
+    const slider = document.getElementById("bookPageSlider");
+    slider.max = b.total;
+    slider.value = b.page;
+    document.getElementById("bookNoteInput").value = b.note || "";
+    const pct = Math.round((b.page / b.total) * 100);
+    document.getElementById("bookPctLabel").textContent = `${pct}% read`;
+    const rem = Math.max(0, b.total - b.page);
+    document.getElementById("bookEta").textContent = rem === 0
+      ? "Finished! Ready to celebrate."
+      : `${rem} pages to go. At 20 a day, ~${Math.ceil(rem / 20)} days left.`;
+    document.getElementById("bookModal").classList.remove("hidden");
+  }
+
+  document.addEventListener("click", (e) => {
+    const bookEl = e.target.closest("[data-open-book]");
+    if (bookEl) { openBookModal(Number(bookEl.dataset.openBook)); return; }
+
+    const incBtn = e.target.closest("[data-book-inc]");
+    if (incBtn) {
+      const b = state.books[activeBookIdx];
+      b.page = Math.min(b.total, b.page + Number(incBtn.dataset.bookInc));
+      saveState();
+      openBookModal(activeBookIdx);
+      renderLibraryWidget();
+      return;
+    }
+
+    const utDel = e.target.closest("[data-utask-del]");
+    if (utDel) {
+      e.stopPropagation();
+      state.userTasks.splice(Number(utDel.dataset.utaskDel), 1);
+      saveState();
+      renderTasksWidget();
+      return;
+    }
+    const utRow = e.target.closest("[data-utask-idx]");
+    if (utRow) {
+      const i = Number(utRow.dataset.utaskIdx);
+      state.userTasks[i].done = !state.userTasks[i].done;
+      saveState();
+      renderTasksWidget();
+      return;
+    }
+  });
+
+  document.getElementById("closeBookBtn").addEventListener("click", () => document.getElementById("bookModal").classList.add("hidden"));
+  document.getElementById("bookPageSlider").addEventListener("input", (e) => {
+    state.books[activeBookIdx].page = Number(e.target.value);
+    saveState();
+    openBookModal(activeBookIdx);
+    renderLibraryWidget();
+  });
+  document.getElementById("bookNoteInput").addEventListener("input", (e) => {
+    state.books[activeBookIdx].note = e.target.value;
+    saveState();
+  });
+  document.getElementById("bookFinishBtn").addEventListener("click", () => {
+    state.books[activeBookIdx].page = state.books[activeBookIdx].total;
+    state.booksFinished = (state.booksFinished || 11) + 1;
+    saveState();
+    renderLibraryWidget();
+    document.getElementById("bookModal").classList.add("hidden");
+    showToast("Book marked as finished! +1 toward 2026 goal.");
+  });
+
+  const taskForm = document.getElementById("taskAddForm");
+  document.getElementById("addTaskInlineBtn").addEventListener("click", () => {
+    taskForm.classList.toggle("hidden");
+    if (!taskForm.classList.contains("hidden")) document.getElementById("taskAddInput").focus();
+  });
+  document.getElementById("quickAddBtn").addEventListener("click", () => {
+    document.querySelector('.nav-btn[data-tab="dashboard"]').click();
+    taskForm.classList.remove("hidden");
+    document.getElementById("taskAddInput").focus();
+  });
+  taskForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inp = document.getElementById("taskAddInput");
+    const txt = inp.value.trim();
+    if (!txt) return;
+    state.userTasks.push({ id: `t_${Date.now()}`, text: txt, done: false });
+    inp.value = "";
+    taskForm.classList.add("hidden");
+    saveState();
+    renderTasksWidget();
+  });
+
+  function startWaterGlassLoop() {
+    const cvs = document.getElementById("waterCanvas");
+    const ovl = document.getElementById("waterOverlayCanvas");
+    const stack = document.getElementById("waterCanvasStack");
+    if (!cvs || !ovl || !window.WaterGlassEngine) return;
+
+    const glEngine = window.WaterGlassEngine.createEngine(cvs, ovl);
+    let curPct = window.__waterTargetPct || 0;
+    let slosh = 0, sloshVel = 0, rippleAmp = 0;
+    let t = 0;
+
+    window.__triggerWaterSlosh = (dir = 1) => {
+      sloshVel += 1.85 * dir;
+      rippleAmp = 1.0;
+    };
+
+    if (stack) {
+      stack.addEventListener("pointerenter", () => { sloshVel += 0.9; rippleAmp = Math.max(rippleAmp, 0.55); });
+      stack.addEventListener("pointermove", (e) => {
+        sloshVel += Math.max(-0.45, Math.min(0.45, e.movementX * 0.04));
+      });
+    }
+
+    const frame = () => {
+      t += 0.025;
+      const target = window.__waterTargetPct || 0;
+      curPct += (target - curPct) * 0.055;
+      sloshVel += -slosh * 0.095;
+      sloshVel *= 0.91;
+      slosh += sloshVel * 0.14;
+      rippleAmp *= 0.96;
+      glEngine.renderFrame(t, curPct, slosh, rippleAmp);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  function startOrchardLoop() {
+    const cvs = document.getElementById("orchardCanvas");
+    if (!cvs) return;
+    const ctx = cvs.getContext("2d");
+    const flowers = Array.from({ length: 12 }, (_, i) => ({
+      nx: 0.09 + (i / 11) * 0.82,
+      hFrac: 0.34 + (i % 3) * 0.14,
+      hue: ["#f472b6", "#c084fc", "#fde047", "#fb923c", "#60a5fa", "#a78bfa"][i % 6],
+      ph: i * 0.85
+    }));
+    const motes = Array.from({ length: 14 }, (_, i) => ({
+      x: Math.random(), y: 0.15 + Math.random() * 0.65, r: 1 + (i % 2) * 0.6, ph: i * 1.1
+    }));
+    let t = 0;
+
+    const frame = () => {
+      const rect = cvs.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const cw = Math.max(1, Math.round(rect.width * dpr));
+      const ch = Math.max(1, Math.round(rect.height * dpr));
+      if (cvs.width !== cw || cvs.height !== ch) { cvs.width = cw; cvs.height = ch; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width || 320, h = rect.height || 146;
+      ctx.clearRect(0, 0, w, h);
+      t += 0.025;
+
+      // Peaceful twilight pond garden sky & rolling moss hill
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, "rgba(14, 42, 48, 0.78)");
+      bg.addColorStop(1, "rgba(8, 26, 32, 0.94)");
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.roundRect(0, 0, w, h, 14); ctx.fill();
+
+      ctx.fillStyle = "#2b423b";
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.74);
+      ctx.quadraticCurveTo(w * 0.5, h * 0.62, w, h * 0.75);
+      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+
+      const checks = state.checks[state.selectedDay] || [];
+      flowers.forEach((f, i) => {
+        const grown = !!checks[i];
+        const fx = f.nx * w;
+        const baseY = h * 0.76 + Math.sin(f.nx * Math.PI) * -6;
+        const stemH = h * f.hFrac * (grown ? 1.0 : 0.42);
+        const sway = Math.sin(t * 1.4 + f.ph) * (grown ? 3.2 : 1.2);
+        const topX = fx + sway, topY = baseY - stemH;
+
+        ctx.strokeStyle = grown ? "#4ade80" : "#64748b";
+        ctx.lineWidth = grown ? 1.8 : 1.2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(fx, baseY);
+        ctx.quadraticCurveTo(fx + sway * 0.4, baseY - stemH * 0.5, topX, topY);
+        ctx.stroke();
+
+        // Leaves along stem
+        ctx.fillStyle = grown ? "#22c55e" : "#475569";
+        ctx.beginPath(); ctx.ellipse(fx - 4, baseY - stemH * 0.42, 4, 2, -0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(fx + 4, baseY - stemH * 0.58, 4, 2, 0.5, 0, Math.PI * 2); ctx.fill();
+
+        if (grown) {
+          const glow = ctx.createRadialGradient(topX, topY, 1, topX, topY, 14);
+          glow.addColorStop(0, f.hue);
+          glow.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.save(); ctx.globalAlpha = 0.45;
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(topX, topY, 14, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = f.hue;
+          for (let p = 0; p < 5; p++) {
+            const pa = (p / 5) * Math.PI * 2 + t * 0.25;
+            ctx.beginPath();
+            ctx.ellipse(topX + Math.cos(pa) * 3.8, topY + Math.sin(pa) * 3.8, 3.2, 2.2, pa, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath(); ctx.arc(topX, topY, 2.1, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = "#94a3b8";
+          ctx.beginPath(); ctx.arc(topX, topY, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+
+      motes.forEach(m => {
+        m.x = (m.x + 0.0005) % 1;
+        const a = 0.35 + 0.55 * Math.sin(t * 2 + m.ph);
+        ctx.fillStyle = `rgba(253, 224, 71, ${Math.max(0, a).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(m.x * w, (m.y + Math.sin(t + m.ph) * 0.04) * h, m.r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  function startLotusPondLoop() {
+    const glCvs = document.getElementById("heroGlCanvas");
+    const fallbackEl = document.getElementById("heroCanvas");
+    if (!glCvs) return;
+
+    const engine = window.LotusPondEngine ? window.LotusPondEngine.createEngine(glCvs) : null;
+    window.__lotusEngine = engine;
+    window.__heroGLActive = !!engine;
+    if (!engine) {
+      if (fallbackEl) fallbackEl.classList.remove("hidden");
+      return;
+    }
+
+    const sp = new URLSearchParams(window.location.search);
+    const reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) && sp.get("motion") !== "full";
+    const freezeMode = sp.get("static") === "1";
+    const motionScale = freezeMode ? 0 : (reducedMotion ? 0.58 : 1.0);
+    window.__lotusPondStatic = freezeMode;
+    window.__lotusMotionMode = freezeMode ? "static" : (reducedMotion ? "calm-reduced" : "full");
+    window.__lotusMotionScale = motionScale;
+    window.__lotusRafTicks = 0;
+
+    let lastFrameMs = performance.now();
+    let paused = document.hidden;
+    let rafId = 0;
+
+    const frame = (now) => {
+      if (paused) { rafId = 0; return; }
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameMs) / 1000));
+      lastFrameMs = now;
+      window.__lotusRafTicks = (window.__lotusRafTicks || 0) + 1;
+
+      const rect = glCvs.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+      const pw = Math.max(1, Math.round(rect.width * dpr));
+      const ph = Math.max(1, Math.round(rect.height * dpr));
+      engine.renderFrame(dt, pw, ph, freezeMode, motionScale);
+      rafId = requestAnimationFrame(frame);
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      paused = document.hidden;
+      if (!paused && !rafId) {
+        lastFrameMs = performance.now();
+        rafId = requestAnimationFrame(frame);
+      }
+    });
+
+    rafId = requestAnimationFrame(frame);
+  }
+
+  // Boot
+  setupSleepDrag();
+  setupBreatheOrb();
+  renderAll();
+  startWaterGlassLoop();
+  startOrchardLoop();
+  startLotusPondLoop();
+  if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
+    updateSyncUi("GitHub Ready", "connected");
+    pullFromGitHub(true);
+  }
+})();
+

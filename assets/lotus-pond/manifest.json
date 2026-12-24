@@ -1,0 +1,59 @@
+{
+  "width": 1344, "height": 756,
+  "petals": [
+    {"src":"assets/lotus-pond/petals/petal_01.png","u":0.28423,"v":0.86772,"uw":0.02455,"vh":0.03307},
+    {"src":"assets/lotus-pond/petals/petal_02.png","u":0.70759,"v":0.88624,"uw":0.02827,"vh":0.02778},
+    {"src":"assets/lotus-pond/petals/petal_03.png","u":0.79018,"v":0.48677,"uw":0.01488,"vh":0.01852},
+    {"src":"assets/lotus-pond/petals/petal_04.png","u":0.90104,"v":0.55556,"uw":0.02232,"vh":0.02381},
+    null
+  ],
+  "lotuses": [
+    {"src":"assets/lotus-pond/lotus-flowers/lotus_bl.png","u":0.17262,"v":0.62963,"uw":0.10268,"vh":0.15079},
+    {"src":"assets/lotus-pond/lotus-flowers/bud_bl.png","u":0.27679,"v":0.72884,"uw":0.05432,"vh":0.09259},
+    {"src":"assets/lotus-pond/lotus-flowers/lotus_tr.png","u":0.56696,"v":0.12698,"uw":0.05208,"vh":0.06746},
+    {"src":"assets/lotus-pond/lotus-flowers/bud_br.png","u":0.69866,"v":0.59259,"uw":0.02530,"vh":0.05688},
+    {"src":"assets/lotus-pond/lotus-flowers/lotus_br1.png","u":0.72098,"v":0.57937,"uw":0.12128,"vh":0.18651},
+    {"src":"assets/lotus-pond/lotus-flowers/lotus_br2.png","u":0.82961,"v":0.75397,"uw":0.11682,"vh":0.17593}
+  ],
+  "lilyPads": [
+    {"src":"assets/lotus-pond/lily-pads/pad_tr01.png","u":0.45238,"v":0.10714,"uw":0.08705,"vh":0.07804},
+    {"src":"assets/lotus-pond/lily-pads/pad_tr02.png","u":0.50000,"v":0.04101,"uw":0.05878,"vh":0.05291},
+    {"src":"assets/lotus-pond/lily-pads/pad_tr03.png","u":0.54241,"v":0.06217,"uw":0.06027,"vh":0.05423},
+    {"src":"assets/lotus-pond/lily-pads/pad_tr04.png","u":0.58929,"v":0.02910,"uw":0.07217,"vh":0.05423},
+    {"src":"assets/lotus-pond/lily-pads/pad_tr05.png","u":0.52009,"v":0.17857,"uw":0.08036,"vh":0.07540},
+    {"src":"assets/lotus-pond/lily-pads/pad_tr06.png","u":0.59301,"v":0.17989,"uw":0.07440,"vh":0.07143},
+    {"src":"assets/lotus-pond/lily-pads/pad_tr07.png","u":0.60565,"v":0.11376,"uw":0.07366,"vh":0.05820},
+    {"src":"assets/lotus-pond/lily-pads/pad_tr08.png","u":0.66890,"v":0.14683,"uw":0.07887,"vh":0.06746},
+    {"src":"assets/lotus-pond/lily-pads/pad_tr09.png","u":0.72545,"v":0.23016,"uw":0.08482,"vh":0.07672},
+    {"src":"assets/lotus-pond/lily-pads/pad_tr10.png","u":0.74926,"v":0.14815,"uw":0.08185,"vh":0.06217},
+    {"src":"assets/lotus-pond/lily-pads/pad_tr11.png","u":0.81101,"v":0.20767,"uw":0.08036,"vh":0.07011},
+    {"src":"assets/lotus-pond/lily-pads/pad_bl00.png","u":0.09524,"v":0.46296,"uw":0.06324,"vh":0.05291},
+    {"src":"assets/lotus-pond/lily-pads/pad_bl01.png","u":0.09524,"v":0.51190,"uw":0.06548,"vh":0.07275},
+    {"src":"assets/lotus-pond/lily-pads/pad_bl02.png","u":0.09673,"v":0.59921,"uw":0.09598,"vh":0.10317},
+    {"src":"assets/lotus-pond/lily-pads/pad_bl03.png","u":0.21131,"v":0.53307,"uw":0.07366,"vh":0.07540},
+    {"src":"assets/lotus-pond/lily-pads/pad_bl04.png","u":0.25521,"v":0.44974,"uw":0.10565,"vh":0.10582},
+    {"src":"assets/lotus-pond/lily-pads/pad_bl05.png","u":0.29613,"v":0.58598,"uw":0.09226,"vh":0.09656},
+    {"src":"assets/lotus-pond/lily-pads/pad_bl06.png","u":0.14881,"v":0.75397,"uw":0.11012,"vh":0.10979},
+    {"src":"assets/lotus-pond/lily-pads/pad_bl07.png","u":0.32366,"v":0.78439,"uw":0.11830,"vh":0.12831},
+    {"src":"assets/lotus-pond/lily-pads/pad_bl08.png","u":0.27902,"v":0.90079,"uw":0.08333,"vh":0.09259},
+    {"src":"assets/lotus-pond/lily-pads/pad_br01.png","u":0.55580,"v":0.56349,"uw":0.10491,"vh":0.11376},
+    {"src":"assets/lotus-pond/lily-pads/pad_br02.png","u":0.65923,"v":0.44841,"uw":0.11384,"vh":0.12037},
+    {"src":"assets/lotus-pond/lily-pads/pad_br03.png","u":0.69792,"v":0.56481,"uw":0.10863,"vh":0.10714},
+    {"src":"assets/lotus-pond/lily-pads/pad_br04.png","u":0.61235,"v":0.70635,"uw":0.13542,"vh":0.13757},
+    {"src":"assets/lotus-pond/lily-pads/pad_br05.png","u":0.79092,"v":0.50794,"uw":0.07143,"vh":0.08201},
+    {"src":"assets/lotus-pond/lily-pads/pad_br06.png","u":0.86830,"v":0.59524,"uw":0.09301,"vh":0.11640},
+    {"src":"assets/lotus-pond/lily-pads/pad_br07.png","u":0.77827,"v":0.69709,"uw":0.11458,"vh":0.10714},
+    {"src":"assets/lotus-pond/lily-pads/pad_br08.png","u":0.92113,"v":0.69577,"uw":0.07887,"vh":0.11640},
+    {"src":"assets/lotus-pond/lily-pads/pad_br09.png","u":0.70982,"v":0.87963,"uw":0.12872,"vh":0.11772},
+    {"src":"assets/lotus-pond/lily-pads/pad_br10.png","u":0.93452,"v":0.86111,"uw":0.06548,"vh":0.13095}
+  ],
+  "hydrangeas": {"src":"assets/lotus-pond/hydrangeas/hydrangeas_full.png","u":0.00000,"v":0.47222,"uw":0.24107,"vh":0.52778},
+  "wisteriaSprays": [
+    {"src":"assets/lotus-pond/wisteria/spray_01.png","u":0.66592,"v":0.00000,"uw":0.04018,"vh":0.15079},
+    {"src":"assets/lotus-pond/wisteria/spray_02.png","u":0.76637,"v":0.00000,"uw":0.06250,"vh":0.23677},
+    {"src":"assets/lotus-pond/wisteria/spray_03.png","u":0.85640,"v":0.04233,"uw":0.07292,"vh":0.34788},
+    {"src":"assets/lotus-pond/wisteria/spray_04.png","u":0.91592,"v":0.08730,"uw":0.04539,"vh":0.18915},
+    {"src":"assets/lotus-pond/wisteria/spray_05.png","u":0.93304,"v":0.08201,"uw":0.06696,"vh":0.40079}
+  ],
+  "foliage": {"src":"assets/lotus-pond/foliage/hanging_foliage.png","u":0.72470,"v":0.00000,"uw":0.27530,"vh":0.26984}
+}
