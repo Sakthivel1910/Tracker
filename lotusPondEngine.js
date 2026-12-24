@@ -199,42 +199,44 @@ window.LotusPondEngine = (() => {
         vec2 rel = imgUv - center;
 
         if (uMode == 1 || uMode == 3) {
-          // Lily Pads (7-14s) & Floating Petals: gentle water-synced float & subtle rotation
+          // Lily Pads (5-10s) & Floating Petals: gentle water-synced float, tilt & subtle edge undulation
           float c = cos(uMotion.z), s = sin(uMotion.z);
           vec2 rotRel = vec2(rel.x * c - rel.y * s, rel.x * s + rel.y * c);
-          imgUv = center + rotRel + uMotion.xy;
+          float rimWave = sin(uTime * 1.45 + uMotion.w + aGrid.x * 3.1 + aGrid.y * 2.7) * 0.00055;
+          imgUv = center + rotRel + uMotion.xy + vec2(rimWave, rimWave * 0.65);
           if (uShadowPass > 0.5) {
-            imgUv += vec2(0.0012, 0.0020);
+            imgUv += vec2(0.0014, 0.0022);
           }
         } else if (uMode == 2) {
-          // Lotus flowers & buds (6-12s): base anchored, subtle upper petal breathing & sway
-          float stemMask = pow(1.0 - aGrid.y, 1.35);
+          // Lotus flowers & buds (5-9s): base anchored, visible upper petal breathing & gentle sway
+          float stemMask = pow(1.0 - aGrid.y, 1.25);
           float ph = uMotion.w;
-          float petalBreath = sin(uTime * 0.92 + ph + aGrid.x * 3.4) * 0.00055 * (0.35 + 0.65 * abs(aGrid.x - 0.5) * 2.0);
+          float petalBreath = sin(uTime * 1.28 + ph + aGrid.x * 3.2) * 0.0016 * (0.35 + 0.65 * abs(aGrid.x - 0.5) * 2.0);
+          float petalLift = cos(uTime * 1.05 + ph + aGrid.y * 2.4) * 0.0009;
           imgUv.x += (uMotion.x + petalBreath) * stemMask;
-          imgUv.y += uMotion.y * stemMask * 0.85;
+          imgUv.y += (uMotion.y + petalLift) * stemMask * 0.90;
         } else if (uMode == 4) {
-          // Left Hydrangeas: rooted along lower-left corner, gentle outer cluster sway
+          // Left Hydrangeas: rooted along lower-left corner, graceful cluster sway in breeze
           float distRoot = clamp(length(vec2(imgUv.x * 1.78, 1.0 - imgUv.y)) * 1.45, 0.0, 1.0);
-          float ph = imgUv.y * 8.5 + imgUv.x * 5.8;
-          float gust = sin(uTime * 0.72 + ph) * 0.00095 * uWindPow + cos(uTime * 1.35 + ph * 1.2) * 0.00032;
-          imgUv.x += gust * 1.25 * distRoot;
-          imgUv.y += sin(uTime * 0.95 + ph * 0.8) * 0.00042 * distRoot;
+          float ph = imgUv.y * 7.5 + imgUv.x * 5.2;
+          float gust = sin(uTime * 1.05 + ph) * 0.0028 * uWindPow + cos(uTime * 1.85 + ph * 1.2) * 0.0009;
+          imgUv.x += gust * 1.30 * distRoot;
+          imgUv.y += sin(uTime * 1.25 + ph * 0.8) * 0.0014 * distRoot;
         } else if (uMode == 5) {
-          // Hanging Wisteria (5-10s): upper attachment stationary (aGrid.y=0), natural pendulum tip lag
-          float tipWeight = pow(aGrid.y, 1.55);
+          // Hanging Wisteria (5-9s): upper attachment stationary (aGrid.y=0), natural pendulum tip lag
+          float tipWeight = pow(aGrid.y, 1.45);
           float ph = uMotion.w;
-          float swing = sin(uTime * (0.78 + uMotion.z * 0.25) + ph - aGrid.y * 1.45) * (0.0014 + 0.0011 * uWindPow);
-          float secondary = sin(uTime * 1.65 + aGrid.x * 3.5 + aGrid.y * 4.8 + ph) * 0.00032;
-          imgUv.x += (swing + secondary + uWindDir.x * 0.00065 * uWindPow) * tipWeight;
-          imgUv.y += abs(swing) * 0.26 * tipWeight;
+          float swing = sin(uTime * (1.02 + uMotion.z * 0.28) + ph - aGrid.y * 1.55) * (0.0034 + 0.0028 * uWindPow);
+          float secondary = sin(uTime * 2.15 + aGrid.x * 3.5 + aGrid.y * 4.8 + ph) * 0.00085;
+          imgUv.x += (swing + secondary + uWindDir.x * 0.0016 * uWindPow) * tipWeight;
+          imgUv.y += abs(swing) * 0.30 * tipWeight;
         } else if (uMode == 6) {
-          // Hanging Green Leaves & Branches (4-8s): top-right anchored, gentle edge bending
-          float tip = pow(clamp((1.0 - aGrid.x) * 0.72 + aGrid.y * 0.75, 0.0, 1.0), 1.35);
-          float ph = aGrid.x * 6.5 + aGrid.y * 4.8;
-          float leafFlutter = sin(uTime * 1.15 + ph) * 0.00095 * uWindPow + cos(uTime * 2.05 + ph * 1.4) * 0.00035;
+          // Hanging Green Leaves & Branches (4-7s): top-right anchored, visible leaf edge bending
+          float tip = pow(clamp((1.0 - aGrid.x) * 0.72 + aGrid.y * 0.75, 0.0, 1.0), 1.30);
+          float ph = aGrid.x * 6.0 + aGrid.y * 4.5;
+          float leafFlutter = sin(uTime * 1.48 + ph) * 0.0028 * uWindPow + cos(uTime * 2.55 + ph * 1.4) * 0.00095;
           imgUv.x += leafFlutter * tip;
-          imgUv.y += cos(uTime * 0.98 + ph) * 0.00052 * tip;
+          imgUv.y += cos(uTime * 1.28 + ph) * 0.0014 * tip;
         }
       }
 
@@ -389,16 +391,16 @@ window.LotusPondEngine = (() => {
         layerState.lilyPads = (m.lilyPads || []).filter(Boolean).map((item, idx) => ({
           ...item,
           phase: idx * 1.17,
-          cycle: 7.0 + (idx % 7) * 1.05, // 7-14s natural floating cycle
-          rxAmp: 0.00055 + (idx % 3) * 0.00022,
-          ryAmp: 0.00075 + (idx % 4) * 0.00024,
-          rotAmp: (0.35 + (idx % 5) * 0.11) * Math.PI / 180,
+          cycle: 5.5 + (idx % 6) * 0.85,
+          rxAmp: 0.0015 + (idx % 3) * 0.00055,
+          ryAmp: 0.0019 + (idx % 4) * 0.00058,
+          rotAmp: (1.05 + (idx % 5) * 0.28) * Math.PI / 180,
           tex: loadTex(item.src)
         }));
         layerState.lotuses = (m.lotuses || []).filter(Boolean).map((item, idx) => ({
           ...item,
           phase: idx * 1.45,
-          cycle: 6.5 + (idx % 4) * 1.45, // 6-12s lotus sway cycle
+          cycle: 5.5 + (idx % 4) * 1.1,
           tex: loadTex(item.src)
         }));
         layerState.petals = (m.petals || []).filter(Boolean).map((item, idx) => ({
@@ -540,21 +542,21 @@ window.LotusPondEngine = (() => {
         drawSprite(pad, 1, bobX, bobY, rot, pad.phase, true);
       }
 
-      // 2B) 6 Lotus Blooms & Buds (6-12s calm sway + petal breathing)
+      // 2B) 6 Lotus Blooms & Buds (calm visible sway + petal breathing)
       for (let i = 0; i < layerState.lotuses.length; i++) {
         const lot = layerState.lotuses[i];
         const freq = (Math.PI * 2) / lot.cycle;
-        const swayX = Math.sin(simTime * freq + lot.phase) * 0.00072 * (0.65 + 0.4 * windPow);
-        const swayY = Math.cos(simTime * freq * 0.88 + lot.phase) * 0.00068;
+        const swayX = Math.sin(simTime * freq + lot.phase) * 0.0021 * (0.68 + 0.42 * windPow);
+        const swayY = Math.cos(simTime * freq * 0.88 + lot.phase) * 0.0018;
         drawSprite(lot, 2, swayX, swayY, 0, lot.phase, false);
       }
 
       // 2C) 4 Slow-Drifting Floating Pink Petals
       for (let i = 0; i < layerState.petals.length; i++) {
         const pet = layerState.petals[i];
-        const driftX = Math.sin(simTime * 0.32 + pet.phase) * 0.0052 + wDirX * 0.0016 * windPow;
-        const driftY = Math.cos(simTime * 0.27 + pet.phase * 1.4) * 0.0060 + wDirY * 0.0016 * windPow;
-        const rot = Math.sin(simTime * 0.40 + pet.phase) * 0.13;
+        const driftX = Math.sin(simTime * 0.44 + pet.phase) * 0.0095 + wDirX * 0.0032 * windPow;
+        const driftY = Math.cos(simTime * 0.37 + pet.phase * 1.4) * 0.011 + wDirY * 0.0032 * windPow;
+        const rot = Math.sin(simTime * 0.52 + pet.phase) * 0.24;
         drawSprite(pet, 3, driftX, driftY, rot, pet.phase, true);
       }
 
