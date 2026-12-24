@@ -95,28 +95,38 @@ window.LotusPondEngine = (() => {
       float caustMask = texture(uTexCaustics, clampedUv).r;
       float sunMask   = texture(uTexSunlight, clampedUv).r;
 
-      // 1) Continuous Multi-Frequency Organic Pond Waves (no mechanical grid, calm natural drift)
+      // 1) Continuous Natural Pond Wave Trains & Flowing Surface Ripples
       vec2 pAspect = vec2(clampedUv.x * 1.77778, clampedUv.y);
-      vec2 driftA = uWindDir * (uTime * 0.048);
-      vec2 driftB = vec2(-uWindDir.y, uWindDir.x) * (uTime * 0.032);
+      vec2 driftA = uWindDir * (uTime * 0.085);
+      vec2 driftB = vec2(-uWindDir.y, uWindDir.x) * (uTime * 0.058);
 
-      float nSlow = fbm(pAspect * 5.4 + driftA);
-      float nMid  = fbm(pAspect * 11.2 - driftB + nSlow * 0.65);
-      float nFine = noise(pAspect * 24.0 + vec2(uTime * 0.24, -uTime * 0.19));
+      float nSlow = fbm(pAspect * 5.2 + driftA);
+      float nMid  = fbm(pAspect * 10.8 - driftB + nSlow * 0.72);
+      float nFine = noise(pAspect * 22.0 + vec2(uTime * 0.38, -uTime * 0.29));
 
-      // Multi-directional wavelet slope (peaceful capillary surface ripples)
-      float w1 = sin(pAspect.x * 17.0 + pAspect.y * 7.5 + uTime * 0.88 + nSlow * 4.2);
-      float w2 = cos(pAspect.y * 21.0 - pAspect.x * 10.5 - uTime * 0.72 + nMid * 4.0);
-      float w3 = sin((pAspect.x + pAspect.y) * 29.0 + uTime * 1.12 + nFine * 2.8);
+      // Travelling directional wavelets (smooth organic swells + fine surface shimmer)
+      float w1 = sin(pAspect.x * 15.5 + pAspect.y * 8.0 - uTime * 1.45 + nSlow * 4.4);
+      float w2 = cos(pAspect.y * 19.5 - pAspect.x * 10.0 + uTime * 1.18 + nMid * 4.2);
+      float w3 = sin((pAspect.x * 0.8 + pAspect.y * 0.6) * 27.0 - uTime * 1.75 + nFine * 3.0);
+      float w4 = cos((pAspect.x - pAspect.y * 1.15) * 12.0 + uTime * 0.92 + nSlow * 2.6);
+
+      // Subtle organic wavelets gently radiating around floating lily-pad & flower edges
+      float wmR = texture(uTexWaterMask, clamp(clampedUv + vec2(0.004, 0.0), 0.001, 0.999)).r;
+      float wmL = texture(uTexWaterMask, clamp(clampedUv - vec2(0.004, 0.0), 0.001, 0.999)).r;
+      float wmD = texture(uTexWaterMask, clamp(clampedUv + vec2(0.0, 0.007), 0.001, 0.999)).r;
+      float wmU = texture(uTexWaterMask, clamp(clampedUv - vec2(0.0, 0.007), 0.001, 0.999)).r;
+      vec2 edgeDir = vec2(wmR - wmL, wmD - wmU);
+      float edgeBand = smoothstep(0.18, 0.88, waterMask) * (1.0 - smoothstep(0.75, 1.0, min(min(wmR, wmL), min(wmD, wmU))));
+      float edgeWave = sin(length(edgeDir) * 28.0 - uTime * 1.55 + nSlow * 3.2) * edgeBand;
 
       vec2 waveSlope = vec2(
-        w1 * 0.45 + w3 * 0.22 + (nMid - 0.5) * 1.15,
-        w2 * 0.45 - w3 * 0.20 + (nSlow - 0.5) * 1.15
+        w1 * 0.52 + w3 * 0.26 + w4 * 0.22 + (nMid - 0.5) * 1.25 + edgeDir.x * edgeWave * 1.8,
+        w2 * 0.52 - w3 * 0.24 + w4 * 0.20 + (nSlow - 0.5) * 1.25 + edgeDir.y * edgeWave * 1.8
       );
 
-      // Gentle optical displacement scaled by depth (stronger refraction over clear shallow stones)
-      float amp = mix(0.0021, 0.00095, depthVal) * (0.75 + 0.28 * uWindPow);
-      float rockRefract = 1.0 + underVal * 0.48;
+      // Smooth optical displacement scaled by water depth (stronger over shallow stones, gentle in deep teal)
+      float amp = mix(0.0036, 0.0019, depthVal) * (0.78 + 0.28 * uWindPow);
+      float rockRefract = 1.0 + underVal * 0.52;
       vec2 refrUv = clamp(clampedUv + waveSlope * amp * rockRefract * waterMask, vec2(0.001), vec2(0.999));
 
       // Guard mask edges so nearby flowers/pads never bleed into water refraction
@@ -125,33 +135,33 @@ window.LotusPondEngine = (() => {
       vec3 col = texture(uTexBg, safeUv).rgb;
 
       // 2) Continuous Underwater Golden Caustics (8-15s cycle) across stationary rocks
-      float cZone = clamp(caustMask * 0.88 + underVal * 0.34 * (1.0 - depthVal * 0.75), 0.0, 1.0);
+      float cZone = clamp(caustMask * 0.90 + underVal * 0.36 * (1.0 - depthVal * 0.72), 0.0, 1.0);
       if (cZone > 0.02) {
-        vec2 cUv = pAspect * 7.8 + waveSlope * 0.075 + vec2(uTime * 0.026, -uTime * 0.019);
-        float cPat = causticPattern(cUv, uTime * 0.72);
+        vec2 cUv = pAspect * 7.8 + waveSlope * 0.11 + vec2(uTime * 0.036, -uTime * 0.026);
+        float cPat = causticPattern(cUv, uTime * 0.85);
         // Depth-based light absorption keeps deep upper-left quiet & shallow rocks luminous
-        float depthAbsorb = mix(1.0, 0.22, depthVal);
-        float cDelta = (cPat - 0.14) * 0.16 * cZone * waterMask * depthAbsorb;
+        float depthAbsorb = mix(1.0, 0.25, depthVal);
+        float cDelta = (cPat - 0.14) * 0.18 * cZone * waterMask * depthAbsorb;
         col += vec3(0.94, 0.90, 0.58) * cDelta;
       }
 
       // 3) Slow-Breathing Diagonal Sunlight Shafts (15-30s gentle intensity + overhead foliage sift)
       if (sunMask > 0.01) {
-        float leafSift = fbm(vec2(clampedUv.x * 5.2 - clampedUv.y * 4.0, uTime * 0.065));
-        float sunBreath = 0.036 * sin(uTime * 0.24 + leafSift * 3.0) + 0.024 * (leafSift - 0.5);
+        float leafSift = fbm(vec2(clampedUv.x * 5.2 - clampedUv.y * 4.0, uTime * 0.075));
+        float sunBreath = 0.042 * sin(uTime * 0.28 + leafSift * 3.0) + 0.028 * (leafSift - 0.5);
         col += vec3(0.96, 0.92, 0.70) * sunMask * waterMask * sunBreath;
       }
 
-      // 4) Natural Color Reflections & Subtle Fresnel Water Highlights (no neon/artificial lines)
-      vec3 surfN = normalize(vec3(waveSlope.x * 0.19, waveSlope.y * 0.19, 1.0));
+      // 4) Natural Color Reflections & Visible Wave Crest Highlights (no neon/artificial lines)
+      vec3 surfN = normalize(vec3(waveSlope.x * 0.34, waveSlope.y * 0.34, 1.0));
       vec3 lightDir = normalize(vec3(0.56, -0.50, 0.66));
-      float spec = pow(max(0.0, dot(surfN, lightDir)), 32.0);
-      float crest = clamp(0.5 + 0.5 * (waveSlope.x + waveSlope.y) * 0.5, 0.0, 1.0);
+      float spec = pow(max(0.0, dot(surfN, lightDir)), 24.0);
+      float crest = clamp(0.5 + 0.5 * (waveSlope.x * 0.65 + waveSlope.y * 0.65), 0.0, 1.0);
 
-      // Emerald & teal water shadow/highlight breath
-      col += mix(vec3(-0.012, 0.004, 0.008), vec3(0.018, 0.036, 0.028), crest) * waterMask * (0.45 + 0.35 * sunMask);
-      // Soft golden-aqua specular shimmer on surface ripples
-      col += mix(vec3(0.74, 0.92, 0.88), vec3(0.96, 0.93, 0.76), sunMask) * spec * (0.048 + 0.045 * sunMask) * waterMask;
+      // Emerald & teal water shadow/highlight wave rhythm
+      col += mix(vec3(-0.020, 0.004, 0.010), vec3(0.028, 0.052, 0.040), crest) * waterMask * (0.55 + 0.35 * sunMask);
+      // Soft golden-aqua specular shimmer gliding along wave crests
+      col += mix(vec3(0.76, 0.94, 0.90), vec3(0.98, 0.94, 0.76), sunMask) * spec * (0.088 + 0.075 * sunMask) * waterMask;
 
       // Subtle reflected lavender/rose tint in ripples near left hydrangeas & lower lotus clusters
       float pinkZone = smoothstep(0.48, 0.92, clampedUv.y) * (1.0 - smoothstep(0.18, 0.45, abs(clampedUv.x - 0.52)));

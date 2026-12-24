@@ -1214,7 +1214,7 @@
     const sp = new URLSearchParams(window.location.search);
     const reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) && sp.get("motion") !== "full";
     const freezeMode = sp.get("static") === "1";
-    const motionScale = freezeMode ? 0 : (reducedMotion ? 0.58 : 1.0);
+    const motionScale = freezeMode ? 0 : (reducedMotion ? 0.82 : 1.0);
     window.__lotusPondStatic = freezeMode;
     window.__lotusMotionMode = freezeMode ? "static" : (reducedMotion ? "calm-reduced" : "full");
     window.__lotusMotionScale = motionScale;
