@@ -1,53 +1,264 @@
 {
   "selectedDay": 0,
-  "cycleMode": "auto",
-  "scene": "koi",
-  "waterLiters": [2.5, 1.75, 0, 0, 0, 0, 0],
-  "sleepHours": [7.5, 7.0, 8.0, 6.5, 7.5, 8.0, 8.5],
+  "waterLiters": [
+    2.5,
+    1.75,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "sleepHours": [
+    7.5,
+    7,
+    8,
+    6.5,
+    7.5,
+    8,
+    8.5
+  ],
   "breatheCycles": 0,
   "checks": [
-    [true, true, true, true, true, true, true, true, true, true, false, false],
-    [true, true, true, true, true, false, false, false, false, false, false, false],
-    [true, true, true, true, true, true, true, false, false, false, false, false],
-    [false, false, false, false, false, false, false, false, false, false, false, false],
-    [false, false, false, false, false, false, false, false, false, false, false, false],
-    [false, false, false, false, false, false, false, false, false, false, false, false],
-    [false, false, false, false, false, false, false, false, false, false, false, false]
+    [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
   ],
-  "buying": [true, true, true, true, true, true, true, true, true, false],
+  "buying": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+  ],
   "profile": {
     "age": 23,
     "sex": "M",
     "heightCm": 168,
-    "weightKg": 55.0,
-    "targetKg": 65.0,
+    "weightKg": 55,
+    "targetKg": 65,
     "paceKgWk": 0.35,
     "activity": "Moderate"
   },
   "workouts": [
-    { "w1": 8, "w2": "", "w3": "", "w4": "" },
-    { "w1": 12, "w2": "", "w3": "", "w4": "" },
-    { "w1": 12, "w2": "", "w3": "", "w4": "" },
-    { "w1": 6, "w2": "", "w3": "", "w4": "" },
-    { "w1": 10, "w2": "", "w3": "", "w4": "" },
-    { "w1": 45, "w2": "", "w3": "", "w4": "" },
-    { "w1": 30, "w2": "", "w3": "", "w4": "" },
-    { "w1": 30, "w2": "", "w3": "", "w4": "" },
-    { "w1": 10, "w2": "", "w3": "", "w4": "" },
-    { "w1": 16, "w2": "", "w3": "", "w4": "" },
-    { "w1": 3, "w2": "", "w3": "", "w4": "" },
-    { "w1": 10, "w2": "", "w3": "", "w4": "" }
+    {
+      "w1": 8,
+      "w2": "",
+      "w3": "",
+      "w4": ""
+    },
+    {
+      "w1": 12,
+      "w2": "",
+      "w3": "",
+      "w4": ""
+    },
+    {
+      "w1": 12,
+      "w2": "",
+      "w3": "",
+      "w4": ""
+    },
+    {
+      "w1": 6,
+      "w2": "",
+      "w3": "",
+      "w4": ""
+    },
+    {
+      "w1": 10,
+      "w2": "",
+      "w3": "",
+      "w4": ""
+    },
+    {
+      "w1": 45,
+      "w2": "",
+      "w3": "",
+      "w4": ""
+    },
+    {
+      "w1": 30,
+      "w2": "",
+      "w3": "",
+      "w4": ""
+    },
+    {
+      "w1": 30,
+      "w2": "",
+      "w3": "",
+      "w4": ""
+    },
+    {
+      "w1": 10,
+      "w2": "",
+      "w3": "",
+      "w4": ""
+    },
+    {
+      "w1": 16,
+      "w2": "",
+      "w3": "",
+      "w4": ""
+    },
+    {
+      "w1": 3,
+      "w2": "",
+      "w3": "",
+      "w4": ""
+    },
+    {
+      "w1": 10,
+      "w2": "",
+      "w3": "",
+      "w4": ""
+    }
   ],
   "userTasks": [
-    { "id": "t1", "text": "Soak 1/2 cup Green Gram + Chickpeas at 9:00 PM", "done": true },
-    { "id": "t2", "text": "Batch roast & grind Pumpkin + Sunflower + Flax seeds", "done": true },
-    { "id": "t3", "text": "Roast 500g Peanuts separately for 5:15 PM snack", "done": false },
-    { "id": "t4", "text": "Log Sunday AM empty-stomach weight in Profile", "done": false }
+    {
+      "id": "t1",
+      "text": "Soak 1/2 cup Green Gram + Chickpeas at 9:00 PM",
+      "done": true
+    },
+    {
+      "id": "t2",
+      "text": "Batch roast & grind Pumpkin + Sunflower + Flax seeds",
+      "done": true
+    },
+    {
+      "id": "t3",
+      "text": "Roast 500g Peanuts separately for 5:15 PM snack",
+      "done": false
+    },
+    {
+      "id": "t4",
+      "text": "Log Sunday AM empty-stomach weight in Profile",
+      "done": false
+    }
   ],
   "books": [
-    { "id": "b1", "title": "Atomic Habits", "author": "James Clear", "page": 214, "total": 320, "color": "#1d4ed8", "accent": "#f59e0b", "note": "You do not rise to the level of your goals. You fall to the level of your systems." },
-    { "id": "b2", "title": "Why We Sleep", "author": "Matthew Walker", "page": 148, "total": 368, "color": "#d97706", "accent": "#fef3c7", "note": "10 PM – 6 AM consistent rhythm anchors GH & cognitive recovery." }
+    {
+      "id": "b1",
+      "title": "Atomic Habits",
+      "author": "James Clear",
+      "page": 214,
+      "total": 320,
+      "color": "#1d4ed8",
+      "accent": "#f59e0b",
+      "note": "You do not rise to the level of your goals. You fall to the level of your systems."
+    },
+    {
+      "id": "b2",
+      "title": "Why We Sleep",
+      "author": "Matthew Walker",
+      "page": 148,
+      "total": 368,
+      "color": "#d97706",
+      "accent": "#fef3c7",
+      "note": "10 PM – 6 AM consistent rhythm anchors GH & cognitive recovery."
+    }
   ],
-  "booksFinished": 11
+  "booksFinished": 11,
+  "cycleMode": "auto",
+  "scene": "koi"
 }
-
