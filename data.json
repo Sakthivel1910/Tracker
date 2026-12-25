@@ -88,6 +88,9 @@
       false,
       false,
       false,
+      false,
+      false,
+      false,
       false
     ],
     [
@@ -258,7 +261,8 @@
         "text": "Log Sunday AM empty-stomach weight in Profile",
         "done": false
       }
-    ]
+    ],
+    "2026-12-24": []
   },
   "books": [
     {
@@ -1573,6 +1577,30 @@
           "fkey": "hydration_desk",
           "xp": 15,
           "protein": 0
+        },
+        {
+          "time": "10:00 AM",
+          "short": "Custom Slot",
+          "title": "Paneer + Spinach + Almonds (18g P)",
+          "fkey": "milk_curd",
+          "protein": 18,
+          "xp": 15
+        },
+        {
+          "time": "10:00 AM",
+          "short": "Custom Slot",
+          "title": "Paneer + Spinach + Almonds (18g P)",
+          "fkey": "milk_curd",
+          "protein": 18,
+          "xp": 15
+        },
+        {
+          "time": "10:00 AM",
+          "short": "Custom Slot",
+          "title": "Paneer + Spinach + Almonds (18g P)",
+          "fkey": "milk_curd",
+          "protein": 18,
+          "xp": 15
         }
       ]
     },
