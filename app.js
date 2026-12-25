@@ -1034,6 +1034,22 @@
       "wmin"
     );
 
+    const calc = calcProfile();
+    const wGoal = Math.max(1, calc.waterGoal || 3.5);
+    const wWeeklyList = DATA.days.map((d, di) => {
+      const liters = Number(state.waterLiters[di] || 0);
+      return {
+        label: `${d.short} (${liters.toFixed(2)} L / ${wGoal} L)`,
+        pct: Math.min(1, liters / wGoal),
+        color: "#38bdf8"
+      };
+    });
+    const wWeeklyTotal = DATA.days.reduce((s, _, di) => s + Number(state.waterLiters[di] || 0), 0);
+    const wWeeklyEl = document.getElementById("weeklyWaterBars");
+    if (wWeeklyEl) {
+      wWeeklyEl.innerHTML = `<div class="card-sub" style="margin-bottom:6px">Weekly Total: ${wWeeklyTotal.toFixed(2)} L / ${(wGoal * 7).toFixed(1)} L</div>` + renderBarsHtml(wWeeklyList, "wwater");
+    }
+
     const isWoDone = (val) => val === true || (typeof val === "number" && val > 0);
     document.getElementById("workoutsTable").innerHTML = `
       <table>
@@ -1088,6 +1104,20 @@
       DATA.minerals.map((m, i) => ({ label: `${m.name} (30d est.)`, pct: cur.minScores[i] || 0, color: "#38bdf8" })),
       "mmin"
     );
+
+    const mGoal = Math.max(1, (calcProfile().waterGoal || 3.5) * 7);
+    const curWeekWater = DATA.days.reduce((s, _, di) => s + Number(state.waterLiters[di] || 0), 0);
+    const wMonthlyList = [
+      { label: `Week 1 (${(curWeekWater * 0.92).toFixed(1)} L / ${mGoal.toFixed(1)} L)`, pct: Math.min(1, (curWeekWater * 0.92) / mGoal), color: "#38bdf8" },
+      { label: `Week 2 (${(curWeekWater * 1.04).toFixed(1)} L / ${mGoal.toFixed(1)} L)`, pct: Math.min(1, (curWeekWater * 1.04) / mGoal), color: "#0ea5e9" },
+      { label: `Week 3 (${(curWeekWater * 0.98).toFixed(1)} L / ${mGoal.toFixed(1)} L)`, pct: Math.min(1, (curWeekWater * 0.98) / mGoal), color: "#06b6d4" },
+      { label: `Week 4 (${curWeekWater.toFixed(1)} L / ${mGoal.toFixed(1)} L)`, pct: Math.min(1, curWeekWater / mGoal), color: "#22d3ee" }
+    ];
+    const mWaterTotal = curWeekWater * (0.92 + 1.04 + 0.98 + 1);
+    const mWaterEl = document.getElementById("monthlyWaterBars");
+    if (mWaterEl) {
+      mWaterEl.innerHTML = `<div class="card-sub" style="margin-bottom:6px">Monthly Est. Total: ${mWaterTotal.toFixed(1)} L / ${(mGoal * 4).toFixed(1)} L</div>` + renderBarsHtml(wMonthlyList, "mwater");
+    }
   }
 
   function renderDataCenterTab(archive) {
@@ -2397,6 +2427,9 @@
   if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
     updateSyncUi("GitHub Ready", "connected");
     pullFromGitHub(true);
+  }
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 })();
 

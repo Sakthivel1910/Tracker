@@ -2310,5 +2310,10 @@ th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; let
   color: #a7f3d0;
 }
 .dc-act-btn.restore:hover { background: rgba(16, 185, 129, 0.34); }
+.water-consump-sub {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
 
 

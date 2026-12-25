@@ -1,0 +1,24 @@
+{
+  "name": "Sanctuary — Personal Health & Protein Tracker",
+  "short_name": "Sanctuary",
+  "description": "Personal Health, Protein, Hydration, Habit & Library Tracker",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b2424",
+  "theme_color": "#0b2424",
+  "icons": [
+    {
+      "src": "assets/lotus-pond/original-reference.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/lotus-pond/original-reference.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
