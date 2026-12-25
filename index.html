@@ -165,6 +165,24 @@
               <div class="bloom-dots" id="bloomDots" title="Completed habits light up the scene"></div>
             </div>
             <div class="habits-grid" id="habitsGrid"></div>
+            <!-- Daily Custom Tasks (Date-by-Date Storage) placed at bottom of Habits & Meals -->
+            <div class="water-tasks-section" id="dailyTasksSection">
+              <div class="water-tasks-head">
+                <div>
+                  <h3 class="water-tasks-title">Daily Custom Tasks</h3>
+                  <p class="card-sub" id="tasksSub">0 of 0 done • Date-by-date log</p>
+                </div>
+                <div class="water-tasks-tools">
+                  <input type="date" id="taskDatePicker" class="task-date-input" aria-label="Task date" />
+                  <button class="btn-mini-add" id="addTaskInlineBtn" title="Add custom task">+</button>
+                </div>
+              </div>
+              <div class="tasks-list" id="tasksList"></div>
+              <form class="task-add-form hidden" id="taskAddForm">
+                <input type="text" id="taskAddInput" placeholder="Add temporary note/task for today or tomorrow..." />
+                <button type="submit" class="btn-primary">Add</button>
+              </form>
+            </div>
           </div>
 
           <!-- Interactive WebGL Shader Water Glass -->
@@ -187,23 +205,60 @@
                 <button class="btn-glass glass-control glass-btn" id="waterResetBtn" title="Reset today's water">Reset</button>
               </div>
             </div>
-            <!-- Daily Custom Tasks (Date-by-Date Storage) placed under Drink Water -->
-            <div class="water-tasks-section" id="dailyTasksSection">
+            <!-- Two Protein-Filled Flexed Arms under Drink Water -->
+            <div class="water-protein-arms" id="waterProteinArms">
               <div class="water-tasks-head">
                 <div>
-                  <h3 class="water-tasks-title">Daily Custom Tasks</h3>
-                  <p class="card-sub" id="tasksSub">0 of 0 done • Date-by-date log</p>
+                  <h3 class="water-tasks-title">Protein Gain</h3>
+                  <p class="card-sub" id="proteinArmsSub">Fills as you hit daily protein target</p>
                 </div>
-                <div class="water-tasks-tools">
-                  <input type="date" id="taskDatePicker" class="task-date-input" aria-label="Task date" />
-                  <button class="btn-mini-add" id="addTaskInlineBtn" title="Add custom task">+</button>
-                </div>
+                <span class="badge-soft" id="proteinArmsBadge">0g / 125g</span>
               </div>
-              <div class="tasks-list" id="tasksList"></div>
-              <form class="task-add-form hidden" id="taskAddForm">
-                <input type="text" id="taskAddInput" placeholder="Add temporary task for this date..." />
-                <button type="submit" class="btn-primary">Add</button>
-              </form>
+              <div class="protein-arms-row">
+                <svg class="protein-arm-svg" viewBox="0 0 110 110" width="96" height="96" aria-label="Left protein arm meter">
+                  <defs>
+                    <clipPath id="armClipL">
+                      <path d="M24 94 C16 94 12 86 14 74 C16 56 26 42 36 32 C34 24 38 14 48 14 C56 14 60 22 58 30 C64 32 76 42 84 56 C92 52 98 56 98 64 C98 72 90 78 80 78 C68 78 58 72 50 66 C48 78 44 94 24 94 Z"/>
+                    </clipPath>
+                    <linearGradient id="armFillGradL" x1="0%" y1="100%" x2="0%" y2="0%">
+                      <stop offset="0%" stop-color="#10b981"/>
+                      <stop offset="55%" stop-color="#38bdf8"/>
+                      <stop offset="100%" stop-color="#fde047"/>
+                    </linearGradient>
+                    <filter id="armGlowL" x="-25%" y="-25%" width="150%" height="150%">
+                      <feGaussianBlur stdDeviation="3" result="blur"/>
+                      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                  </defs>
+                  <path d="M24 94 C16 94 12 86 14 74 C16 56 26 42 36 32 C34 24 38 14 48 14 C56 14 60 22 58 30 C64 32 76 42 84 56 C92 52 98 56 98 64 C98 72 90 78 80 78 C68 78 58 72 50 66 C48 78 44 94 24 94 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(186,240,228,0.45)" stroke-width="2"/>
+                  <g clip-path="url(#armClipL)" filter="url(#armGlowL)">
+                    <rect id="proteinArmFillL" x="0" y="96" width="110" height="100" fill="url(#armFillGradL)" opacity="0.88"/>
+                  </g>
+                  <path d="M24 94 C16 94 12 86 14 74 C16 56 26 42 36 32 C34 24 38 14 48 14 C56 14 60 22 58 30 C64 32 76 42 84 56 C92 52 98 56 98 64 C98 72 90 78 80 78 C68 78 58 72 50 66 C48 78 44 94 24 94 Z" fill="none" stroke="rgba(224,252,246,0.65)" stroke-width="1.8"/>
+                </svg>
+                <div class="protein-arms-pct" id="proteinArmsPct">0%</div>
+                <svg class="protein-arm-svg" viewBox="0 0 110 110" width="96" height="96" aria-label="Right protein arm meter">
+                  <defs>
+                    <clipPath id="armClipR">
+                      <path d="M86 94 C94 94 98 86 96 74 C94 56 84 42 74 32 C76 24 72 14 62 14 C54 14 50 22 52 30 C46 32 34 42 26 56 C18 52 12 56 12 64 C12 72 20 78 30 78 C42 78 52 72 60 66 C62 78 66 94 86 94 Z"/>
+                    </clipPath>
+                    <linearGradient id="armFillGradR" x1="0%" y1="100%" x2="0%" y2="0%">
+                      <stop offset="0%" stop-color="#10b981"/>
+                      <stop offset="55%" stop-color="#38bdf8"/>
+                      <stop offset="100%" stop-color="#fde047"/>
+                    </linearGradient>
+                    <filter id="armGlowR" x="-25%" y="-25%" width="150%" height="150%">
+                      <feGaussianBlur stdDeviation="3" result="blur"/>
+                      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                  </defs>
+                  <path d="M86 94 C94 94 98 86 96 74 C94 56 84 42 74 32 C76 24 72 14 62 14 C54 14 50 22 52 30 C46 32 34 42 26 56 C18 52 12 56 12 64 C12 72 20 78 30 78 C42 78 52 72 60 66 C62 78 66 94 86 94 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(186,240,228,0.45)" stroke-width="2"/>
+                  <g clip-path="url(#armClipR)" filter="url(#armGlowR)">
+                    <rect id="proteinArmFillR" x="0" y="96" width="110" height="100" fill="url(#armFillGradR)" opacity="0.88"/>
+                  </g>
+                  <path d="M86 94 C94 94 98 86 96 74 C94 56 84 42 74 32 C76 24 72 14 62 14 C54 14 50 22 52 30 C46 32 34 42 26 56 C18 52 12 56 12 64 C12 72 20 78 30 78 C42 78 52 72 60 66 C62 78 66 94 86 94 Z" fill="none" stroke="rgba(224,252,246,0.65)" stroke-width="1.8"/>
+                </svg>
+              </div>
             </div>
           </div>
 

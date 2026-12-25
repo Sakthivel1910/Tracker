@@ -391,6 +391,18 @@
     document.getElementById("waterSub").textContent = `${wL.toFixed(2)} / ${calc.waterGoal} L`;
     document.getElementById("waterPct").textContent = `${Math.round(wPct * 100)}%`;
 
+    // Two Protein-Filled Flexed Arms sync
+    const pRatio = Math.max(0, Math.min(1, calc.proteinGoal > 0 ? dayProt / calc.proteinGoal : 0));
+    const fillY = (94 - pRatio * 80).toFixed(1);
+    const armL = document.getElementById("proteinArmFillL");
+    const armR = document.getElementById("proteinArmFillR");
+    if (armL) armL.setAttribute("y", fillY);
+    if (armR) armR.setAttribute("y", fillY);
+    const pBadge = document.getElementById("proteinArmsBadge");
+    const pPctEl = document.getElementById("proteinArmsPct");
+    if (pBadge) pBadge.textContent = `${dayProt}g / ${calc.proteinGoal}g`;
+    if (pPctEl) pPctEl.textContent = `${Math.round(pRatio * 100)}%`;
+
     // Orchard Stage sync
     const oSub = document.getElementById("orchardSub");
     const oStage = document.getElementById("orchardStageBadge");
@@ -1453,6 +1465,14 @@
     state.checks[selectedEditDay].push(false);
     saveState();
     renderAll();
+    requestAnimationFrame(() => {
+      const lastCard = document.querySelector("#editDayList .edit-row-card:last-child");
+      if (lastCard) {
+        lastCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        const titleInput = lastCard.querySelector('[data-edit-field="title"]');
+        if (titleInput) titleInput.focus();
+      }
+    });
     showToast("Added custom task slot!");
   });
 
@@ -1497,10 +1517,14 @@
         return;
       }
       const ti = Number(editDelBtn.dataset.editDelete);
+      const tObj = days[selectedEditDay].tasks[ti];
+      const tLabel = (tObj && (tObj.short || tObj.title)) || "this task";
+      if (!window.confirm(`Remove "${tLabel}" from ${days[selectedEditDay].name}?`)) return;
       days[selectedEditDay].tasks.splice(ti, 1);
       state.checks[selectedEditDay].splice(ti, 1);
       saveState();
       renderAll();
+      showToast(`Removed "${tLabel}".`);
       return;
     }
 
