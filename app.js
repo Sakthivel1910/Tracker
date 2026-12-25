@@ -430,43 +430,72 @@
   function renderLibraryWidget() {
     const books = state.books || [];
     const fin = state.booksFinished || 0;
-    document.getElementById("librarySub").textContent = `${books.length} / 20 books • ${fin} finished`;
+    document.getElementById("librarySub").textContent = `${books.length} / 20 books • Click any book spine to open details`;
     document.getElementById("libraryGoalBadge").textContent = `${books.length} / 20`;
 
-    // Bottom shelf: all user-added books (up to 20) as spines + glowing "+ Add Book" flex button
-    const botSpines = books.map((b, bi) => {
-      const h = 72 + ((bi * 7) % 20);
-      return `<div class="book-spine" data-open-book="${bi}" style="height:${h}px;background:${b.color}" title="${b.title} (${b.topicsDone || 0}/${b.topics || 1} topics)"><span>${b.title}</span></div>`;
+    // Top shelf: vertical book spines (click to open details) + Add Book button + Bonsai, Goal Frame, Candle & Cat
+    const topSpines = books.map((b, bi) => {
+      const h = 76 + ((bi * 7) % 18);
+      return `<div class="book-spine" data-open-book="${bi}" style="height:${h}px;background:${b.color}" title="${b.title}"><span>${b.title}</span></div>`;
     }).join("");
     const addBtnHtml = books.length < 20
       ? `<button type="button" class="add-book-flex-btn" id="openAddBookBtn" title="Add up to 20 books">＋ Add Book</button>`
       : `<span class="badge-soft">Max 20/20</span>`;
 
-    // Top shelf: active front-facing cover view (latest 2 books) or empty state
-    const topBooks = books.slice(0, 2);
-    const frontHtml = topBooks.length
-      ? topBooks.map((b, bi) => `
-      <div class="front-book-wrap" data-open-book="${bi}">
-        <div class="front-cover" style="background:linear-gradient(155deg, ${b.color}, #110c1c)">
-          <span class="front-cover-ribbon"></span>
-          <div class="front-cover-title">${b.title}</div>
-          <svg viewBox="0 0 64 26" width="56" height="22">
-            <path d="M0 16 Q16 4 32 16 T64 14 L64 26 L0 26 Z" fill="${b.accent || "#fde68a"}" opacity="0.85"/>
-            <path d="M2 18 Q18 8 34 17 T64 15" fill="none" stroke="#fef3c7" stroke-width="1.2" opacity="0.8"/>
-            <circle cx="50" cy="7" r="3" fill="#fde68a" opacity="0.9"/>
+    // Bottom of shelf: Glowing Books Completion Graph
+    const w = 900, h = 128, padL = 22, padR = 22, padT = 18, padB = 26;
+    const plotW = w - padL - padR, plotH = h - padT - padB;
+    let graphHtml = "";
+    if (books.length === 0) {
+      graphHtml = `
+        <div class="library-graph-wrap">
+          <div class="library-graph-head"><span>Books Completion Graph</span><span>0 books added</span></div>
+          <svg class="library-glow-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Books completion graph">
+            <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="rgba(254,243,199,0.18)" stroke-width="1.2"/>
+            <text x="${w / 2}" y="${padT + plotH / 2 + 4}" text-anchor="middle" fill="rgba(254,243,199,0.58)" font-size="12" font-weight="600">Add a book above to track completion progress</text>
           </svg>
-        </div>
-        <div class="front-book-info">
-          <div class="front-book-name">${b.title}</div>
-          <div class="front-book-prog">Page ${b.page} of ${b.total}</div>
-          <div class="front-book-prog">${b.topicsDone || 0} / ${b.topics || 1} topics</div>
-        </div>
-      </div>`).join("")
-      : `<div class="library-empty-hint">Top shelf empty — click <strong>＋ Add Book</strong> below to start your reading shelf (up to 20 books).</div>`;
+        </div>`;
+    } else {
+      const step = plotW / Math.max(1, books.length);
+      const bw = Math.min(34, step * 0.56);
+      const pts = books.map((b, bi) => {
+        const pct = Math.min(1, Math.max(0, (b.page || 0) / Math.max(1, b.total || 1)));
+        const cx = padL + step * bi + step * 0.5;
+        const bh = Math.max(4, pct * plotH);
+        const cy = padT + plotH - bh;
+        const lbl = b.title.length > 10 ? b.title.slice(0, 9) + "…" : b.title;
+        return { cx, cy, bh, bw, pct: Math.round(pct * 100), color: b.color || "#38bdf8", lbl };
+      });
+      const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(" ");
+      const avgPct = Math.round(pts.reduce((s, p) => s + p.pct, 0) / pts.length);
+      graphHtml = `
+        <div class="library-graph-wrap">
+          <div class="library-graph-head"><span>Books Completion Graph</span><span>Avg ${avgPct}% across ${books.length} book${books.length > 1 ? "s" : ""}</span></div>
+          <svg class="library-glow-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Books completion graph">
+            <defs>
+              <filter id="libBloom" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3.2" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="rgba(254,243,199,0.18)" stroke-width="1"/>
+            ${pts.map(p => `
+              <rect x="${(p.cx - p.bw / 2).toFixed(1)}" y="${padT}" width="${p.bw.toFixed(1)}" height="${plotH}" rx="6" fill="rgba(255,255,255,0.05)"/>
+              <rect x="${(p.cx - p.bw / 2).toFixed(1)}" y="${p.cy.toFixed(1)}" width="${p.bw.toFixed(1)}" height="${p.bh.toFixed(1)}" rx="6" fill="${p.color}" opacity="0.90" filter="url(#libBloom)"/>
+              <text x="${p.cx.toFixed(1)}" y="${(p.cy - 5).toFixed(1)}" text-anchor="middle" fill="#fef3c7" font-size="10" font-weight="700">${p.pct}%</text>
+              <text x="${p.cx.toFixed(1)}" y="${h - 7}" text-anchor="middle" fill="rgba(254,243,199,0.78)" font-size="9.5" font-weight="600">${p.lbl}</text>
+            `).join("")}
+            <path d="${linePath}" fill="none" stroke="rgba(253,224,71,0.72)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" filter="url(#libBloom)"/>
+          </svg>
+        </div>`;
+    }
 
     document.getElementById("bookshelfBox").innerHTML = `
       <div class="shelf-row">
-        <div class="front-books">${frontHtml}</div>
+        <div class="books-bottom-flex">
+          <div class="spines-group">${topSpines}</div>
+          ${addBtnHtml}
+        </div>
         <div class="shelf-props-right">
           <svg viewBox="0 0 48 58" width="44" height="54" title="Lotus Sanctuary Bonsai">
             <path d="M24 34 Q18 22 10 18 M24 34 Q28 20 36 14 M24 34 L25 10" stroke="#78350f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
@@ -477,14 +506,6 @@
             <path d="M14 34 L34 34 Q37 44 31 53 L17 53 Q11 44 14 34 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
             <path d="M14 40 Q24 44 34 40" fill="none" stroke="#3b82f6" stroke-width="1.5"/>
           </svg>
-        </div>
-      </div>
-      <div class="shelf-row">
-        <div class="books-bottom-flex">
-          <div class="spines-group">${botSpines}</div>
-          ${addBtnHtml}
-        </div>
-        <div class="shelf-props-right">
           <div class="goal-frame">
             <strong>${fin}</strong>
             <span>of 20 books</span>
@@ -507,7 +528,8 @@
             <circle cx="25.8" cy="14.4" r="0.6" fill="#09090b"/>
           </svg>
         </div>
-      </div>`;
+      </div>
+      ${graphHtml}`;
   }
 
   function renderSkyTimeline(dIdx) {
