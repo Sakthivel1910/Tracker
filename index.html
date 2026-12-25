@@ -85,11 +85,31 @@
                 <div class="stat-pill glass-control glass-btn" id="syncStatusPill">Local</div>
               </div>
             </div>
-            <!-- Frameless Floating Timer & Stopwatch directly over pond -->
+            <!-- Frameless Floating Analog Clock, Timer & Stopwatch directly over pond -->
             <div class="hero-clock-zone" id="heroClockZone">
+              <div class="hero-analog-wrap" title="Live Clock">
+                <svg class="hero-analog-svg" id="liveAnalogClock" viewBox="0 0 64 64" width="48" height="48" aria-label="Live moving analog clock">
+                  <defs>
+                    <filter id="clockGlow" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="2" result="blur"/>
+                      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                  </defs>
+                  <circle cx="32" cy="32" r="28" fill="rgba(10, 34, 34, 0.28)" stroke="rgba(186, 240, 228, 0.68)" stroke-width="2" filter="url(#clockGlow)"/>
+                  <circle cx="32" cy="8" r="1.4" fill="#9ae7d1"/>
+                  <circle cx="56" cy="32" r="1.4" fill="#9ae7d1"/>
+                  <circle cx="32" cy="56" r="1.4" fill="#9ae7d1"/>
+                  <circle cx="8" cy="32" r="1.4" fill="#9ae7d1"/>
+                  <line id="clockHourHand" x1="32" y1="32" x2="32" y2="18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+                  <line id="clockMinHand" x1="32" y1="32" x2="32" y2="12" stroke="#9ae7d1" stroke-width="2" stroke-linecap="round"/>
+                  <line id="clockSecHand" x1="32" y1="34" x2="32" y2="10" stroke="#fde047" stroke-width="1.3" stroke-linecap="round"/>
+                  <circle cx="32" cy="32" r="2.4" fill="#fde047"/>
+                </svg>
+                <span class="hero-live-time" id="liveClockText">--:--</span>
+              </div>
               <div class="hero-clock-item">
                 <div class="hero-clock-label">
-                  <svg class="hero-clock-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/><path d="M12 2v3"/></svg>
+                  <svg class="hero-clock-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/><path d="M12 2v3"/></svg>
                   <span>Timer</span>
                   <span class="hero-clock-linked hidden" id="timerLinkedPill">
                     <span id="timerLinkedText">Linked</span>
@@ -112,7 +132,7 @@
               </div>
               <div class="hero-clock-item">
                 <div class="hero-clock-label">
-                  <svg class="hero-clock-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                  <svg class="hero-clock-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
                   <span>Stopwatch</span>
                 </div>
                 <div class="hero-clock-time" id="swDisplay">00:00</div>
@@ -126,10 +146,10 @@
           </div>
         </section>
 
-        <!-- 7-Day Translucent Glass Progress Capsule -->
+        <!-- 7-Day Translucent Glass Progress Capsule + Left-Aligned Target Macro Pill -->
         <div class="day-bar">
-          <div class="day-glass-bar glass-control" id="dashboardDayPills"></div>
-          <div class="day-bar-right">
+          <div class="day-bar-left">
+            <div class="day-glass-bar glass-control" id="dashboardDayPills"></div>
             <span class="day-macro-chip glass-control" id="macroChip">Target: 2,660 kcal • 125g P • 367g C • 77g F</span>
           </div>
         </div>
@@ -252,10 +272,35 @@
               <span class="badge-soft" id="breatheCycles">0 cycles</span>
             </div>
             <div class="breathe-stage">
-              <button class="breathe-orb" id="breatheOrb" type="button">
-                <span class="breathe-ring"></span>
-                <span class="breathe-label" id="breatheLabel">Begin</span>
+              <button class="breathe-lungs-btn" id="breatheOrb" type="button" aria-label="Start or pause breathing lungs">
+                <svg class="breathe-lungs-svg" viewBox="0 0 180 140" width="142" height="112">
+                  <defs>
+                    <linearGradient id="lungGradL" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#a5f3fc" stop-opacity="0.92"/>
+                      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.72"/>
+                      <stop offset="100%" stop-color="#6366f1" stop-opacity="0.82"/>
+                    </linearGradient>
+                    <linearGradient id="lungGradR" x1="100%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.92"/>
+                      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.72"/>
+                      <stop offset="100%" stop-color="#6366f1" stop-opacity="0.82"/>
+                    </linearGradient>
+                    <filter id="lungGlow" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="4.5" result="blur"/>
+                      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                  </defs>
+                  <!-- Trachea & Bronchi -->
+                  <path d="M90 12 L90 46 M90 44 C82 54 68 62 56 72 M90 44 C98 54 112 62 124 72" fill="none" stroke="#e0f2fe" stroke-width="4.5" stroke-linecap="round" filter="url(#lungGlow)"/>
+                  <!-- Left Lung -->
+                  <path class="lung-lobe" d="M80 42 C62 36 32 54 24 88 C18 112 28 126 52 124 C68 122 80 112 82 94 Z" fill="url(#lungGradL)" stroke="rgba(224,242,254,0.72)" stroke-width="1.8" filter="url(#lungGlow)"/>
+                  <!-- Right Lung -->
+                  <path class="lung-lobe" d="M100 42 C118 36 148 54 156 88 C162 112 152 126 128 124 C112 122 100 112 98 94 Z" fill="url(#lungGradR)" stroke="rgba(224,242,254,0.72)" stroke-width="1.8" filter="url(#lungGlow)"/>
+                  <!-- Inner airway branches -->
+                  <path d="M56 72 C48 84 44 96 42 108 M58 80 C64 88 68 98 70 106 M124 72 C132 84 136 96 138 108 M122 80 C116 88 112 98 110 106" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
               </button>
+              <div class="breathe-label" id="breatheLabel">Begin</div>
               <p class="breathe-cue" id="breatheCue">4s inhale • 4s hold • 6s exhale</p>
             </div>
           </div>

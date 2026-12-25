@@ -233,18 +233,35 @@ html, body {
   max-width: min(560px, 52%);
 }
 
-/* Frameless Hero Timer & Stopwatch directly over animated pond */
+/* Frameless Hero Analog Clock, Timer & Stopwatch directly over animated pond */
 .hero-clock-zone {
   pointer-events: auto;
   display: flex;
-  align-items: flex-start;
-  gap: clamp(18px, 2.4vw, 34px);
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 30px);
   margin-left: auto;
   padding: 2px 4px;
   background: transparent;
   border: 0;
   box-shadow: none;
   text-shadow: 0 2px 14px rgba(4, 22, 22, 0.78), 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+.hero-analog-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.hero-analog-svg {
+  display: block;
+  filter: drop-shadow(0 4px 12px rgba(4, 22, 22, 0.55));
+}
+.hero-live-time {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(232, 250, 245, 0.92);
+  font-variant-numeric: tabular-nums;
 }
 .hero-clock-item {
   display: flex;
@@ -453,11 +470,17 @@ html, body {
 /* 7-Day Translucent Glass Capsule (matching d:\download.svg) */
 .day-bar {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
   margin-bottom: 16px;
+}
+.day-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .day-glass-bar {
@@ -1111,32 +1134,48 @@ html[data-cycle="day"] .glass-rim {
   border-radius: 999px;
 }
 
-/* Breathe Orb */
+/* Breathe Lungs */
 .breathe-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 12px 0;
-  gap: 14px;
+  padding: 8px 0 4px;
+  gap: 8px;
 }
-.breathe-orb {
-  width: 126px; height: 126px;
-  border-radius: 50%;
+.breathe-lungs-btn {
   border: 0;
-  background: radial-gradient(circle at 35% 35%, #a5b4fc, #4f46e5);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
+  outline: none;
+  background: transparent;
+  padding: 4px;
   cursor: pointer;
-  position: relative;
-  display: grid; place-items: center;
-  box-shadow: 0 12px 30px rgba(79, 70, 229, 0.42);
-  transition: transform 4s ease-in-out;
+  display: grid;
+  place-items: center;
+  transform: scale(1);
+  transition: transform 4s ease-in-out, filter 1.2s ease;
+  filter: drop-shadow(0 8px 20px rgba(56, 189, 248, 0.35));
 }
-.breathe-orb.inhale { transform: scale(1.22); }
-.breathe-orb.hold { transform: scale(1.22); }
-.breathe-orb.exhale { transform: scale(0.92); transition: transform 6s ease-in-out; }
+.breathe-lungs-btn.inhale {
+  transform: scale(1.22);
+  filter: drop-shadow(0 0 26px rgba(103, 232, 249, 0.75));
+}
+.breathe-lungs-btn.hold {
+  transform: scale(1.22);
+  filter: drop-shadow(0 0 24px rgba(253, 224, 71, 0.58));
+}
+.breathe-lungs-btn.exhale {
+  transform: scale(0.84);
+  transition: transform 6s ease-in-out, filter 1.5s ease;
+  filter: drop-shadow(0 4px 12px rgba(99, 102, 241, 0.35));
+}
+.breathe-label {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 400;
+  color: #f0fdf9;
+  letter-spacing: 0.01em;
+  min-height: 24px;
+}
 .breathe-cue { font-size: 12px; color: var(--text-muted); margin: 0; }
 
 /* Body Balance Rings */
@@ -1654,17 +1693,17 @@ th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; let
 }
 .timer-controls { display: flex; gap: 8px; }
 .habit-timer-chip {
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  min-height: 24px;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid rgba(125, 211, 252, 0.45);
-  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(125, 211, 252, 0.5);
+  background: rgba(56, 189, 248, 0.18);
   color: #e0f2fe;
   border-radius: 50%;
   cursor: pointer;
@@ -2153,14 +2192,17 @@ th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; let
   .hero-overlay { flex-direction: column; gap: 8px; }
   .hero-clock-zone {
     margin-left: 0;
-    gap: 14px;
+    gap: 10px 14px;
     width: 100%;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    justify-content: flex-start;
   }
+  .hero-analog-wrap { flex-direction: row; gap: 8px; width: 100%; }
+  .hero-analog-svg { width: 38px; height: 38px; }
   .hero-clock-item { align-items: flex-start; }
-  .hero-clock-time { font-size: 26px; }
-  .hero-clock-actions { gap: 7px; }
-  .hero-bare-btn { font-size: 10.5px; }
+  .hero-clock-time { font-size: 24px; }
+  .hero-clock-actions { gap: 5px; flex-wrap: wrap; }
+  .hero-bare-btn { font-size: 10.5px; padding: 3px 8px; }
 }
 
 

@@ -371,7 +371,7 @@
                 </span>
                 <span class="habit-streak"><svg viewBox="0 0 24 24" width="11" height="11" style="vertical-align:-1px;margin-right:2px" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M12 2c1.5 3.5 5 5.5 5 10a5 5 0 1 1-10 0c0-2.5 1.2-4.8 3-6.5.2 2 1.2 3 2 3.5 0-2.5-.5-4.8 0-7z"/></svg>${streakNum}</span>
               </div>
-              <span class="habit-time">${t.time}${parseTaskDurationSec(t.title) > 0 ? `<span role="button" tabindex="0" class="habit-timer-chip" data-start-timer-day="${dIdx}" data-start-timer-task="${ti}" title="Start routine timer"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>` : ""}</span>
+              <span class="habit-time">${t.time}${parseTaskDurationSec(t.title) > 0 ? `<span role="button" tabindex="0" class="habit-timer-chip" data-start-timer-day="${dIdx}" data-start-timer-task="${ti}" title="Start routine timer"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>` : ""}</span>
             </div>
             <div class="habit-bottom">
               <div>
@@ -646,7 +646,7 @@
   }
 
   // =========================================================================
-  // VAGUS BREATHE ORB
+  // VAGUS BREATHE LUNGS (4-3-2-1 COUNTDOWN)
   // =========================================================================
   function setupBreatheOrb() {
     const orb = document.getElementById("breatheOrb");
@@ -655,40 +655,56 @@
     cyc.textContent = `${state.breatheCycles} cycles`;
 
     let running = false;
-    let timer = null;
+    let iv = null;
+    const phases = [
+      { cls: "inhale", name: "Inhale", sec: 4 },
+      { cls: "hold", name: "Hold", sec: 4 },
+      { cls: "exhale", name: "Exhale", sec: 6 }
+    ];
+    let phaseIdx = 0;
+    let rem = 4;
 
-    const runStep = (phase) => {
-      if (!running) return;
+    const applyPhase = () => {
+      const p = phases[phaseIdx];
       orb.classList.remove("inhale", "hold", "exhale");
-      if (phase === "inhale") {
-        orb.classList.add("inhale");
-        lbl.textContent = "Inhale (4s)";
-        timer = setTimeout(() => runStep("hold"), 4000);
-      } else if (phase === "hold") {
-        orb.classList.add("hold");
-        lbl.textContent = "Hold (4s)";
-        timer = setTimeout(() => runStep("exhale"), 4000);
-      } else {
-        orb.classList.add("exhale");
-        lbl.textContent = "Exhale (6s)";
-        timer = setTimeout(() => {
-          state.breatheCycles += 1;
-          cyc.textContent = `${state.breatheCycles} cycles`;
-          saveState();
-          runStep("inhale");
-        }, 6000);
-      }
+      void orb.offsetWidth;
+      orb.classList.add(p.cls);
+      lbl.textContent = `${p.name} (${rem})`;
+    };
+
+    const stopBreathe = () => {
+      running = false;
+      clearInterval(iv);
+      iv = null;
+      orb.classList.remove("inhale", "hold", "exhale");
+      lbl.textContent = "Begin";
     };
 
     orb.addEventListener("click", () => {
-      running = !running;
-      clearTimeout(timer);
       if (running) {
-        runStep("inhale");
-      } else {
-        orb.classList.remove("inhale", "hold", "exhale");
-        lbl.textContent = "Begin";
+        stopBreathe();
+        return;
       }
+      running = true;
+      phaseIdx = 0;
+      rem = phases[0].sec;
+      applyPhase();
+      iv = setInterval(() => {
+        if (!running) return;
+        rem -= 1;
+        if (rem <= 0) {
+          phaseIdx = (phaseIdx + 1) % phases.length;
+          if (phaseIdx === 0) {
+            state.breatheCycles += 1;
+            cyc.textContent = `${state.breatheCycles} cycles`;
+            saveState();
+          }
+          rem = phases[phaseIdx].sec;
+          applyPhase();
+        } else {
+          lbl.textContent = `${phases[phaseIdx].name} (${rem})`;
+        }
+      }, 1000);
     });
   }
 
@@ -1330,6 +1346,9 @@
       return;
     }
 
+    // Ignore habit toggle when clicking the routine clock icon
+    if (e.target.closest("[data-start-timer-day]")) return;
+
     // Habit toggle (works from Dashboard, Timeline, or 7-Day Planner)
     const tog = e.target.closest("[data-toggle-day]");
     if (tog) {
@@ -1922,6 +1941,23 @@
       renderTimer();
       showToast(`Timer loaded for ${label} (${fmt(sec)}) — press Start!`);
     };
+
+    const updateAnalogClock = () => {
+      const now = new Date();
+      const s = now.getSeconds();
+      const m = now.getMinutes() + s / 60;
+      const h = (now.getHours() % 12) + m / 60;
+      const hHand = document.getElementById("clockHourHand");
+      const mHand = document.getElementById("clockMinHand");
+      const sHand = document.getElementById("clockSecHand");
+      const txt = document.getElementById("liveClockText");
+      if (hHand) hHand.setAttribute("transform", `rotate(${(h * 30).toFixed(1)} 32 32)`);
+      if (mHand) mHand.setAttribute("transform", `rotate(${(m * 6).toFixed(1)} 32 32)`);
+      if (sHand) sHand.setAttribute("transform", `rotate(${(s * 6).toFixed(1)} 32 32)`);
+      if (txt) txt.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    };
+    updateAnalogClock();
+    setInterval(updateAnalogClock, 1000);
 
     renderTimer();
     renderSw();
