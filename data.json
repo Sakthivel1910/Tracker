@@ -238,6 +238,18 @@
   ],
   "books": [
     {
+      "id": "bk_1798188375086",
+      "title": "o",
+      "author": "12 Topics",
+      "page": 0,
+      "total": 250,
+      "topics": 12,
+      "topicsDone": 0,
+      "color": "#7c3aed",
+      "accent": "#fde68a",
+      "note": ""
+    },
+    {
       "id": "bk_1798186159428",
       "title": "h",
       "author": "12 Topics",
