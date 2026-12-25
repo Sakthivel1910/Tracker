@@ -35,7 +35,8 @@
     dailyCustomTasksByDate: {},
     books: [],
     booksFinished: 0,
-    monthlyArchive: {}
+    monthlyArchive: {},
+    recycleBin: []
   };
 
   let state = loadLocalState();
@@ -1172,6 +1173,88 @@
     document.getElementById("dcOrgansBars").innerHTML = renderBarsHtml(
       DATA.systems.map((s, i) => ({ label: s.name, pct: sel.sysScores[i] || 0, color: s.color }))
     );
+
+    renderStorageAndBin(archive);
+  }
+
+  function moveToRecycleBin(kind, label, payload) {
+    if (!Array.isArray(state.recycleBin)) state.recycleBin = [];
+    state.recycleBin.unshift({
+      id: `rb_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      kind,
+      label,
+      deletedAt: new Date().toLocaleString(),
+      payload
+    });
+  }
+
+  function renderStorageAndBin(archive) {
+    const storeEl = document.getElementById("dcStorageList");
+    const binEl = document.getElementById("dcRecycleList");
+    const sizeBadge = document.getElementById("dcStorageSizeBadge");
+    if (!storeEl || !binEl) return;
+
+    const kb = (new Blob([JSON.stringify(state)]).size / 1024).toFixed(1);
+    if (sizeBadge) sizeBadge.textContent = `${kb} KB stored`;
+
+    const rows = [];
+    Object.keys(archive).sort().forEach(k => {
+      const m = archive[k];
+      rows.push(`
+        <div class="dc-store-row">
+          <div class="dc-store-meta">
+            <div class="dc-store-title"><span class="dc-kind-pill">Month</span>${m.label}</div>
+            <div class="dc-store-sub">Score ${m.score}% • Discipline ${m.discipline}% • Protein ${m.proteinAvg}g</div>
+          </div>
+          <div class="dc-store-actions">
+            <button type="button" class="dc-act-btn danger" data-store-del-month="${k}">Move to Bin</button>
+          </div>
+        </div>`);
+    });
+
+    const taskDates = Object.keys(state.dailyCustomTasksByDate || {}).sort().reverse();
+    taskDates.forEach(dk => {
+      const list = state.dailyCustomTasksByDate[dk] || [];
+      rows.push(`
+        <div class="dc-store-row">
+          <div class="dc-store-meta">
+            <div class="dc-store-title"><span class="dc-kind-pill">Tasks</span>${dk}</div>
+            <div class="dc-store-sub">${list.length} custom task(s)</div>
+          </div>
+          <div class="dc-store-actions">
+            <button type="button" class="dc-act-btn danger" data-store-del-tasks="${dk}">Move to Bin</button>
+          </div>
+        </div>`);
+    });
+
+    (state.books || []).forEach((b, bi) => {
+      rows.push(`
+        <div class="dc-store-row">
+          <div class="dc-store-meta">
+            <div class="dc-store-title"><span class="dc-kind-pill">Book</span>${b.title}</div>
+            <div class="dc-store-sub">${b.page || 0} / ${b.total || 0} pages • ${b.topics || 1} topics</div>
+          </div>
+          <div class="dc-store-actions">
+            <button type="button" class="dc-act-btn danger" data-store-del-book="${bi}">Move to Bin</button>
+          </div>
+        </div>`);
+    });
+
+    storeEl.innerHTML = rows.length ? rows.join("") : `<div class="dc-store-row"><span class="dc-store-sub">No stored records to delete.</span></div>`;
+
+    const bin = state.recycleBin || [];
+    const kindLabels = { month: "Month", tasksDate: "Tasks", book: "Book", routineTask: "Routine" };
+    binEl.innerHTML = bin.length ? bin.map((item, idx) => `
+      <div class="dc-store-row">
+        <div class="dc-store-meta">
+          <div class="dc-store-title"><span class="dc-kind-pill">${kindLabels[item.kind] || item.kind}</span>${item.label}</div>
+          <div class="dc-store-sub">Deleted: ${item.deletedAt}</div>
+        </div>
+        <div class="dc-store-actions">
+          <button type="button" class="dc-act-btn restore" data-rb-restore="${idx}">Restore</button>
+          <button type="button" class="dc-act-btn danger" data-rb-purge="${idx}">Delete Forever</button>
+        </div>
+      </div>`).join("") : `<div class="dc-store-row"><span class="dc-store-sub">Recycle Bin is empty — 0 deleted items using storage.</span></div>`;
   }
 
   function renderGraphTabs() {
@@ -1520,11 +1603,16 @@
       const tObj = days[selectedEditDay].tasks[ti];
       const tLabel = (tObj && (tObj.short || tObj.title)) || "this task";
       if (!window.confirm(`Remove "${tLabel}" from ${days[selectedEditDay].name}?`)) return;
-      days[selectedEditDay].tasks.splice(ti, 1);
-      state.checks[selectedEditDay].splice(ti, 1);
+      const [removedTask] = days[selectedEditDay].tasks.splice(ti, 1);
+      const [removedCheck] = state.checks[selectedEditDay].splice(ti, 1);
+      moveToRecycleBin("routineTask", `${days[selectedEditDay].short}: ${tLabel}`, {
+        dayIdx: selectedEditDay,
+        task: removedTask,
+        checked: !!removedCheck
+      });
       saveState();
       renderAll();
-      showToast(`Removed "${tLabel}".`);
+      showToast(`Moved "${tLabel}" to Recycle Bin.`);
       return;
     }
 
@@ -1550,6 +1638,100 @@
       saveState(true);
       renderDataCenterTab(archive);
       showToast("Saved current month snapshot to Data Center!");
+      return;
+    }
+
+    const delMonth = e.target.closest("[data-store-del-month]");
+    if (delMonth) {
+      const k = delMonth.dataset.storeDelMonth;
+      const archive = ensureMonthlyArchive();
+      if (Object.keys(archive).length <= 1) {
+        showToast("Keep at least 1 month in archive.");
+        return;
+      }
+      const m = archive[k];
+      if (!m || !window.confirm(`Move ${m.label} data to Recycle Bin?`)) return;
+      moveToRecycleBin("month", m.label, { key: k, data: m });
+      delete archive[k];
+      saveState();
+      renderDataCenterTab(archive);
+      showToast(`Moved ${m.label} to Recycle Bin.`);
+      return;
+    }
+
+    const delTasks = e.target.closest("[data-store-del-tasks]");
+    if (delTasks) {
+      const dk = delTasks.dataset.storeDelTasks;
+      const list = (state.dailyCustomTasksByDate && state.dailyCustomTasksByDate[dk]) || [];
+      if (!window.confirm(`Move custom tasks for ${dk} (${list.length} items) to Recycle Bin?`)) return;
+      moveToRecycleBin("tasksDate", `${dk} (${list.length} tasks)`, { dateKey: dk, tasks: list });
+      delete state.dailyCustomTasksByDate[dk];
+      saveState();
+      renderAll();
+      showToast(`Moved ${dk} tasks to Recycle Bin.`);
+      return;
+    }
+
+    const delBook = e.target.closest("[data-store-del-book]");
+    if (delBook) {
+      const bi = Number(delBook.dataset.storeDelBook);
+      const b = state.books[bi];
+      if (!b || !window.confirm(`Move "${b.title}" to Recycle Bin?`)) return;
+      state.books.splice(bi, 1);
+      moveToRecycleBin("book", b.title, { book: b });
+      saveState();
+      renderAll();
+      showToast(`Moved "${b.title}" to Recycle Bin.`);
+      return;
+    }
+
+    const rbRestore = e.target.closest("[data-rb-restore]");
+    if (rbRestore) {
+      const idx = Number(rbRestore.dataset.rbRestore);
+      const item = (state.recycleBin || []).splice(idx, 1)[0];
+      if (!item) return;
+      if (item.kind === "month" && item.payload && item.payload.key) {
+        ensureMonthlyArchive()[item.payload.key] = item.payload.data;
+        selectedDcMonth = item.payload.key;
+      } else if (item.kind === "tasksDate" && item.payload && item.payload.dateKey) {
+        if (!state.dailyCustomTasksByDate) state.dailyCustomTasksByDate = {};
+        state.dailyCustomTasksByDate[item.payload.dateKey] = item.payload.tasks || [];
+      } else if (item.kind === "book" && item.payload && item.payload.book) {
+        state.books.unshift(item.payload.book);
+      } else if (item.kind === "routineTask" && item.payload && item.payload.task) {
+        const days = ensureCustomDays();
+        const di = item.payload.dayIdx || 0;
+        if (days[di]) {
+          days[di].tasks.push(item.payload.task);
+          state.checks[di].push(!!item.payload.checked);
+        }
+      }
+      saveState();
+      renderAll();
+      showToast(`Restored "${item.label}"!`);
+      return;
+    }
+
+    const rbPurge = e.target.closest("[data-rb-purge]");
+    if (rbPurge) {
+      const idx = Number(rbPurge.dataset.rbPurge);
+      const item = (state.recycleBin || [])[idx];
+      if (!item || !window.confirm(`Permanently delete "${item.label}" to free storage?`)) return;
+      state.recycleBin.splice(idx, 1);
+      saveState();
+      renderDataCenterTab(ensureMonthlyArchive());
+      showToast(`Permanently deleted "${item.label}".`);
+      return;
+    }
+
+    if (e.target.closest("#rbEmptyBtn")) {
+      const bin = state.recycleBin || [];
+      if (!bin.length) { showToast("Recycle Bin is already empty."); return; }
+      if (!window.confirm(`Permanently delete all ${bin.length} item(s) in Recycle Bin to free storage?`)) return;
+      state.recycleBin = [];
+      saveState();
+      renderDataCenterTab(ensureMonthlyArchive());
+      showToast("Recycle Bin emptied — storage freed!");
       return;
     }
   });
@@ -1759,11 +1941,12 @@
     renderLibraryWidget();
   });
   document.getElementById("bookDeleteBtn").addEventListener("click", () => {
-    state.books.splice(activeBookIdx, 1);
+    const removed = state.books.splice(activeBookIdx, 1)[0];
+    if (removed) moveToRecycleBin("book", removed.title, { book: removed });
     saveState();
-    renderLibraryWidget();
+    renderAll();
     document.getElementById("bookModal").classList.add("hidden");
-    showToast("Book removed from shelf.");
+    showToast("Book moved to Recycle Bin.");
   });
   document.getElementById("bookPageSlider").addEventListener("input", (e) => {
     state.books[activeBookIdx].page = Number(e.target.value);

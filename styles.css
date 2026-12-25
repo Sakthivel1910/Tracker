@@ -2232,4 +2232,83 @@ th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; let
   .hero-bare-btn { font-size: 10.5px; padding: 3px 8px; }
 }
 
+/* Storage Manager & Recycle Bin */
+.dc-storage-list,
+.dc-recycle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.dc-store-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+.dc-store-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dc-store-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--glass-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.dc-store-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.dc-kind-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  color: #bae6fd;
+}
+.dc-store-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.dc-act-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--glass-text);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.dc-act-btn:hover { background: rgba(255, 255, 255, 0.18); }
+.dc-act-btn.danger {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(239, 68, 68, 0.16);
+  color: #fecaca;
+}
+.dc-act-btn.danger:hover { background: rgba(239, 68, 68, 0.32); }
+.dc-act-btn.restore {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(16, 185, 129, 0.18);
+  color: #a7f3d0;
+}
+.dc-act-btn.restore:hover { background: rgba(16, 185, 129, 0.34); }
+
 
