@@ -43,9 +43,17 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
           <span>Buying</span>
         </button>
-        <button class="nav-btn" data-tab="systems" title="Body Systems, Vitamins & Workouts">
+        <button class="nav-btn" data-tab="weekly" title="Weekly Systems, Vitamins & Workouts">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-5 4 4 9-9"/><path d="M17 7h4v4"/></svg>
-          <span>Systems</span>
+          <span>Weekly</span>
+        </button>
+        <button class="nav-btn" data-tab="monthly" title="Monthly Systems, Vitamins & Organs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M7 16v-4M12 16V8M17 16v-6"/></svg>
+          <span>Monthly</span>
+        </button>
+        <button class="nav-btn" data-tab="datacenter" title="Data Center & Monthly Archive">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
+          <span>Data</span>
         </button>
         <button class="nav-btn" data-tab="guide" title="Master Science Guide">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
@@ -75,6 +83,40 @@
                 <div class="stat-pill glass-control glass-btn"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fde047" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span id="xpLabel">0 XP today</span></div>
                 <div class="stat-pill glass-control glass-btn accent-pill"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#7ad4bd" stroke-width="2"><path d="M12 21c4.5 0 8-3.6 8-8 0-5.5-5-9.5-8-11-3 1.5-8 5.5-8 11 0 4.4 3.5 8 8 8z"/></svg><span id="proteinHeroLabel">0g / 125g</span></div>
                 <div class="stat-pill glass-control glass-btn" id="syncStatusPill">Local</div>
+              </div>
+            </div>
+            <!-- Frameless Floating Timer & Stopwatch directly over pond -->
+            <div class="hero-clock-zone" id="heroClockZone">
+              <div class="hero-clock-item">
+                <div class="hero-clock-label">
+                  <span>Timer</span>
+                  <span class="hero-clock-linked hidden" id="timerLinkedPill">
+                    <span id="timerLinkedText">Linked</span>
+                    <button type="button" class="hero-bare-btn" id="timerUnlinkBtn" title="Unlink">✕</button>
+                  </span>
+                </div>
+                <div class="hero-clock-time" id="timerDisplay">02:00</div>
+                <div class="hero-clock-actions" id="timerPresets">
+                  <button type="button" class="hero-bare-btn" data-preset-sec="30">30s</button>
+                  <button type="button" class="hero-bare-btn" data-preset-sec="60">1m</button>
+                  <button type="button" class="hero-bare-btn active" data-preset-sec="120">2m</button>
+                  <button type="button" class="hero-bare-btn" data-preset-sec="300">5m</button>
+                  <button type="button" class="hero-bare-btn" data-preset-sec="600">10m</button>
+                </div>
+                <div class="hero-clock-actions">
+                  <button type="button" class="hero-bare-btn primary" id="timerStartBtn">Start</button>
+                  <button type="button" class="hero-bare-btn" id="timerStopBtn">Stop</button>
+                  <button type="button" class="hero-bare-btn" id="timerResetBtn">Reset</button>
+                </div>
+              </div>
+              <div class="hero-clock-item">
+                <div class="hero-clock-label"><span>Stopwatch</span></div>
+                <div class="hero-clock-time" id="swDisplay">00:00</div>
+                <div class="hero-clock-actions">
+                  <button type="button" class="hero-bare-btn primary" id="swStartBtn">Start</button>
+                  <button type="button" class="hero-bare-btn" id="swStopBtn">Stop</button>
+                  <button type="button" class="hero-bare-btn" id="swResetBtn">Reset</button>
+                </div>
               </div>
             </div>
           </div>
@@ -255,45 +297,6 @@
               <div class="balance-legend" id="balanceLegend"></div>
             </div>
           </div>
-
-          <!-- Workout Stopwatch & Routine Timer -->
-          <div class="card card-timer" id="timerCard">
-            <div class="card-head">
-              <div>
-                <h2 class="card-title">Timer &amp; Stopwatch</h2>
-                <p class="card-sub" id="timerSub">Plank, workouts &amp; focus clock</p>
-              </div>
-              <div class="timer-mode-switch">
-                <button type="button" class="timer-mode-btn active" data-timer-mode="timer">Timer</button>
-                <button type="button" class="timer-mode-btn" data-timer-mode="stopwatch">Stopwatch</button>
-              </div>
-            </div>
-            <div class="timer-linked-pill hidden" id="timerLinkedPill">
-              <span id="timerLinkedText">Linked task</span>
-              <button type="button" id="timerUnlinkBtn" title="Unlink task">✕</button>
-            </div>
-            <div class="timer-stage">
-              <div class="timer-ring-wrap">
-                <svg class="timer-svg" viewBox="0 0 140 140">
-                  <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="8"/>
-                  <circle id="timerArcFill" cx="70" cy="70" r="58" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" transform="rotate(-90 70 70)"/>
-                </svg>
-                <div class="timer-readout" id="timerDisplay">02:00</div>
-              </div>
-              <div class="timer-presets" id="timerPresets">
-                <button type="button" class="timer-preset-btn" data-preset-sec="30">30s</button>
-                <button type="button" class="timer-preset-btn" data-preset-sec="60">1m</button>
-                <button type="button" class="timer-preset-btn active" data-preset-sec="120">2m</button>
-                <button type="button" class="timer-preset-btn" data-preset-sec="300">5m</button>
-                <button type="button" class="timer-preset-btn" data-preset-sec="600">10m</button>
-              </div>
-              <div class="timer-controls">
-                <button type="button" class="btn-glass glass-control glass-btn primary" id="timerStartBtn">Start</button>
-                <button type="button" class="btn-glass glass-control glass-btn" id="timerStopBtn">Stop</button>
-                <button type="button" class="btn-glass glass-control glass-btn" id="timerResetBtn">Reset</button>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -370,37 +373,122 @@
         </div>
       </section>
 
-      <!-- TAB 5: BODY SYSTEMS, VITAMINS, MINERALS & WORKOUTS -->
-      <section class="tab-panel" id="tab-systems">
+      <!-- TAB 5A: WEEKLY SYSTEM, VITAMINS, MINERALS & WORKOUTS -->
+      <section class="tab-panel" id="tab-weekly">
         <div class="panel-header">
           <div>
-            <h2>Body Systems, Micronutrients &amp; Calisthenics</h2>
-            <p>Live auto-computed from your 7-day habit checkboxes + editable W1–W4 workout reps</p>
+            <h2>Weekly System, Micronutrients &amp; Calisthenics</h2>
+            <p>Weekly consumption, 13 essential vitamins, 8 minerals, benefited organs &amp; W1–W4 workouts</p>
           </div>
         </div>
         <div class="systems-split">
           <div class="card">
-            <h3 class="section-label">12 Human Body Systems (Unique Colors)</h3>
-            <div class="bars-list" id="systemsBars"></div>
+            <h3 class="section-label">12 Human Body Systems &amp; Organs Benefited (Weekly)</h3>
+            <div class="bars-list" id="weeklySystemsBars"></div>
           </div>
           <div class="card">
             <h3 class="section-label">Weekly Food &amp; Habit Consumption</h3>
-            <div class="bars-list" id="foodsBars"></div>
+            <div class="bars-list" id="weeklyFoodsBars"></div>
           </div>
         </div>
         <div class="systems-split mt-20">
           <div class="card">
-            <h3 class="section-label">13 Essential Vitamins</h3>
-            <div class="bars-list" id="vitaminsBars"></div>
+            <h3 class="section-label">13 Essential Vitamins (Weekly)</h3>
+            <div class="bars-list" id="weeklyVitaminsBars"></div>
           </div>
           <div class="card">
-            <h3 class="section-label">8 Essential Minerals</h3>
-            <div class="bars-list" id="mineralsBars"></div>
+            <h3 class="section-label">8 Essential Minerals (Weekly)</h3>
+            <div class="bars-list" id="weeklyMineralsBars"></div>
           </div>
         </div>
         <div class="card mt-20">
           <h3 class="section-label">Morning Calisthenics (6:00 AM) &amp; Evening Warmup (7:15 PM)</h3>
           <div class="table-scroll" id="workoutsTable"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5B: MONTHLY SYSTEM, VITAMINS, MINERALS & ORGANS -->
+      <section class="tab-panel" id="tab-monthly">
+        <div class="panel-header">
+          <div>
+            <h2>Monthly System, Vitamins &amp; Organ Benefits</h2>
+            <p>30-day cumulative nutrition, essential vitamins, minerals, and organ-by-organ benefit breakdown</p>
+          </div>
+        </div>
+        <div class="systems-split">
+          <div class="card">
+            <h3 class="section-label">Monthly Body Systems &amp; Organs Benefited</h3>
+            <div class="bars-list" id="monthlySystemsBars"></div>
+          </div>
+          <div class="card">
+            <h3 class="section-label">Monthly Food &amp; Habit Consumption</h3>
+            <div class="bars-list" id="monthlyFoodsBars"></div>
+          </div>
+        </div>
+        <div class="systems-split mt-20">
+          <div class="card">
+            <h3 class="section-label">13 Essential Vitamins (Monthly)</h3>
+            <div class="bars-list" id="monthlyVitaminsBars"></div>
+          </div>
+          <div class="card">
+            <h3 class="section-label">8 Essential Minerals (Monthly)</h3>
+            <div class="bars-list" id="monthlyMineralsBars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5C: DATA CENTER (MONTH-BY-MONTH PROGRESS & ARCHIVE) -->
+      <section class="tab-panel" id="tab-datacenter">
+        <div class="panel-header">
+          <div>
+            <h2>Data Center — Monthly Progress &amp; Storage</h2>
+            <p>Select any month or click a point on the trend graph to inspect consumption, quality, discipline &amp; micronutrients (synced to GitHub)</p>
+          </div>
+          <div class="panel-actions dc-month-controls">
+            <label for="dcMonthSelect" class="dc-select-label">Month:</label>
+            <select id="dcMonthSelect" class="dc-month-select" aria-label="Select month"></select>
+            <button type="button" class="btn-secondary" id="dcSnapshotBtn">Save Current Month Snapshot</button>
+          </div>
+        </div>
+
+        <!-- Horizontal Scrollable Month-by-Month Progress Graph -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="section-label" style="margin-bottom:2px">Month-by-Month Progress &amp; Discipline Trend</h3>
+              <p class="card-sub">Scroll horizontally to view all months • Click any month point to inspect its full breakdown below</p>
+            </div>
+            <span class="badge-soft" id="dcTrendBadge">Dec 2026</span>
+          </div>
+          <div class="dc-graph-scroller" id="dcGraphScroller">
+            <div class="dc-graph-inner" id="dcGraphInner"></div>
+          </div>
+        </div>
+
+        <!-- Selected Month Details (Defaults to Current Month) -->
+        <div class="card mt-20" id="dcSelectedMonthCard">
+          <div class="card-head">
+            <div>
+              <h3 class="section-label" id="dcDetailTitle" style="margin-bottom:2px">December 2026 — Monthly Data</h3>
+              <p class="card-sub" id="dcDetailSub">Consumption, quality, improvements &amp; discipline</p>
+            </div>
+            <span class="badge-soft" id="dcDetailDelta">—</span>
+          </div>
+          <div class="dc-kpi-grid" id="dcKpiGrid"></div>
+          <div class="systems-split mt-20">
+            <div>
+              <h4 class="section-label">Essential Vitamins (Selected Month)</h4>
+              <div class="bars-list" id="dcVitaminsBars"></div>
+            </div>
+            <div>
+              <h4 class="section-label">Essential Minerals (Selected Month)</h4>
+              <div class="bars-list" id="dcMineralsBars"></div>
+            </div>
+          </div>
+          <div class="mt-20">
+            <h4 class="section-label">Organs &amp; Body Systems Benefited (Selected Month)</h4>
+            <div class="bars-list" id="dcOrgansBars"></div>
+          </div>
         </div>
       </section>
 

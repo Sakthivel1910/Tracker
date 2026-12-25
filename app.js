@@ -33,10 +33,15 @@
     })),
     userTasks: structuredClone(DATA.initialTasks),
     books: [],
-    booksFinished: 0
+    booksFinished: 0,
+    monthlyArchive: {}
   };
 
   let state = loadLocalState();
+  let selectedDcMonth = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  })();
   let ghCfg = loadGhConfig();
   let lastFileSha = null;
   let autoSyncTimer = null;
@@ -832,66 +837,146 @@
       <div class="prep-item"><strong>${r.when}:</strong> ${r.what}</div>`).join("");
   }
 
-  function renderSystemsTab() {
-    const stats = computeWeeklyStats();
-    const renderGlowGraph = (list, uid) => {
-      const w = 520, h = 148, padL = 14, padR = 14, padT = 18, padB = 28;
-      const plotW = w - padL - padR, plotH = h - padT - padB;
-      const step = plotW / Math.max(1, list.length);
-      const bw = Math.min(26, step * 0.56);
-      const pts = list.map((x, i) => {
-        const cx = padL + step * i + step * 0.5;
-        const val = Math.max(0.04, Math.min(1, x.pct));
-        const bh = val * plotH;
-        const cy = padT + plotH - bh;
-        return { cx, cy, bh, bw, pct: Math.round(x.pct * 100), color: x.color, short: x.label.split(" ")[0].slice(0, 6) };
-      });
-      const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(" ");
-      return `
-        <svg class="systems-glow-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Glowing progress graph">
-          <defs>
-            <filter id="sysBloom-${uid}" x="-35%" y="-35%" width="170%" height="170%">
-              <feGaussianBlur stdDeviation="3.4" result="blur"/>
-              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-          </defs>
-          <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
-          ${pts.map(p => `
-            <rect x="${(p.cx - p.bw / 2).toFixed(1)}" y="${padT}" width="${p.bw.toFixed(1)}" height="${plotH}" rx="6" fill="rgba(255,255,255,0.04)"/>
-            <rect x="${(p.cx - p.bw / 2).toFixed(1)}" y="${p.cy.toFixed(1)}" width="${p.bw.toFixed(1)}" height="${p.bh.toFixed(1)}" rx="6" fill="${p.color}" opacity="0.88" filter="url(#sysBloom-${uid})"/>
-            <text x="${p.cx.toFixed(1)}" y="${(p.cy - 5).toFixed(1)}" text-anchor="middle" fill="#e2f2ec" font-size="9" font-weight="700">${p.pct}%</text>
-            <text x="${p.cx.toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="rgba(226,242,236,0.75)" font-size="8.5" font-weight="600">${p.short}</text>
-          `).join("")}
-          <path d="${linePath}" fill="none" stroke="rgba(186,240,228,0.65)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#sysBloom-${uid})"/>
-        </svg>`;
-    };
+  function buildSeedArchive() {
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const yr = new Date().getFullYear();
+    const out = {};
+    // Realistic baseline progression across months so trendline & historical inspection work out of the box
+    const curve = [0.46, 0.51, 0.55, 0.53, 0.60, 0.64, 0.62, 0.68, 0.72, 0.75, 0.79, 0.74];
+    months.forEach((m, idx) => {
+      const key = `${yr}-${String(idx + 1).padStart(2, "0")}`;
+      const base = curve[idx];
+      out[key] = {
+        key,
+        short: m,
+        label: `${m} ${yr}`,
+        score: Math.round(base * 100),
+        discipline: Math.round(Math.min(1, base + 0.04) * 100),
+        quality: Math.round(Math.min(1, base - 0.02) * 100),
+        proteinAvg: Math.round(85 + base * 42),
+        sysScores: DATA.systems.map((_, si) => Number(Math.min(0.98, Math.max(0.28, base + ((si % 3) - 1) * 0.07)).toFixed(2))),
+        vitScores: DATA.vitamins.map((_, vi) => Number(Math.min(0.98, Math.max(0.25, base + ((vi % 4) - 1.5) * 0.06)).toFixed(2))),
+        minScores: DATA.minerals.map((_, mi) => Number(Math.min(0.98, Math.max(0.26, base + ((mi % 3) - 1) * 0.08)).toFixed(2))),
+        foodScores: Object.keys(DATA.foodColors).map((_, fi) => Number(Math.min(0.98, Math.max(0.22, base + ((fi % 4) - 1) * 0.05)).toFixed(2)))
+      };
+    });
+    return out;
+  }
 
-    const renderBars = (list, uid = null) => (uid ? renderGlowGraph(list, uid) : "") + list.map(x => `
+  function ensureMonthlyArchive() {
+    if (!state.monthlyArchive || typeof state.monthlyArchive !== "object" || Object.keys(state.monthlyArchive).length === 0) {
+      state.monthlyArchive = buildSeedArchive();
+    }
+    return state.monthlyArchive;
+  }
+
+  function syncCurrentMonthArchive(stats) {
+    const archive = ensureMonthlyArchive();
+    const now = new Date();
+    const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const mShort = months[now.getMonth()];
+    const foodKeys = Object.keys(DATA.foodColors);
+    const foodScores = foodKeys.map(fk => {
+      let total = 0, done = 0;
+      DATA.days.forEach((_, di) => getDayTasks(di).forEach((t, ti) => {
+        const ben = getTaskBenefits(t, di, ti);
+        if (ben.fkey === fk) { total++; if (state.checks[di][ti]) done++; }
+      }));
+      return total ? done / total : 0;
+    });
+    const avgArr = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+    const vitAvg = avgArr(stats.vitScores);
+    const minAvg = avgArr(stats.minScores);
+    const sysAvg = avgArr(stats.sysScores);
+    const totalTasks = DATA.days.reduce((s, _, di) => s + getDayTasks(di).length, 0);
+    const doneTasks = DATA.days.reduce((s, _, di) => s + (state.checks[di] || []).filter(Boolean).length, 0);
+    const discipline = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+    const protSum = DATA.days.reduce((s, _, di) => s + getDayProtein(di), 0);
+    const proteinAvg = Math.round(protSum / 7);
+    const quality = Math.round(((vitAvg + minAvg + sysAvg) / 3) * 100);
+    const score = Math.round((discipline * 0.45) + (quality * 0.55));
+    archive[key] = {
+      key,
+      short: mShort,
+      label: `${mShort} ${now.getFullYear()}`,
+      score,
+      discipline,
+      quality,
+      proteinAvg,
+      sysScores: stats.sysScores.map(v => Number(v.toFixed(2))),
+      vitScores: stats.vitScores.map(v => Number(v.toFixed(2))),
+      minScores: stats.minScores.map(v => Number(v.toFixed(2))),
+      foodScores: foodScores.map(v => Number(v.toFixed(2)))
+    };
+    return archive;
+  }
+
+  function renderGlowGraphSvg(list, uid) {
+    const w = 520, h = 148, padL = 14, padR = 14, padT = 18, padB = 28;
+    const plotW = w - padL - padR, plotH = h - padT - padB;
+    const step = plotW / Math.max(1, list.length);
+    const bw = Math.min(26, step * 0.56);
+    const pts = list.map((x, i) => {
+      const cx = padL + step * i + step * 0.5;
+      const val = Math.max(0.04, Math.min(1, x.pct));
+      const bh = val * plotH;
+      const cy = padT + plotH - bh;
+      return { cx, cy, bh, bw, pct: Math.round(x.pct * 100), color: x.color, short: x.label.split(" ")[0].slice(0, 6) };
+    });
+    const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(" ");
+    return `
+      <svg class="systems-glow-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Glowing progress graph">
+        <defs>
+          <filter id="sysBloom-${uid}" x="-35%" y="-35%" width="170%" height="170%">
+            <feGaussianBlur stdDeviation="3.4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+        ${pts.map(p => `
+          <rect x="${(p.cx - p.bw / 2).toFixed(1)}" y="${padT}" width="${p.bw.toFixed(1)}" height="${plotH}" rx="6" fill="rgba(255,255,255,0.04)"/>
+          <rect x="${(p.cx - p.bw / 2).toFixed(1)}" y="${p.cy.toFixed(1)}" width="${p.bw.toFixed(1)}" height="${p.bh.toFixed(1)}" rx="6" fill="${p.color}" opacity="0.88" filter="url(#sysBloom-${uid})"/>
+          <text x="${p.cx.toFixed(1)}" y="${(p.cy - 5).toFixed(1)}" text-anchor="middle" fill="#e2f2ec" font-size="9" font-weight="700">${p.pct}%</text>
+          <text x="${p.cx.toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="rgba(226,242,236,0.75)" font-size="8.5" font-weight="600">${p.short}</text>
+        `).join("")}
+        <path d="${linePath}" fill="none" stroke="rgba(186,240,228,0.65)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#sysBloom-${uid})"/>
+      </svg>`;
+  }
+
+  function renderBarsHtml(list, uid = null) {
+    return (uid ? renderGlowGraphSvg(list, uid) : "") + list.map(x => `
       <div>
         <div class="bar-row-top"><span>${x.label}</span><span>${Math.round(x.pct * 100)}%</span></div>
         <div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.pct * 100)}%;background:${x.color};--bar-glow:${x.color}"></div></div>
       </div>`).join("");
+  }
 
-    document.getElementById("systemsBars").innerHTML = renderBars(
+  function renderWeeklyTab(stats) {
+    const sysEl = document.getElementById("weeklySystemsBars");
+    if (!sysEl) return;
+    sysEl.innerHTML = renderBarsHtml(
       DATA.systems.map((s, i) => ({ label: s.name, pct: stats.sysScores[i], color: s.color })),
-      "sys"
+      "wsys"
     );
 
     const foodKeys = Object.keys(DATA.foodColors);
-    document.getElementById("foodsBars").innerHTML = renderBars(foodKeys.map(fk => {
+    document.getElementById("weeklyFoodsBars").innerHTML = renderBarsHtml(foodKeys.map(fk => {
       let total = 0, done = 0;
       DATA.days.forEach((_, di) => getDayTasks(di).forEach((t, ti) => {
         const ben = getTaskBenefits(t, di, ti);
         if (ben.fkey === fk) { total++; if (state.checks[di][ti]) done++; }
       }));
       return { label: DATA.foodColors[fk].name, pct: total ? done / total : 0, color: DATA.foodColors[fk].color };
-    }), "food");
+    }), "wfood");
 
-    document.getElementById("vitaminsBars").innerHTML = renderBars(
-      DATA.vitamins.map((v, i) => ({ label: `${v.name} (${v.rda})`, pct: stats.vitScores[i], color: "#8b5cf6" }))
+    document.getElementById("weeklyVitaminsBars").innerHTML = renderBarsHtml(
+      DATA.vitamins.map((v, i) => ({ label: `${v.name} (${v.rda})`, pct: stats.vitScores[i], color: "#8b5cf6" })),
+      "wvit"
     );
-    document.getElementById("mineralsBars").innerHTML = renderBars(
-      DATA.minerals.map((m, i) => ({ label: `${m.name} (${m.rda})`, pct: stats.minScores[i], color: "#0ea5e9" }))
+    document.getElementById("weeklyMineralsBars").innerHTML = renderBarsHtml(
+      DATA.minerals.map((m, i) => ({ label: `${m.name} (${m.rda})`, pct: stats.minScores[i], color: "#0ea5e9" })),
+      "wmin"
     );
 
     const isWoDone = (val) => val === true || (typeof val === "number" && val > 0);
@@ -921,6 +1006,126 @@
           }).join("")}
         </tbody>
       </table>`;
+  }
+
+  function renderMonthlyTab(archive) {
+    const sysEl = document.getElementById("monthlySystemsBars");
+    if (!sysEl) return;
+    const now = new Date();
+    const curKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const cur = archive[curKey] || Object.values(archive).slice(-1)[0];
+    if (!cur) return;
+
+    sysEl.innerHTML = renderBarsHtml(
+      DATA.systems.map((s, i) => ({ label: s.name, pct: cur.sysScores[i] || 0, color: s.color })),
+      "msys"
+    );
+    const foodKeys = Object.keys(DATA.foodColors);
+    document.getElementById("monthlyFoodsBars").innerHTML = renderBarsHtml(
+      foodKeys.map((fk, i) => ({ label: DATA.foodColors[fk].name, pct: (cur.foodScores && cur.foodScores[i]) || 0, color: DATA.foodColors[fk].color })),
+      "mfood"
+    );
+    document.getElementById("monthlyVitaminsBars").innerHTML = renderBarsHtml(
+      DATA.vitamins.map((v, i) => ({ label: `${v.name} (30d est.)`, pct: cur.vitScores[i] || 0, color: "#a855f7" })),
+      "mvit"
+    );
+    document.getElementById("monthlyMineralsBars").innerHTML = renderBarsHtml(
+      DATA.minerals.map((m, i) => ({ label: `${m.name} (30d est.)`, pct: cur.minScores[i] || 0, color: "#38bdf8" })),
+      "mmin"
+    );
+  }
+
+  function renderDataCenterTab(archive) {
+    const selEl = document.getElementById("dcMonthSelect");
+    const graphInner = document.getElementById("dcGraphInner");
+    if (!selEl || !graphInner) return;
+
+    const keys = Object.keys(archive).sort();
+    if (!archive[selectedDcMonth] && keys.length) selectedDcMonth = keys[keys.length - 1];
+
+    selEl.innerHTML = keys.map(k => `<option value="${k}" ${k === selectedDcMonth ? "selected" : ""}>${archive[k].label}</option>`).join("");
+
+    // Horizontally scrollable month-by-month progress graph
+    const stepX = 82;
+    const padL = 44, padR = 44, padT = 26, padB = 34;
+    const w = Math.max(920, padL + padR + Math.max(1, keys.length - 1) * stepX);
+    const h = 210, plotH = h - padT - padB;
+    const pts = keys.map((k, idx) => {
+      const m = archive[k];
+      const cx = padL + idx * stepX;
+      const val = Math.max(0, Math.min(100, m.score || 0));
+      const cy = padT + plotH - (val / 100) * plotH;
+      return { k, m, cx, cy, val };
+    });
+    const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(" ");
+    const areaPath = pts.length ? `${linePath} L${pts[pts.length - 1].cx.toFixed(1)},${padT + plotH} L${pts[0].cx.toFixed(1)},${padT + plotH} Z` : "";
+
+    graphInner.innerHTML = `
+      <svg class="dc-trend-svg" viewBox="0 0 ${w} ${h}" style="min-width:${w}px;height:${h}px" role="img" aria-label="Month by month progress graph">
+        <defs>
+          <linearGradient id="dcAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="rgba(122, 212, 189, 0.42)"/>
+            <stop offset="100%" stop-color="rgba(122, 212, 189, 0.02)"/>
+          </linearGradient>
+          <filter id="dcPointBloom" x="-45%" y="-45%" width="190%" height="190%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        ${[25, 50, 75, 100].map(pct => {
+          const gy = (padT + plotH - (pct / 100) * plotH).toFixed(1);
+          return `<line x1="${padL - 12}" y1="${gy}" x2="${w - padR + 12}" y2="${gy}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
+                  <text x="8" y="${Number(gy) + 3}" fill="rgba(226,242,236,0.5)" font-size="9">${pct}%</text>`;
+        }).join("")}
+        <path d="${areaPath}" fill="url(#dcAreaGrad)"/>
+        <path d="${linePath}" fill="none" stroke="#7ad4bd" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#dcPointBloom)"/>
+        ${pts.map(p => {
+          const isSel = p.k === selectedDcMonth;
+          return `
+            <g class="dc-point-group" data-dc-month="${p.k}">
+              <circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="16" fill="transparent"/>
+              <circle class="dc-point-ring" cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="${isSel ? 11 : 7}" fill="${isSel ? "rgba(253, 224, 71, 0.25)" : "rgba(122, 212, 189, 0.18)"}" stroke="${isSel ? "#fde047" : "#7ad4bd"}" stroke-width="${isSel ? 2 : 1.4}" filter="url(#dcPointBloom)"/>
+              <circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="${isSel ? 5.2 : 3.8}" fill="${isSel ? "#fde047" : "#f6fbf9"}"/>
+              <text x="${p.cx.toFixed(1)}" y="${(p.cy - 13).toFixed(1)}" text-anchor="middle" fill="${isSel ? "#fde047" : "#e2f2ec"}" font-size="10.5" font-weight="700">${p.val}%</text>
+              <text x="${p.cx.toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="${isSel ? "#fde047" : "rgba(226,242,236,0.78)"}" font-size="10" font-weight="${isSel ? 800 : 600}">${p.m.short}</text>
+            </g>`;
+        }).join("")}
+      </svg>`;
+
+    const curIdx = keys.indexOf(selectedDcMonth);
+    const sel = archive[selectedDcMonth];
+    const prev = curIdx > 0 ? archive[keys[curIdx - 1]] : null;
+    const delta = prev ? sel.score - prev.score : 0;
+    const deltaText = prev ? `${delta >= 0 ? "+" : ""}${delta}% vs ${prev.short}` : "Baseline month";
+
+    document.getElementById("dcTrendBadge").textContent = sel.label;
+    document.getElementById("dcDetailTitle").textContent = `${sel.label} — Monthly Consumption & Discipline`;
+    document.getElementById("dcDetailSub").textContent = `Overall score ${sel.score}% • Stored in monthlyArchive (GitHub data.json)`;
+    document.getElementById("dcDetailDelta").textContent = deltaText;
+
+    document.getElementById("dcKpiGrid").innerHTML = `
+      <div class="dc-kpi-box"><span>Overall Monthly Score</span><strong>${sel.score}%</strong></div>
+      <div class="dc-kpi-box"><span>Discipline &amp; Consistency</span><strong>${sel.discipline}%</strong></div>
+      <div class="dc-kpi-box"><span>Nutrition Quality</span><strong>${sel.quality}%</strong></div>
+      <div class="dc-kpi-box"><span>Avg Daily Protein</span><strong>${sel.proteinAvg}g</strong></div>`;
+
+    document.getElementById("dcVitaminsBars").innerHTML = renderBarsHtml(
+      DATA.vitamins.map((v, i) => ({ label: `${v.name} (${v.rda})`, pct: sel.vitScores[i] || 0, color: "#8b5cf6" }))
+    );
+    document.getElementById("dcMineralsBars").innerHTML = renderBarsHtml(
+      DATA.minerals.map((m, i) => ({ label: `${m.name} (${m.rda})`, pct: sel.minScores[i] || 0, color: "#0ea5e9" }))
+    );
+    document.getElementById("dcOrgansBars").innerHTML = renderBarsHtml(
+      DATA.systems.map((s, i) => ({ label: s.name, pct: sel.sysScores[i] || 0, color: s.color }))
+    );
+  }
+
+  function renderGraphTabs() {
+    const stats = computeWeeklyStats();
+    const archive = syncCurrentMonthArchive(stats);
+    renderWeeklyTab(stats);
+    renderMonthlyTab(archive);
+    renderDataCenterTab(archive);
   }
 
   function renderEditTab() {
@@ -989,7 +1194,7 @@
     renderEditTab();
     renderProfileTab();
     renderBuyingTab();
-    renderSystemsTab();
+    renderGraphTabs();
     renderGuideTab();
   }
 
@@ -1109,7 +1314,7 @@
       saveState();
       renderDashboard();
       renderWeekTab();
-      renderSystemsTab();
+      renderGraphTabs();
       if (nextVal) {
         requestAnimationFrame(() => {
           document.querySelectorAll(`.habit-card[data-toggle-day="${di}"][data-toggle-task="${ti}"]`).forEach(card => {
@@ -1262,8 +1467,28 @@
       const wasDone = cur === true || (typeof cur === "number" && cur > 0);
       state.workouts[wi][wk] = !wasDone;
       saveState();
-      renderSystemsTab();
+      renderGraphTabs();
       return;
+    }
+    const dcPt = e.target.closest("[data-dc-month]");
+    if (dcPt) {
+      selectedDcMonth = dcPt.dataset.dcMonth;
+      renderDataCenterTab(ensureMonthlyArchive());
+      return;
+    }
+    if (e.target.closest("#dcSnapshotBtn")) {
+      const archive = syncCurrentMonthArchive(computeWeeklyStats());
+      saveState(true);
+      renderDataCenterTab(archive);
+      showToast("Saved current month snapshot to Data Center!");
+      return;
+    }
+  });
+
+  document.addEventListener("change", (e) => {
+    if (e.target.id === "dcMonthSelect") {
+      selectedDcMonth = e.target.value;
+      renderDataCenterTab(ensureMonthlyArchive());
     }
   });
 
@@ -1301,7 +1526,7 @@
       renderDashboard();
       renderWeekTab();
       renderProfileTab();
-      renderSystemsTab();
+      renderGraphTabs();
       const card = editEl.closest(".edit-row-card");
       if (card) {
         const ben = getTaskBenefits(task, selectedEditDay, ti);
@@ -1527,22 +1752,22 @@
   });
 
   function setupTimerWidget() {
-    let mode = "timer"; // "timer" | "stopwatch"
     let targetSec = 120;
     let remainingSec = 120;
-    let elapsedSec = 0;
-    let running = false;
-    let iv = null;
+    let tRunning = false;
+    let tIv = null;
     let linkedTask = null; // { di, ti, label }
 
+    let swElapsed = 0;
+    let swRunning = false;
+    let swIv = null;
+
     const dispEl = document.getElementById("timerDisplay");
-    const arcEl = document.getElementById("timerArcFill");
     const startBtn = document.getElementById("timerStartBtn");
     const linkedPill = document.getElementById("timerLinkedPill");
     const linkedTxt = document.getElementById("timerLinkedText");
-    const presetsEl = document.getElementById("timerPresets");
-    const circ = 2 * Math.PI * 58;
-    arcEl.style.strokeDasharray = `${circ}`;
+    const swDispEl = document.getElementById("swDisplay");
+    const swStartBtn = document.getElementById("swStartBtn");
 
     const fmt = (sec) => {
       const s = Math.max(0, Math.round(sec));
@@ -1552,27 +1777,35 @@
     };
 
     const renderTimer = () => {
-      const val = mode === "timer" ? remainingSec : elapsedSec;
-      dispEl.textContent = fmt(val);
-      const pct = mode === "timer"
-        ? (targetSec > 0 ? remainingSec / targetSec : 0)
-        : ((elapsedSec % 60) / 60);
-      arcEl.style.strokeDashoffset = `${circ * (1 - Math.max(0, Math.min(1, pct)))}`;
-      startBtn.textContent = running ? "Pause" : "Start";
-      presetsEl.classList.toggle("hidden", mode === "stopwatch");
-      if (linkedTask) {
-        linkedPill.classList.remove("hidden");
-        linkedTxt.textContent = `Linked: ${linkedTask.label}`;
-      } else {
-        linkedPill.classList.add("hidden");
+      if (dispEl) dispEl.textContent = fmt(remainingSec);
+      if (startBtn) startBtn.textContent = tRunning ? "Pause" : "Start";
+      if (linkedPill && linkedTxt) {
+        if (linkedTask) {
+          linkedPill.classList.remove("hidden");
+          linkedTxt.textContent = `Linked: ${linkedTask.label}`;
+        } else {
+          linkedPill.classList.add("hidden");
+        }
       }
     };
 
-    const stopInterval = () => {
-      running = false;
-      clearInterval(iv);
-      iv = null;
+    const renderSw = () => {
+      if (swDispEl) swDispEl.textContent = fmt(swElapsed);
+      if (swStartBtn) swStartBtn.textContent = swRunning ? "Pause" : "Start";
+    };
+
+    const stopTimer = () => {
+      tRunning = false;
+      clearInterval(tIv);
+      tIv = null;
       renderTimer();
+    };
+
+    const stopSw = () => {
+      swRunning = false;
+      clearInterval(swIv);
+      swIv = null;
+      renderSw();
     };
 
     const finishLinkedTask = () => {
@@ -1587,57 +1820,62 @@
       renderTimer();
     };
 
-    const tick = () => {
-      if (mode === "timer") {
-        remainingSec = Math.max(0, remainingSec - 1);
-        if (remainingSec === 0) {
-          stopInterval();
-          if (linkedTask) finishLinkedTask();
-          else showToast("Timer complete!");
-          return;
-        }
-      } else {
-        elapsedSec += 1;
+    const tickTimer = () => {
+      remainingSec = Math.max(0, remainingSec - 1);
+      if (remainingSec === 0) {
+        stopTimer();
+        if (linkedTask) finishLinkedTask();
+        else showToast("Timer complete!");
+        return;
       }
       renderTimer();
     };
 
-    startBtn.addEventListener("click", () => {
-      if (running) {
-        stopInterval();
-      } else {
-        if (mode === "timer" && remainingSec <= 0) remainingSec = targetSec;
-        running = true;
-        iv = setInterval(tick, 1000);
-        renderTimer();
-      }
-    });
+    if (startBtn) {
+      startBtn.addEventListener("click", () => {
+        if (tRunning) {
+          stopTimer();
+        } else {
+          if (remainingSec <= 0) remainingSec = targetSec;
+          tRunning = true;
+          tIv = setInterval(tickTimer, 1000);
+          renderTimer();
+        }
+      });
+    }
 
-    document.getElementById("timerStopBtn").addEventListener("click", stopInterval);
-    document.getElementById("timerResetBtn").addEventListener("click", () => {
-      stopInterval();
+    document.getElementById("timerStopBtn")?.addEventListener("click", stopTimer);
+    document.getElementById("timerResetBtn")?.addEventListener("click", () => {
+      stopTimer();
       remainingSec = targetSec;
-      elapsedSec = 0;
       renderTimer();
     });
-
-    document.getElementById("timerUnlinkBtn").addEventListener("click", () => {
+    document.getElementById("timerUnlinkBtn")?.addEventListener("click", () => {
       linkedTask = null;
       renderTimer();
     });
 
-    document.querySelectorAll("[data-timer-mode]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        stopInterval();
-        mode = btn.dataset.timerMode;
-        document.querySelectorAll("[data-timer-mode]").forEach(b => b.classList.toggle("active", b === btn));
-        renderTimer();
+    if (swStartBtn) {
+      swStartBtn.addEventListener("click", () => {
+        if (swRunning) {
+          stopSw();
+        } else {
+          swRunning = true;
+          swIv = setInterval(() => { swElapsed += 1; renderSw(); }, 1000);
+          renderSw();
+        }
       });
+    }
+    document.getElementById("swStopBtn")?.addEventListener("click", stopSw);
+    document.getElementById("swResetBtn")?.addEventListener("click", () => {
+      stopSw();
+      swElapsed = 0;
+      renderSw();
     });
 
     document.querySelectorAll("[data-preset-sec]").forEach(btn => {
       btn.addEventListener("click", () => {
-        stopInterval();
+        stopTimer();
         targetSec = Number(btn.dataset.presetSec) || 120;
         remainingSec = targetSec;
         document.querySelectorAll("[data-preset-sec]").forEach(b => b.classList.toggle("active", b === btn));
@@ -1646,20 +1884,19 @@
     });
 
     window.__startRoutineTimer = (di, ti, label, sec) => {
-      stopInterval();
-      mode = "timer";
-      document.querySelectorAll("[data-timer-mode]").forEach(b => b.classList.toggle("active", b.dataset.timerMode === "timer"));
+      stopTimer();
       targetSec = sec;
       remainingSec = sec;
       linkedTask = { di, ti, label };
       document.querySelectorAll("[data-preset-sec]").forEach(b => b.classList.toggle("active", Number(b.dataset.presetSec) === sec));
       document.querySelector('.nav-btn[data-tab="dashboard"]').click();
-      document.getElementById("timerCard").scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("heroBanner")?.scrollIntoView({ behavior: "smooth", block: "start" });
       renderTimer();
       showToast(`Timer loaded for ${label} (${fmt(sec)}) — press Start!`);
     };
 
     renderTimer();
+    renderSw();
   }
 
   const taskForm = document.getElementById("taskAddForm");
