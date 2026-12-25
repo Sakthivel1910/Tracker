@@ -1,12 +1,12 @@
 {
-  "selectedDay": 5,
+  "selectedDay": 4,
   "waterLiters": [
     0,
     0,
     0,
     0,
+    0.25,
     0,
-    1.25,
     0
   ],
   "sleepHours": [
@@ -88,8 +88,7 @@
       false,
       false,
       false,
-      false,
-      true
+      false
     ],
     [
       false,
@@ -996,45 +995,45 @@
       "key": "2026-12",
       "short": "Dec",
       "label": "Dec 2026",
-      "score": 5,
-      "discipline": 1,
-      "quality": 8,
-      "proteinAvg": 3,
+      "score": 0,
+      "discipline": 0,
+      "quality": 0,
+      "proteinAvg": 0,
       "sysScores": [
-        0.14,
         0,
-        0.14,
-        0.14,
-        0.14,
         0,
-        0.14,
         0,
-        0.14,
-        0.14,
-        0.14,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         0
       ],
       "vitScores": [
-        0.14,
         0,
         0,
-        0.14,
-        0.14,
-        0,
-        0.14,
         0,
         0,
-        0.14,
         0,
-        0.14,
-        0.14
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
       ],
       "minScores": [
-        0.14,
         0,
-        0.14,
-        0.14,
-        0.14,
+        0,
+        0,
+        0,
+        0,
         0,
         0,
         0
@@ -1042,7 +1041,7 @@
       "foodScores": [
         0,
         0,
-        0.33,
+        0,
         0,
         0,
         0,
@@ -1575,14 +1574,6 @@
           "fkey": "hydration_desk",
           "xp": 15,
           "protein": 0
-        },
-        {
-          "time": "10:00 AM",
-          "short": "Custom Slot",
-          "title": "Paneer + Spinach + Almonds (18g P)",
-          "fkey": "milk_curd",
-          "protein": 18,
-          "xp": 15
         }
       ]
     },
