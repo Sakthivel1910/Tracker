@@ -255,6 +255,45 @@
               <div class="balance-legend" id="balanceLegend"></div>
             </div>
           </div>
+
+          <!-- Workout Stopwatch & Routine Timer -->
+          <div class="card card-timer" id="timerCard">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Timer &amp; Stopwatch</h2>
+                <p class="card-sub" id="timerSub">Plank, workouts &amp; focus clock</p>
+              </div>
+              <div class="timer-mode-switch">
+                <button type="button" class="timer-mode-btn active" data-timer-mode="timer">Timer</button>
+                <button type="button" class="timer-mode-btn" data-timer-mode="stopwatch">Stopwatch</button>
+              </div>
+            </div>
+            <div class="timer-linked-pill hidden" id="timerLinkedPill">
+              <span id="timerLinkedText">Linked task</span>
+              <button type="button" id="timerUnlinkBtn" title="Unlink task">✕</button>
+            </div>
+            <div class="timer-stage">
+              <div class="timer-ring-wrap">
+                <svg class="timer-svg" viewBox="0 0 140 140">
+                  <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="8"/>
+                  <circle id="timerArcFill" cx="70" cy="70" r="58" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" transform="rotate(-90 70 70)"/>
+                </svg>
+                <div class="timer-readout" id="timerDisplay">02:00</div>
+              </div>
+              <div class="timer-presets" id="timerPresets">
+                <button type="button" class="timer-preset-btn" data-preset-sec="30">30s</button>
+                <button type="button" class="timer-preset-btn" data-preset-sec="60">1m</button>
+                <button type="button" class="timer-preset-btn active" data-preset-sec="120">2m</button>
+                <button type="button" class="timer-preset-btn" data-preset-sec="300">5m</button>
+                <button type="button" class="timer-preset-btn" data-preset-sec="600">10m</button>
+              </div>
+              <div class="timer-controls">
+                <button type="button" class="btn-glass glass-control glass-btn primary" id="timerStartBtn">Start</button>
+                <button type="button" class="btn-glass glass-control glass-btn" id="timerStopBtn">Stop</button>
+                <button type="button" class="btn-glass glass-control glass-btn" id="timerResetBtn">Reset</button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -401,15 +440,46 @@
         </div>
         <input type="range" id="bookPageSlider" min="0" max="416" value="268" class="book-slider" />
         <div class="book-inc-row">
-          <button type="button" class="book-inc-btn" data-book-inc="5">+5</button>
-          <button type="button" class="book-inc-btn" data-book-inc="10">+10</button>
-          <button type="button" class="book-inc-btn" data-book-inc="25">+25</button>
+          <button type="button" class="book-inc-btn" data-book-inc="5">+5p</button>
+          <button type="button" class="book-inc-btn" data-book-inc="10">+10p</button>
+          <button type="button" class="book-inc-btn" data-book-inc="25">+25p</button>
+          <button type="button" class="book-inc-btn" id="bookTopicIncBtn">+1 Topic</button>
         </div>
+        <p class="book-eta" id="bookTopicsStat">Topics: 0 / 0 completed</p>
         <p class="book-eta" id="bookEta">148 pages to go. At 20 a day, ~7 days left.</p>
-        <div class="book-right-foot">
+        <div class="book-right-foot" style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="book-finish-btn" id="bookFinishBtn">Mark as finished</button>
+          <button type="button" class="btn-secondary" id="bookDeleteBtn">Remove</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Book Modal (up to 20 books) -->
+  <div class="modal-backdrop hidden" id="addBookModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Add a Book</h3>
+        <button class="icon-close" id="closeAddBookBtn">✕</button>
+      </div>
+      <p class="modal-desc">Add up to 20 books to your bookshelf. Each book appears on your bottom shelf and in your top reading view.</p>
+      <form class="modal-form" id="addBookForm">
+        <label>Book Name
+          <input type="text" id="newBookTitle" placeholder="e.g. Atomic Habits, Bhagavad Gita, Clean Code" required />
+        </label>
+        <div class="two-col">
+          <label>Total Pages
+            <input type="number" id="newBookPages" min="1" max="5000" value="250" required />
+          </label>
+          <label>Number of Topics
+            <input type="number" id="newBookTopics" min="1" max="200" value="12" required />
+          </label>
+        </div>
+        <div class="modal-actions mt-20">
+          <button type="button" class="btn-secondary" id="cancelAddBookBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Add to Bookshelf</button>
+        </div>
+      </form>
     </div>
   </div>
 

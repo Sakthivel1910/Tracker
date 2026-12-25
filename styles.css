@@ -1436,6 +1436,132 @@ th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; let
   .edit-row-grid { grid-template-columns: 1fr 1fr; }
 }
 
+/* Custom Library Empty Hint & Bottom Flex + Add Book Button */
+.library-empty-hint {
+  font-size: 12.5px;
+  color: rgba(254, 243, 199, 0.72);
+  padding: 16px 10px;
+  font-style: italic;
+}
+.books-bottom-flex {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.add-book-flex-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(253, 224, 71, 0.45);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(56, 189, 248, 0.12));
+  color: #fef3c7;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 6px;
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.add-book-flex-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+/* Timer & Stopwatch Card + Routine Task Timer Button */
+.card-timer { grid-column: span 4; }
+.timer-mode-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--glass-border);
+  gap: 2px;
+}
+.timer-mode-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.timer-mode-btn.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.34), rgba(16, 185, 129, 0.24));
+  color: #fff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+}
+.timer-linked-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 11px;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(125, 211, 252, 0.38);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #e0f2fe;
+}
+.timer-linked-pill button { border: 0; background: transparent; color: #bae6fd; cursor: pointer; font-size: 12px; }
+.timer-stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.timer-ring-wrap { position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
+.timer-svg { width: 132px; height: 132px; filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.38)); }
+.timer-readout {
+  position: absolute;
+  font-family: var(--serif);
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+  color: #f8fafc;
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+}
+.timer-presets { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.timer-preset-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.timer-preset-btn.active {
+  background: rgba(56, 189, 248, 0.26);
+  border-color: rgba(125, 211, 252, 0.65);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+}
+.timer-controls { display: flex; gap: 8px; }
+.habit-timer-chip {
+  border: 1px solid rgba(125, 211, 252, 0.36);
+  background: rgba(56, 189, 248, 0.14);
+  color: #e0f2fe;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  cursor: pointer;
+  margin-left: 4px;
+}
+.habit-timer-chip:hover {
+  background: rgba(56, 189, 248, 0.32);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+}
+@media (max-width: 1024px) {
+  .card-timer { grid-column: span 6; }
+}
+@media (max-width: 720px) {
+  .card-timer { grid-column: span 12; }
+}
+
 .wo-input {
   width: 54px;
   padding: 5px 6px;

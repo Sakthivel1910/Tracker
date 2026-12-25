@@ -32,8 +32,8 @@
       w2: "", w3: "", w4: ""
     })),
     userTasks: structuredClone(DATA.initialTasks),
-    books: structuredClone(DATA.initialBooks),
-    booksFinished: 11
+    books: [],
+    booksFinished: 0
   };
 
   let state = loadLocalState();
@@ -161,6 +161,17 @@
       minIdx: Array.from(mSet).sort((a, b) => a - b),
       sysIdx: Array.from(sSet).sort((a, b) => a - b)
     };
+  }
+
+  function parseTaskDurationSec(title) {
+    const txt = String(title || "");
+    const mMin = txt.match(/(\d+)\s*(?:m|min|mins|minute|minutes)\b/i);
+    if (mMin) return Math.max(10, Math.min(3600, Number(mMin[1]) * 60));
+    const mSec = txt.match(/(\d+)\s*(?:s|sec|secs|second|seconds)\b/i);
+    if (mSec) return Math.max(5, Math.min(3600, Number(mSec[1])));
+    if (/plank/i.test(txt)) return 120;
+    if (/warmup|vagus|breath|lungs|workout|squat|push|pull|hang|stretch/i.test(txt)) return 300;
+    return 0;
   }
 
   function getDayObj(dIdx) {
@@ -349,7 +360,7 @@
                 </span>
                 <span class="habit-streak"><svg viewBox="0 0 24 24" width="11" height="11" style="vertical-align:-1px;margin-right:2px" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M12 2c1.5 3.5 5 5.5 5 10a5 5 0 1 1-10 0c0-2.5 1.2-4.8 3-6.5.2 2 1.2 3 2 3.5 0-2.5-.5-4.8 0-7z"/></svg>${streakNum}</span>
               </div>
-              <span class="habit-time">${t.time}</span>
+              <span class="habit-time">${t.time}${parseTaskDurationSec(t.title) > 0 ? `<button type="button" class="habit-timer-chip" data-start-timer-day="${dIdx}" data-start-timer-task="${ti}" title="Start routine timer">⏱</button>` : ""}</span>
             </div>
             <div class="habit-bottom">
               <div>
@@ -418,22 +429,29 @@
 
   function renderLibraryWidget() {
     const books = state.books || [];
-    const fin = state.booksFinished || 11;
-    document.getElementById("librarySub").textContent = `${fin} finished this year • Click a book to update pages`;
-    document.getElementById("libraryGoalBadge").textContent = `${fin} / 24 in 2026`;
+    const fin = state.booksFinished || 0;
+    document.getElementById("librarySub").textContent = `${books.length} / 20 books • ${fin} finished`;
+    document.getElementById("libraryGoalBadge").textContent = `${books.length} / 20`;
 
-    const topSpines = DATA.shelfSpines.slice(0, 4).map(s => `
-      <div class="book-spine" style="height:${s.h}px;background:${s.color}" title="${s.title}"><span>${s.title}</span></div>`).join("");
-    const botSpines = DATA.shelfSpines.map(s => `
-      <div class="book-spine" style="height:${s.h}px;background:${s.color}" title="${s.title}"><span>${s.title}</span></div>`).join("");
+    // Bottom shelf: all user-added books (up to 20) as spines + glowing "+ Add Book" flex button
+    const botSpines = books.map((b, bi) => {
+      const h = 72 + ((bi * 7) % 20);
+      return `<div class="book-spine" data-open-book="${bi}" style="height:${h}px;background:${b.color}" title="${b.title} (${b.topicsDone || 0}/${b.topics || 1} topics)"><span>${b.title}</span></div>`;
+    }).join("");
+    const addBtnHtml = books.length < 20
+      ? `<button type="button" class="add-book-flex-btn" id="openAddBookBtn" title="Add up to 20 books">＋ Add Book</button>`
+      : `<span class="badge-soft">Max 20/20</span>`;
 
-    const frontHtml = books.map((b, bi) => `
+    // Top shelf: active front-facing cover view (latest 2 books) or empty state
+    const topBooks = books.slice(0, 2);
+    const frontHtml = topBooks.length
+      ? topBooks.map((b, bi) => `
       <div class="front-book-wrap" data-open-book="${bi}">
         <div class="front-cover" style="background:linear-gradient(155deg, ${b.color}, #110c1c)">
           <span class="front-cover-ribbon"></span>
           <div class="front-cover-title">${b.title}</div>
           <svg viewBox="0 0 64 26" width="56" height="22">
-            <path d="M0 16 Q16 4 32 16 T64 14 L64 26 L0 26 Z" fill="${b.accent}" opacity="0.85"/>
+            <path d="M0 16 Q16 4 32 16 T64 14 L64 26 L0 26 Z" fill="${b.accent || "#fde68a"}" opacity="0.85"/>
             <path d="M2 18 Q18 8 34 17 T64 15" fill="none" stroke="#fef3c7" stroke-width="1.2" opacity="0.8"/>
             <circle cx="50" cy="7" r="3" fill="#fde68a" opacity="0.9"/>
           </svg>
@@ -441,15 +459,16 @@
         <div class="front-book-info">
           <div class="front-book-name">${b.title}</div>
           <div class="front-book-prog">Page ${b.page} of ${b.total}</div>
+          <div class="front-book-prog">${b.topicsDone || 0} / ${b.topics || 1} topics</div>
         </div>
-      </div>`).join("");
+      </div>`).join("")
+      : `<div class="library-empty-hint">Top shelf empty — click <strong>＋ Add Book</strong> below to start your reading shelf (up to 20 books).</div>`;
 
     document.getElementById("bookshelfBox").innerHTML = `
       <div class="shelf-row">
         <div class="front-books">${frontHtml}</div>
         <div class="shelf-props-right">
-          <div class="spines-group">${topSpines}</div>
-          <svg viewBox="0 0 48 58" width="44" height="54" title="Butterfly Estate Wisteria Bonsai">
+          <svg viewBox="0 0 48 58" width="44" height="54" title="Lotus Sanctuary Bonsai">
             <path d="M24 34 Q18 22 10 18 M24 34 Q28 20 36 14 M24 34 L25 10" stroke="#78350f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
             <circle cx="10" cy="18" r="5" fill="#c4b5fd"/><circle cx="10" cy="24" r="3.5" fill="#a78bfa"/>
             <circle cx="25" cy="10" r="6" fill="#ddd6fe"/><circle cx="25" cy="17" r="4.2" fill="#8b5cf6"/>
@@ -461,14 +480,17 @@
         </div>
       </div>
       <div class="shelf-row">
-        <div class="spines-group">${botSpines}</div>
+        <div class="books-bottom-flex">
+          <div class="spines-group">${botSpines}</div>
+          ${addBtnHtml}
+        </div>
         <div class="shelf-props-right">
           <div class="goal-frame">
             <strong>${fin}</strong>
-            <span>of 24 in 2026</span>
+            <span>of 20 books</span>
           </div>
-          <div class="candle-prop" title="Taisho Sanctuary Candle"><span class="candle-flame"></span></div>
-          <svg class="cat-prop" viewBox="0 0 46 52" title="Butterfly Estate Sanctuary Cat">
+          <div class="candle-prop" title="Sanctuary Candle"><span class="candle-flame"></span></div>
+          <svg class="cat-prop" viewBox="0 0 46 52" title="Sanctuary Cat">
             <path d="M13 48 L13 28 Q13 20 22 20 Q31 20 31 28 L31 48 Z" fill="#18181b"/>
             <path d="M16 48 L16 32 Q22 29 28 32 L28 48 Z" fill="#27272a"/>
             <circle cx="22" cy="15" r="8.5" fill="#18181b"/>
@@ -1335,21 +1357,23 @@
     showToast("Imported data.json!");
   });
 
-  // Book Reader Modal + Quick Add + 60fps Canvas Ambient Particles (Koi, Snow, Fireflies)
+  // Book Reader Modal + Custom Add Book + Timer/Stopwatch Engine
   let activeBookIdx = 0;
   function openBookModal(bi) {
     activeBookIdx = bi;
     const b = state.books[bi];
+    if (!b) return;
     document.getElementById("bookModalTitle").textContent = b.title;
-    document.getElementById("bookModalAuthor").textContent = b.author;
+    document.getElementById("bookModalAuthor").textContent = `${b.topics || 1} Topics • ${b.total} Pages`;
     document.getElementById("bookPageNum").textContent = b.page;
     document.getElementById("bookPageTotal").textContent = `of ${b.total} pages`;
     const slider = document.getElementById("bookPageSlider");
     slider.max = b.total;
     slider.value = b.page;
     document.getElementById("bookNoteInput").value = b.note || "";
-    const pct = Math.round((b.page / b.total) * 100);
+    const pct = Math.round((b.page / Math.max(1, b.total)) * 100);
     document.getElementById("bookPctLabel").textContent = `${pct}% read`;
+    document.getElementById("bookTopicsStat").textContent = `Topics: ${b.topicsDone || 0} / ${b.topics || 1} completed`;
     const rem = Math.max(0, b.total - b.page);
     document.getElementById("bookEta").textContent = rem === 0
       ? "Finished! Ready to celebrate."
@@ -1358,6 +1382,24 @@
   }
 
   document.addEventListener("click", (e) => {
+    const startTimerBtn = e.target.closest("[data-start-timer-day]");
+    if (startTimerBtn) {
+      e.stopPropagation();
+      const di = Number(startTimerBtn.dataset.startTimerDay);
+      const ti = Number(startTimerBtn.dataset.startTimerTask);
+      const t = getDayTasks(di)[ti];
+      if (t && window.__startRoutineTimer) {
+        window.__startRoutineTimer(di, ti, t.short || t.title, parseTaskDurationSec(t.title) || 120);
+      }
+      return;
+    }
+
+    if (e.target.closest("#openAddBookBtn")) {
+      document.getElementById("addBookModal").classList.remove("hidden");
+      document.getElementById("newBookTitle").focus();
+      return;
+    }
+
     const bookEl = e.target.closest("[data-open-book]");
     if (bookEl) { openBookModal(Number(bookEl.dataset.openBook)); return; }
 
@@ -1390,6 +1432,21 @@
   });
 
   document.getElementById("closeBookBtn").addEventListener("click", () => document.getElementById("bookModal").classList.add("hidden"));
+  document.getElementById("bookTopicIncBtn").addEventListener("click", () => {
+    const b = state.books[activeBookIdx];
+    if (!b) return;
+    b.topicsDone = Math.min(b.topics || 1, (b.topicsDone || 0) + 1);
+    saveState();
+    openBookModal(activeBookIdx);
+    renderLibraryWidget();
+  });
+  document.getElementById("bookDeleteBtn").addEventListener("click", () => {
+    state.books.splice(activeBookIdx, 1);
+    saveState();
+    renderLibraryWidget();
+    document.getElementById("bookModal").classList.add("hidden");
+    showToast("Book removed from shelf.");
+  });
   document.getElementById("bookPageSlider").addEventListener("input", (e) => {
     state.books[activeBookIdx].page = Number(e.target.value);
     saveState();
@@ -1401,13 +1458,187 @@
     saveState();
   });
   document.getElementById("bookFinishBtn").addEventListener("click", () => {
-    state.books[activeBookIdx].page = state.books[activeBookIdx].total;
-    state.booksFinished = (state.booksFinished || 11) + 1;
+    const b = state.books[activeBookIdx];
+    b.page = b.total;
+    b.topicsDone = b.topics || 1;
+    state.booksFinished = (state.booksFinished || 0) + 1;
     saveState();
     renderLibraryWidget();
     document.getElementById("bookModal").classList.add("hidden");
-    showToast("Book marked as finished! +1 toward 2026 goal.");
+    showToast("Book marked as finished! +1 toward 20-book goal.");
   });
+
+  const addBookModal = document.getElementById("addBookModal");
+  document.getElementById("closeAddBookBtn").addEventListener("click", () => addBookModal.classList.add("hidden"));
+  document.getElementById("cancelAddBookBtn").addEventListener("click", () => addBookModal.classList.add("hidden"));
+  document.getElementById("addBookForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if ((state.books || []).length >= 20) {
+      showToast("Bookshelf limit is 20 books.");
+      return;
+    }
+    const title = document.getElementById("newBookTitle").value.trim();
+    const total = Math.max(1, Number(document.getElementById("newBookPages").value) || 200);
+    const topics = Math.max(1, Number(document.getElementById("newBookTopics").value) || 10);
+    if (!title) return;
+    const palette = ["#1d4ed8", "#0f766e", "#b45309", "#7c3aed", "#be185d", "#0369a1", "#15803d", "#991b1b"];
+    const color = palette[state.books.length % palette.length];
+    state.books.unshift({
+      id: `bk_${Date.now()}`,
+      title,
+      author: `${topics} Topics`,
+      page: 0,
+      total,
+      topics,
+      topicsDone: 0,
+      color,
+      accent: "#fde68a",
+      note: ""
+    });
+    saveState();
+    renderLibraryWidget();
+    addBookModal.classList.add("hidden");
+    document.getElementById("addBookForm").reset();
+    document.getElementById("newBookPages").value = 250;
+    document.getElementById("newBookTopics").value = 12;
+    showToast(`Added "${title}" to your library!`);
+  });
+
+  function setupTimerWidget() {
+    let mode = "timer"; // "timer" | "stopwatch"
+    let targetSec = 120;
+    let remainingSec = 120;
+    let elapsedSec = 0;
+    let running = false;
+    let iv = null;
+    let linkedTask = null; // { di, ti, label }
+
+    const dispEl = document.getElementById("timerDisplay");
+    const arcEl = document.getElementById("timerArcFill");
+    const startBtn = document.getElementById("timerStartBtn");
+    const linkedPill = document.getElementById("timerLinkedPill");
+    const linkedTxt = document.getElementById("timerLinkedText");
+    const presetsEl = document.getElementById("timerPresets");
+    const circ = 2 * Math.PI * 58;
+    arcEl.style.strokeDasharray = `${circ}`;
+
+    const fmt = (sec) => {
+      const s = Math.max(0, Math.round(sec));
+      const mm = String(Math.floor(s / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    };
+
+    const renderTimer = () => {
+      const val = mode === "timer" ? remainingSec : elapsedSec;
+      dispEl.textContent = fmt(val);
+      const pct = mode === "timer"
+        ? (targetSec > 0 ? remainingSec / targetSec : 0)
+        : ((elapsedSec % 60) / 60);
+      arcEl.style.strokeDashoffset = `${circ * (1 - Math.max(0, Math.min(1, pct)))}`;
+      startBtn.textContent = running ? "Pause" : "Start";
+      presetsEl.classList.toggle("hidden", mode === "stopwatch");
+      if (linkedTask) {
+        linkedPill.classList.remove("hidden");
+        linkedTxt.textContent = `Linked: ${linkedTask.label}`;
+      } else {
+        linkedPill.classList.add("hidden");
+      }
+    };
+
+    const stopInterval = () => {
+      running = false;
+      clearInterval(iv);
+      iv = null;
+      renderTimer();
+    };
+
+    const finishLinkedTask = () => {
+      if (!linkedTask) return;
+      const { di, ti, label } = linkedTask;
+      if (!state.checks[di]) state.checks[di] = [];
+      state.checks[di][ti] = true;
+      saveState();
+      renderAll();
+      showToast(`Timer finished — "${label}" marked done!`);
+      linkedTask = null;
+      renderTimer();
+    };
+
+    const tick = () => {
+      if (mode === "timer") {
+        remainingSec = Math.max(0, remainingSec - 1);
+        if (remainingSec === 0) {
+          stopInterval();
+          if (linkedTask) finishLinkedTask();
+          else showToast("Timer complete!");
+          return;
+        }
+      } else {
+        elapsedSec += 1;
+      }
+      renderTimer();
+    };
+
+    startBtn.addEventListener("click", () => {
+      if (running) {
+        stopInterval();
+      } else {
+        if (mode === "timer" && remainingSec <= 0) remainingSec = targetSec;
+        running = true;
+        iv = setInterval(tick, 1000);
+        renderTimer();
+      }
+    });
+
+    document.getElementById("timerStopBtn").addEventListener("click", stopInterval);
+    document.getElementById("timerResetBtn").addEventListener("click", () => {
+      stopInterval();
+      remainingSec = targetSec;
+      elapsedSec = 0;
+      renderTimer();
+    });
+
+    document.getElementById("timerUnlinkBtn").addEventListener("click", () => {
+      linkedTask = null;
+      renderTimer();
+    });
+
+    document.querySelectorAll("[data-timer-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopInterval();
+        mode = btn.dataset.timerMode;
+        document.querySelectorAll("[data-timer-mode]").forEach(b => b.classList.toggle("active", b === btn));
+        renderTimer();
+      });
+    });
+
+    document.querySelectorAll("[data-preset-sec]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stopInterval();
+        targetSec = Number(btn.dataset.presetSec) || 120;
+        remainingSec = targetSec;
+        document.querySelectorAll("[data-preset-sec]").forEach(b => b.classList.toggle("active", b === btn));
+        renderTimer();
+      });
+    });
+
+    window.__startRoutineTimer = (di, ti, label, sec) => {
+      stopInterval();
+      mode = "timer";
+      document.querySelectorAll("[data-timer-mode]").forEach(b => b.classList.toggle("active", b.dataset.timerMode === "timer"));
+      targetSec = sec;
+      remainingSec = sec;
+      linkedTask = { di, ti, label };
+      document.querySelectorAll("[data-preset-sec]").forEach(b => b.classList.toggle("active", Number(b.dataset.presetSec) === sec));
+      document.querySelector('.nav-btn[data-tab="dashboard"]').click();
+      document.getElementById("timerCard").scrollIntoView({ behavior: "smooth", block: "center" });
+      renderTimer();
+      showToast(`Timer loaded for ${label} (${fmt(sec)}) — press Start!`);
+    };
+
+    renderTimer();
+  }
 
   const taskForm = document.getElementById("taskAddForm");
   document.getElementById("addTaskInlineBtn").addEventListener("click", () => {
@@ -1619,6 +1850,7 @@
   // Boot
   setupSleepDrag();
   setupBreatheOrb();
+  setupTimerWidget();
   renderAll();
   startWaterGlassLoop();
   startOrchardLoop();
