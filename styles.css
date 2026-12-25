@@ -255,12 +255,17 @@ html, body {
 .hero-clock-label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(232, 250, 245, 0.84);
+  color: rgba(232, 250, 245, 0.90);
+}
+.hero-clock-icon {
+  flex-shrink: 0;
+  color: #9ae7d1;
+  filter: drop-shadow(0 0 6px rgba(154, 231, 209, 0.55));
 }
 .hero-clock-linked {
   display: inline-flex;
@@ -284,34 +289,42 @@ html, body {
 .hero-clock-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 2px;
+  gap: 6px;
+  margin-top: 4px;
 }
 .hero-bare-btn {
-  border: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
   outline: none;
-  background: transparent;
-  padding: 2px 3px;
-  font-size: 11.5px;
+  background: rgba(16, 48, 46, 0.34);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
   font-weight: 700;
-  color: rgba(236, 251, 247, 0.78);
+  color: rgba(242, 251, 249, 0.92);
   cursor: pointer;
-  text-shadow: 0 1px 8px rgba(4, 22, 22, 0.85);
-  transition: color 0.18s ease, transform 0.18s ease, text-shadow 0.18s ease;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 2px 8px rgba(0, 20, 20, 0.24);
+  text-shadow: 0 1px 4px rgba(4, 22, 22, 0.65);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 .hero-bare-btn:hover {
   color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(186, 240, 228, 0.65);
   transform: translateY(-1px);
-  text-shadow: 0 0 12px rgba(154, 231, 209, 0.75);
+  box-shadow: 0 0 12px rgba(154, 231, 209, 0.45);
 }
 .hero-bare-btn.primary {
-  color: #9ae7d1;
+  color: #ecfdf5;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(14, 165, 233, 0.28));
+  border-color: rgba(122, 212, 189, 0.62);
 }
 .hero-bare-btn.active {
   color: #ffffff;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: rgba(154, 231, 209, 0.85);
+  background: rgba(56, 189, 248, 0.32);
+  border-color: rgba(125, 211, 252, 0.8);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.42);
 }
 
 /* Pond-Harmonized Translucent Glassmorphism + Delicate Shine */
@@ -554,9 +567,13 @@ html, body {
 }
 
 .card-habits { grid-column: span 8; }
-.card-water { grid-column: span 4; }
-.card-tasks { grid-column: span 5; }
-.card-timeline-compact { grid-column: span 7; }
+.card-water {
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.card-timeline-compact { grid-column: span 12; }
 .card-library { grid-column: span 12; }
 .card-sleep { grid-column: span 4; }
 .card-orchard { grid-column: span 4; }
@@ -762,6 +779,9 @@ html, body {
 }
 
 .habit-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 10.5px;
   font-weight: 700;
   color: var(--text-muted);
@@ -1634,19 +1654,63 @@ th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; let
 }
 .timer-controls { display: flex; gap: 8px; }
 .habit-timer-chip {
-  border: 1px solid rgba(125, 211, 252, 0.36);
-  background: rgba(56, 189, 248, 0.14);
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  background: rgba(56, 189, 248, 0.16);
   color: #e0f2fe;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 6px;
+  border-radius: 50%;
   cursor: pointer;
-  margin-left: 4px;
+  margin-left: 2px;
+  transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
 .habit-timer-chip:hover {
-  background: rgba(56, 189, 248, 0.32);
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.34);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.52);
+  transform: scale(1.08);
+}
+
+/* Daily Custom Tasks embedded under Drink Water */
+.water-tasks-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.water-tasks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.water-tasks-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--glass-text);
+}
+.water-tasks-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.task-date-input {
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--glass-text);
+  font-size: 11px;
+  font-weight: 600;
+  color-scheme: dark;
 }
 @media (max-width: 1024px) {
   .card-timer { grid-column: span 6; }

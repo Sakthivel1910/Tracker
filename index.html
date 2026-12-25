@@ -89,6 +89,7 @@
             <div class="hero-clock-zone" id="heroClockZone">
               <div class="hero-clock-item">
                 <div class="hero-clock-label">
+                  <svg class="hero-clock-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/><path d="M12 2v3"/></svg>
                   <span>Timer</span>
                   <span class="hero-clock-linked hidden" id="timerLinkedPill">
                     <span id="timerLinkedText">Linked</span>
@@ -110,7 +111,10 @@
                 </div>
               </div>
               <div class="hero-clock-item">
-                <div class="hero-clock-label"><span>Stopwatch</span></div>
+                <div class="hero-clock-label">
+                  <svg class="hero-clock-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                  <span>Stopwatch</span>
+                </div>
                 <div class="hero-clock-time" id="swDisplay">00:00</div>
                 <div class="hero-clock-actions">
                   <button type="button" class="hero-bare-btn primary" id="swStartBtn">Start</button>
@@ -163,52 +167,24 @@
                 <button class="btn-glass glass-control glass-btn" id="waterResetBtn" title="Reset today's water">Reset</button>
               </div>
             </div>
-          </div>
-
-          <!-- Tasks Card -->
-          <div class="card card-tasks">
-            <div class="card-head">
-              <div>
-                <h2 class="card-title">Tasks</h2>
-                <p class="card-sub" id="tasksSub">Prep &amp; Weekly Reminders</p>
+            <!-- Daily Custom Tasks (Date-by-Date Storage) placed under Drink Water -->
+            <div class="water-tasks-section" id="dailyTasksSection">
+              <div class="water-tasks-head">
+                <div>
+                  <h3 class="water-tasks-title">Daily Custom Tasks</h3>
+                  <p class="card-sub" id="tasksSub">0 of 0 done • Date-by-date log</p>
+                </div>
+                <div class="water-tasks-tools">
+                  <input type="date" id="taskDatePicker" class="task-date-input" aria-label="Task date" />
+                  <button class="btn-mini-add" id="addTaskInlineBtn" title="Add custom task">+</button>
+                </div>
               </div>
-              <button class="btn-mini-add" id="addTaskInlineBtn" title="Add task">+</button>
+              <div class="tasks-list" id="tasksList"></div>
+              <form class="task-add-form hidden" id="taskAddForm">
+                <input type="text" id="taskAddInput" placeholder="Add temporary task for this date..." />
+                <button type="submit" class="btn-primary">Add</button>
+              </form>
             </div>
-            <div class="tasks-list" id="tasksList"></div>
-            <form class="task-add-form hidden" id="taskAddForm">
-              <input type="text" id="taskAddInput" placeholder="Add a prep or daily task..." />
-              <button type="submit" class="btn-primary">Add</button>
-            </form>
-          </div>
-
-          <!-- Interactive Day Sky Timeline -->
-          <div class="card card-timeline-compact">
-            <div class="card-head">
-              <div>
-                <h2 class="card-title">Daily Rhythm Sky</h2>
-                <p class="card-sub">5:45 AM → 9:00 AM–1:30 PM Work Focus → 10:00 PM Sleep</p>
-              </div>
-              <span class="badge-soft" id="nowClockBadge">Now</span>
-            </div>
-            <div class="sky-timeline" id="skyTimeline">
-              <div class="sky-pills-layer" id="skyPillsLayer"></div>
-              <div class="sky-now-line" id="skyNowLine"></div>
-              <div class="sky-axis">
-                <span>6 AM</span><span>9 AM</span><span>12 PM</span><span>3 PM</span><span>6 PM</span><span>9 PM</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Cozy Library Bookshelf -->
-          <div class="card card-library">
-            <div class="card-head">
-              <div>
-                <h2 class="card-title">Library</h2>
-                <p class="card-sub" id="librarySub">11 finished this year • Click a book to update pages</p>
-              </div>
-              <span class="badge-soft" id="libraryGoalBadge">11 / 24 in 2026</span>
-            </div>
-            <div class="bookshelf-box" id="bookshelfBox"></div>
           </div>
 
           <!-- Draggable Sleep Moon Arc -->
@@ -284,6 +260,18 @@
             </div>
           </div>
 
+          <!-- Cozy Library Bookshelf -->
+          <div class="card card-library">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Library</h2>
+                <p class="card-sub" id="librarySub">11 finished this year • Click a book to update pages</p>
+              </div>
+              <span class="badge-soft" id="libraryGoalBadge">11 / 24 in 2026</span>
+            </div>
+            <div class="bookshelf-box" id="bookshelfBox"></div>
+          </div>
+
           <!-- Life & Body Balance Rings -->
           <div class="card card-balance">
             <div class="card-head">
@@ -295,6 +283,24 @@
             <div class="balance-wrap">
               <svg class="balance-rings-svg" viewBox="0 0 180 180" id="balanceRingsSvg"></svg>
               <div class="balance-legend" id="balanceLegend"></div>
+            </div>
+          </div>
+
+          <!-- Interactive Day Sky Timeline (Placed at Bottom) -->
+          <div class="card card-timeline-compact">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Daily Rhythm Sky</h2>
+                <p class="card-sub">5:45 AM → 9:00 AM–1:30 PM Work Focus → 10:00 PM Sleep</p>
+              </div>
+              <span class="badge-soft" id="nowClockBadge">Now</span>
+            </div>
+            <div class="sky-timeline" id="skyTimeline">
+              <div class="sky-pills-layer" id="skyPillsLayer"></div>
+              <div class="sky-now-line" id="skyNowLine"></div>
+              <div class="sky-axis">
+                <span>6 AM</span><span>9 AM</span><span>12 PM</span><span>3 PM</span><span>6 PM</span><span>9 PM</span>
+              </div>
             </div>
           </div>
         </div>

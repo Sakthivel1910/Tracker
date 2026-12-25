@@ -32,12 +32,18 @@
       w2: "", w3: "", w4: ""
     })),
     userTasks: structuredClone(DATA.initialTasks),
+    dailyCustomTasksByDate: {},
     books: [],
     booksFinished: 0,
     monthlyArchive: {}
   };
 
   let state = loadLocalState();
+  const todayISO = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  let selectedTaskDate = todayISO();
   let selectedDcMonth = (() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -365,7 +371,7 @@
                 </span>
                 <span class="habit-streak"><svg viewBox="0 0 24 24" width="11" height="11" style="vertical-align:-1px;margin-right:2px" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M12 2c1.5 3.5 5 5.5 5 10a5 5 0 1 1-10 0c0-2.5 1.2-4.8 3-6.5.2 2 1.2 3 2 3.5 0-2.5-.5-4.8 0-7z"/></svg>${streakNum}</span>
               </div>
-              <span class="habit-time">${t.time}${parseTaskDurationSec(t.title) > 0 ? `<button type="button" class="habit-timer-chip" data-start-timer-day="${dIdx}" data-start-timer-task="${ti}" title="Start routine timer">⏱</button>` : ""}</span>
+              <span class="habit-time">${t.time}${parseTaskDurationSec(t.title) > 0 ? `<span role="button" tabindex="0" class="habit-timer-chip" data-start-timer-day="${dIdx}" data-start-timer-task="${ti}" title="Start routine timer"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>` : ""}</span>
             </div>
             <div class="habit-bottom">
               <div>
@@ -405,12 +411,28 @@
     renderBalanceRings(dIdx, calc);
   }
 
+  function ensureDailyTasksForDate(dateKey) {
+    if (!state.dailyCustomTasksByDate || typeof state.dailyCustomTasksByDate !== "object") {
+      state.dailyCustomTasksByDate = {};
+    }
+    if (!state.dailyCustomTasksByDate[dateKey]) {
+      if (dateKey === todayISO() && Array.isArray(state.userTasks) && state.userTasks.length) {
+        state.dailyCustomTasksByDate[dateKey] = structuredClone(state.userTasks);
+      } else {
+        state.dailyCustomTasksByDate[dateKey] = [];
+      }
+    }
+    return state.dailyCustomTasksByDate[dateKey];
+  }
+
   function renderTasksWidget() {
-    const tasks = state.userTasks || [];
+    const picker = document.getElementById("taskDatePicker");
+    if (picker && picker.value !== selectedTaskDate) picker.value = selectedTaskDate;
+    const tasks = ensureDailyTasksForDate(selectedTaskDate);
     const doneCnt = tasks.filter(t => t.done).length;
-    document.getElementById("tasksSub").textContent = `${doneCnt} of ${tasks.length} done • Prep & Daily`;
+    document.getElementById("tasksSub").textContent = `${doneCnt} of ${tasks.length} done • ${selectedTaskDate}`;
     const listEl = document.getElementById("tasksList");
-    const sig = tasks.map(t => t.id || t.text).join("|");
+    const sig = `${selectedTaskDate}|` + tasks.map(t => t.id || t.text).join("|");
     if (listEl.dataset.sig === sig && listEl.children.length === tasks.length) {
       tasks.forEach((t, idx) => {
         const row = listEl.children[idx];
@@ -419,6 +441,10 @@
       return;
     }
     listEl.dataset.sig = sig;
+    if (!tasks.length) {
+      listEl.innerHTML = `<div class="task-item" style="justify-content:center;opacity:0.75;cursor:default"><span class="task-txt">No temporary tasks for ${selectedTaskDate}. Click + to add.</span></div>`;
+      return;
+    }
     listEl.innerHTML = tasks.map((t, idx) => `
       <div class="task-item ${t.done ? "done" : ""}" data-utask-idx="${idx}">
         <div class="task-item-left">
@@ -1663,7 +1689,8 @@
     const utDel = e.target.closest("[data-utask-del]");
     if (utDel) {
       e.stopPropagation();
-      state.userTasks.splice(Number(utDel.dataset.utaskDel), 1);
+      const tasks = ensureDailyTasksForDate(selectedTaskDate);
+      tasks.splice(Number(utDel.dataset.utaskDel), 1);
       saveState();
       renderTasksWidget();
       return;
@@ -1671,7 +1698,8 @@
     const utRow = e.target.closest("[data-utask-idx]");
     if (utRow) {
       const i = Number(utRow.dataset.utaskIdx);
-      state.userTasks[i].done = !state.userTasks[i].done;
+      const tasks = ensureDailyTasksForDate(selectedTaskDate);
+      if (tasks[i]) tasks[i].done = !tasks[i].done;
       saveState();
       renderTasksWidget();
       return;
@@ -1909,12 +1937,21 @@
     taskForm.classList.remove("hidden");
     document.getElementById("taskAddInput").focus();
   });
+  const taskDatePicker = document.getElementById("taskDatePicker");
+  if (taskDatePicker) {
+    taskDatePicker.value = selectedTaskDate;
+    taskDatePicker.addEventListener("change", (e) => {
+      selectedTaskDate = e.target.value || todayISO();
+      renderTasksWidget();
+    });
+  }
   taskForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const inp = document.getElementById("taskAddInput");
     const txt = inp.value.trim();
     if (!txt) return;
-    state.userTasks.push({ id: `t_${Date.now()}`, text: txt, done: false });
+    const tasks = ensureDailyTasksForDate(selectedTaskDate);
+    tasks.push({ id: `t_${Date.now()}`, text: txt, done: false, date: selectedTaskDate });
     inp.value = "";
     taskForm.classList.add("hidden");
     saveState();
