@@ -91,23 +91,24 @@
             </div>
             <!-- Frameless Floating Analog Clock, Timer & Stopwatch directly over pond -->
             <div class="hero-clock-zone" id="heroClockZone">
-              <div class="hero-analog-wrap" title="Live Clock">
-                <svg class="hero-analog-svg" id="liveAnalogClock" viewBox="0 0 64 64" width="48" height="48" aria-label="Live moving analog clock">
+              <div class="hero-clock-item hero-analog-wrap" title="Live Clock">
+                <div class="hero-clock-label"><span>Clock</span></div>
+                <svg class="hero-analog-svg" id="liveAnalogClock" viewBox="0 0 64 64" width="68" height="68" aria-label="Live moving analog clock">
                   <defs>
                     <filter id="clockGlow" x="-30%" y="-30%" width="160%" height="160%">
                       <feGaussianBlur stdDeviation="2" result="blur"/>
                       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
                     </filter>
                   </defs>
-                  <circle cx="32" cy="32" r="28" fill="rgba(10, 34, 34, 0.28)" stroke="rgba(186, 240, 228, 0.68)" stroke-width="2" filter="url(#clockGlow)"/>
-                  <circle cx="32" cy="8" r="1.4" fill="#9ae7d1"/>
-                  <circle cx="56" cy="32" r="1.4" fill="#9ae7d1"/>
-                  <circle cx="32" cy="56" r="1.4" fill="#9ae7d1"/>
-                  <circle cx="8" cy="32" r="1.4" fill="#9ae7d1"/>
-                  <line id="clockHourHand" x1="32" y1="32" x2="32" y2="18" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
-                  <line id="clockMinHand" x1="32" y1="32" x2="32" y2="12" stroke="#9ae7d1" stroke-width="2" stroke-linecap="round"/>
-                  <line id="clockSecHand" x1="32" y1="34" x2="32" y2="10" stroke="#fde047" stroke-width="1.3" stroke-linecap="round"/>
-                  <circle cx="32" cy="32" r="2.4" fill="#fde047"/>
+                  <circle cx="32" cy="32" r="28" fill="rgba(10, 34, 34, 0.34)" stroke="rgba(186, 240, 228, 0.78)" stroke-width="2" filter="url(#clockGlow)"/>
+                  <circle cx="32" cy="8" r="1.6" fill="#9ae7d1"/>
+                  <circle cx="56" cy="32" r="1.6" fill="#9ae7d1"/>
+                  <circle cx="32" cy="56" r="1.6" fill="#9ae7d1"/>
+                  <circle cx="8" cy="32" r="1.6" fill="#9ae7d1"/>
+                  <line id="clockHourHand" x1="32" y1="32" x2="32" y2="18" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+                  <line id="clockMinHand" x1="32" y1="32" x2="32" y2="12" stroke="#9ae7d1" stroke-width="2.2" stroke-linecap="round"/>
+                  <line id="clockSecHand" x1="32" y1="34" x2="32" y2="10" stroke="#fde047" stroke-width="1.4" stroke-linecap="round"/>
+                  <circle cx="32" cy="32" r="2.6" fill="#fde047"/>
                 </svg>
                 <span class="hero-live-time" id="liveClockText">--:--</span>
               </div>
@@ -121,6 +122,11 @@
                   </span>
                 </div>
                 <div class="hero-clock-time" id="timerDisplay">02:00</div>
+                <div class="hero-clock-actions">
+                  <button type="button" class="hero-bare-btn primary" id="timerStartBtn">Start</button>
+                  <button type="button" class="hero-bare-btn" id="timerStopBtn">Stop</button>
+                  <button type="button" class="hero-bare-btn" id="timerResetBtn">Reset</button>
+                </div>
                 <div class="hero-clock-actions" id="timerPresets">
                   <button type="button" class="hero-bare-btn" data-preset-sec="30">30s</button>
                   <button type="button" class="hero-bare-btn" data-preset-sec="60">1m</button>
@@ -128,11 +134,12 @@
                   <button type="button" class="hero-bare-btn" data-preset-sec="300">5m</button>
                   <button type="button" class="hero-bare-btn" data-preset-sec="600">10m</button>
                 </div>
-                <div class="hero-clock-actions">
-                  <button type="button" class="hero-bare-btn primary" id="timerStartBtn">Start</button>
-                  <button type="button" class="hero-bare-btn" id="timerStopBtn">Stop</button>
-                  <button type="button" class="hero-bare-btn" id="timerResetBtn">Reset</button>
-                </div>
+                <svg class="hero-sub-dial" id="timerAnalogClock" viewBox="0 0 48 48" width="46" height="46" aria-label="Timer analog dial">
+                  <circle cx="24" cy="24" r="20" fill="rgba(10,34,34,0.32)" stroke="rgba(125,211,252,0.32)" stroke-width="2"/>
+                  <circle id="timerDialArc" cx="24" cy="24" r="20" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" transform="rotate(-90 24 24)"/>
+                  <line id="timerHand" x1="24" y1="24" x2="24" y2="9" stroke="#fde047" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="24" cy="24" r="2.2" fill="#fde047"/>
+                </svg>
               </div>
               <div class="hero-clock-item">
                 <div class="hero-clock-label">
@@ -145,6 +152,12 @@
                   <button type="button" class="hero-bare-btn" id="swStopBtn">Stop</button>
                   <button type="button" class="hero-bare-btn" id="swResetBtn">Reset</button>
                 </div>
+                <svg class="hero-sub-dial" id="swAnalogClock" viewBox="0 0 48 48" width="46" height="46" aria-label="Stopwatch analog dial">
+                  <circle cx="24" cy="24" r="20" fill="rgba(10,34,34,0.32)" stroke="rgba(154,231,209,0.32)" stroke-width="2"/>
+                  <circle id="swDialArc" cx="24" cy="24" r="20" fill="none" stroke="#9ae7d1" stroke-width="2.4" stroke-linecap="round" transform="rotate(-90 24 24)"/>
+                  <line id="swHand" x1="24" y1="24" x2="24" y2="9" stroke="#9ae7d1" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="24" cy="24" r="2.2" fill="#9ae7d1"/>
+                </svg>
               </div>
             </div>
           </div>
@@ -496,36 +509,34 @@
         <div class="panel-header">
           <div>
             <h2>Weekly System, Micronutrients &amp; Calisthenics</h2>
-            <p>Weekly consumption, 13 essential vitamins, 8 minerals, benefited organs &amp; W1–W4 workouts</p>
+            <p>Weekly consumption, 13 essential vitamins, 8 minerals, water &amp; W1–W4 workouts</p>
           </div>
         </div>
-        <div class="systems-split">
+        <div class="systems-stack">
           <div class="card">
             <h3 class="section-label">12 Human Body Systems &amp; Organs Benefited (Weekly)</h3>
-            <div class="bars-list" id="weeklySystemsBars"></div>
+            <div id="weeklySystemsBars"></div>
           </div>
           <div class="card">
             <h3 class="section-label">Weekly Food &amp; Habit Consumption</h3>
-            <div class="bars-list" id="weeklyFoodsBars"></div>
+            <div id="weeklyFoodsBars"></div>
           </div>
-        </div>
-        <div class="systems-split mt-20">
           <div class="card">
             <h3 class="section-label">13 Essential Vitamins (Weekly)</h3>
-            <div class="bars-list" id="weeklyVitaminsBars"></div>
+            <div id="weeklyVitaminsBars"></div>
           </div>
           <div class="card">
             <h3 class="section-label">8 Essential Minerals (Weekly)</h3>
-            <div class="bars-list" id="weeklyMineralsBars"></div>
-            <div class="water-consump-sub">
-              <h3 class="section-label">Water Consumption (Weekly)</h3>
-              <div class="bars-list" id="weeklyWaterBars"></div>
-            </div>
+            <div id="weeklyMineralsBars"></div>
           </div>
-        </div>
-        <div class="card mt-20">
-          <h3 class="section-label">Morning Calisthenics (6:00 AM) &amp; Evening Warmup (7:15 PM)</h3>
-          <div class="table-scroll" id="workoutsTable"></div>
+          <div class="card">
+            <h3 class="section-label">Water Consumption (Weekly)</h3>
+            <div id="weeklyWaterBars"></div>
+          </div>
+          <div class="card">
+            <h3 class="section-label">Morning Calisthenics (6:00 AM) &amp; Evening Warmup (7:15 PM)</h3>
+            <div class="table-scroll" id="workoutsTable"></div>
+          </div>
         </div>
       </section>
 
@@ -534,31 +545,29 @@
         <div class="panel-header">
           <div>
             <h2>Monthly System, Vitamins &amp; Organ Benefits</h2>
-            <p>30-day cumulative nutrition, essential vitamins, minerals, and organ-by-organ benefit breakdown</p>
+            <p>30-day cumulative nutrition, essential vitamins, minerals, water &amp; organ benefits</p>
           </div>
         </div>
-        <div class="systems-split">
+        <div class="systems-stack">
           <div class="card">
             <h3 class="section-label">Monthly Body Systems &amp; Organs Benefited</h3>
-            <div class="bars-list" id="monthlySystemsBars"></div>
+            <div id="monthlySystemsBars"></div>
           </div>
           <div class="card">
             <h3 class="section-label">Monthly Food &amp; Habit Consumption</h3>
-            <div class="bars-list" id="monthlyFoodsBars"></div>
+            <div id="monthlyFoodsBars"></div>
           </div>
-        </div>
-        <div class="systems-split mt-20">
           <div class="card">
             <h3 class="section-label">13 Essential Vitamins (Monthly)</h3>
-            <div class="bars-list" id="monthlyVitaminsBars"></div>
+            <div id="monthlyVitaminsBars"></div>
           </div>
           <div class="card">
             <h3 class="section-label">8 Essential Minerals (Monthly)</h3>
-            <div class="bars-list" id="monthlyMineralsBars"></div>
-            <div class="water-consump-sub">
-              <h3 class="section-label">Water Consumption (Monthly)</h3>
-              <div class="bars-list" id="monthlyWaterBars"></div>
-            </div>
+            <div id="monthlyMineralsBars"></div>
+          </div>
+          <div class="card">
+            <h3 class="section-label">Water Consumption (Monthly)</h3>
+            <div id="monthlyWaterBars"></div>
           </div>
         </div>
       </section>

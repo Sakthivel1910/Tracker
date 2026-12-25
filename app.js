@@ -1001,35 +1001,69 @@
     return archive;
   }
 
+  // Food-matched unique colors for each of the 13 Vitamins & 8 Minerals
+  const VITAMIN_COLORS = [
+    "#BE185D", // Vit A  -> Beet+Carrot+Pulp
+    "#EA580C", // Vit C  -> Amla/Guava/Lemon
+    "#A16207", // Vit D3 -> Eggs & Chicken
+    "#64748B", // Vit E  -> Roasted 3-Seed Mix
+    "#15803D", // Vit K  -> Hot Moringa Water
+    "#9A3412", // Vit B1 -> Morning Pulses
+    "#0284C7", // Vit B2 -> Milk & Curd
+    "#9333EA", // Vit B3 -> Peanuts & Fruit
+    "#CA8A04", // Vit B5 -> Eggs (Yolk Gold)
+    "#16A34A", // Vit B6 -> Moringa & Greens
+    "#D97706", // Vit B7 -> 3 Whole Eggs Amber
+    "#DB2777", // Vit B9 -> Beet+Amla Magenta
+    "#0369A1"  // Vit B12-> Dry Fish & Liver
+  ];
+  const MINERAL_COLORS = [
+    "#9A3412", // Iron      -> Morning Pulses
+    "#64748B", // Zinc      -> Roasted 3-Seed Mix
+    "#0284C7", // Calcium   -> Milk & Curd
+    "#9333EA", // Magnesium -> Peanuts & Seeds
+    "#A16207", // Selenium  -> Eggs & Poultry
+    "#BE185D", // Potassium -> Beet+Carrot+Fruit
+    "#4D7C0F", // Chromium  -> Cabbage/Cauli/Beans
+    "#0891B2"  // Iodine    -> Water, Salt & Dry Fish
+  ];
+
   function renderGlowGraphSvg(list, uid) {
-    const w = 520, h = 148, padL = 14, padR = 14, padT = 18, padB = 28;
+    const w = 920, h = 216, padL = 18, padR = 18, padT = 26, padB = 34;
     const plotW = w - padL - padR, plotH = h - padT - padB;
     const step = plotW / Math.max(1, list.length);
-    const bw = Math.min(26, step * 0.56);
+    const bw = Math.min(44, step * 0.58);
     const pts = list.map((x, i) => {
       const cx = padL + step * i + step * 0.5;
-      const val = Math.max(0.04, Math.min(1, x.pct));
+      const val = Math.max(0.03, Math.min(1, x.pct));
       const bh = val * plotH;
       const cy = padT + plotH - bh;
-      return { cx, cy, bh, bw, pct: Math.round(x.pct * 100), color: x.color, short: x.label.split(" ")[0].slice(0, 6) };
+      return {
+        cx, cy, bh, bw,
+        pct: Math.round(x.pct * 100),
+        color: x.color,
+        topLabel: x.topLabel || `${Math.round(x.pct * 100)}%`,
+        short: x.short || x.label.split(" ")[0].slice(0, 10)
+      };
     });
     const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(" ");
     return `
-      <svg class="systems-glow-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Glowing progress graph">
+      <svg class="systems-glow-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Glowing vertical bar graph">
         <defs>
           <filter id="sysBloom-${uid}" x="-35%" y="-35%" width="170%" height="170%">
             <feGaussianBlur stdDeviation="3.4" result="blur"/>
             <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
           </filter>
         </defs>
-        <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+        <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
         ${pts.map(p => `
-          <rect x="${(p.cx - p.bw / 2).toFixed(1)}" y="${padT}" width="${p.bw.toFixed(1)}" height="${plotH}" rx="6" fill="rgba(255,255,255,0.04)"/>
-          <rect x="${(p.cx - p.bw / 2).toFixed(1)}" y="${p.cy.toFixed(1)}" width="${p.bw.toFixed(1)}" height="${p.bh.toFixed(1)}" rx="6" fill="${p.color}" opacity="0.88" filter="url(#sysBloom-${uid})"/>
-          <text x="${p.cx.toFixed(1)}" y="${(p.cy - 5).toFixed(1)}" text-anchor="middle" fill="#e2f2ec" font-size="9" font-weight="700">${p.pct}%</text>
-          <text x="${p.cx.toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="rgba(226,242,236,0.75)" font-size="8.5" font-weight="600">${p.short}</text>
+          <text x="${p.cx.toFixed(1)}" y="${padT - 8}" text-anchor="middle" fill="rgba(226,242,236,0.9)" font-size="10.5" font-weight="700">${p.topLabel}</text>
+          <rect x="${(p.cx - p.bw / 2).toFixed(1)}" y="${padT}" width="${p.bw.toFixed(1)}" height="${plotH}" rx="8" fill="rgba(255,255,255,0.055)"/>
+          <rect x="${(p.cx - p.bw / 2).toFixed(1)}" y="${p.cy.toFixed(1)}" width="${p.bw.toFixed(1)}" height="${p.bh.toFixed(1)}" rx="8" fill="${p.color}" opacity="0.9" filter="url(#sysBloom-${uid})"/>
+          <text x="${p.cx.toFixed(1)}" y="${Math.max(padT + 12, p.cy - 5).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">${p.pct}%</text>
+          <text x="${p.cx.toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="rgba(226,242,236,0.86)" font-size="10.5" font-weight="700">${p.short}</text>
         `).join("")}
-        <path d="${linePath}" fill="none" stroke="rgba(186,240,228,0.65)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#sysBloom-${uid})"/>
+        <path d="${linePath}" fill="none" stroke="rgba(186,240,228,0.58)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" filter="url(#sysBloom-${uid})"/>
       </svg>`;
   }
 
@@ -1044,27 +1078,52 @@
   function renderWeeklyTab(stats) {
     const sysEl = document.getElementById("weeklySystemsBars");
     if (!sysEl) return;
-    sysEl.innerHTML = renderBarsHtml(
-      DATA.systems.map((s, i) => ({ label: s.name, pct: stats.sysScores[i], color: s.color })),
+    sysEl.innerHTML = renderGlowGraphSvg(
+      DATA.systems.map((s, i) => ({
+        label: s.name,
+        short: s.name.replace(/^\d+\.\s*/, "").split("&")[0].trim().slice(0, 10),
+        topLabel: `${Math.round(stats.sysScores[i] * 100)}%`,
+        pct: stats.sysScores[i],
+        color: s.color
+      })),
       "wsys"
     );
 
     const foodKeys = Object.keys(DATA.foodColors);
-    document.getElementById("weeklyFoodsBars").innerHTML = renderBarsHtml(foodKeys.map(fk => {
+    document.getElementById("weeklyFoodsBars").innerHTML = renderGlowGraphSvg(foodKeys.map(fk => {
       let total = 0, done = 0;
       DATA.days.forEach((_, di) => getDayTasks(di).forEach((t, ti) => {
         const ben = getTaskBenefits(t, di, ti);
         if (ben.fkey === fk) { total++; if (state.checks[di][ti]) done++; }
       }));
-      return { label: DATA.foodColors[fk].name, pct: total ? done / total : 0, color: DATA.foodColors[fk].color };
+      const pct = total ? done / total : 0;
+      return {
+        label: DATA.foodColors[fk].name,
+        short: DATA.foodColors[fk].name.split(" ")[0].slice(0, 10),
+        topLabel: `${done}/${total}`,
+        pct,
+        color: DATA.foodColors[fk].color
+      };
     }), "wfood");
 
-    document.getElementById("weeklyVitaminsBars").innerHTML = renderBarsHtml(
-      DATA.vitamins.map((v, i) => ({ label: `${v.name} (${v.rda})`, pct: stats.vitScores[i], color: "#8b5cf6" })),
+    document.getElementById("weeklyVitaminsBars").innerHTML = renderGlowGraphSvg(
+      DATA.vitamins.map((v, i) => ({
+        label: v.name,
+        short: v.name.replace(/^Vitamin\s+/i, "Vit ").replace(/^Vit\s+/i, "").split(" ")[0],
+        topLabel: v.rda,
+        pct: stats.vitScores[i],
+        color: VITAMIN_COLORS[i % VITAMIN_COLORS.length]
+      })),
       "wvit"
     );
-    document.getElementById("weeklyMineralsBars").innerHTML = renderBarsHtml(
-      DATA.minerals.map((m, i) => ({ label: `${m.name} (${m.rda})`, pct: stats.minScores[i], color: "#0ea5e9" })),
+    document.getElementById("weeklyMineralsBars").innerHTML = renderGlowGraphSvg(
+      DATA.minerals.map((m, i) => ({
+        label: m.name,
+        short: m.name.split(" ")[0],
+        topLabel: m.rda,
+        pct: stats.minScores[i],
+        color: MINERAL_COLORS[i % MINERAL_COLORS.length]
+      })),
       "wmin"
     );
 
@@ -1073,15 +1132,17 @@
     const wWeeklyList = DATA.days.map((d, di) => {
       const liters = Number(state.waterLiters[di] || 0);
       return {
-        label: `${d.short} (${liters.toFixed(2)} L / ${wGoal} L)`,
+        label: d.name,
+        short: d.short,
+        topLabel: `${liters.toFixed(1)}/${wGoal}L`,
         pct: Math.min(1, liters / wGoal),
-        color: "#38bdf8"
+        color: "#0891B2"
       };
     });
     const wWeeklyTotal = DATA.days.reduce((s, _, di) => s + Number(state.waterLiters[di] || 0), 0);
     const wWeeklyEl = document.getElementById("weeklyWaterBars");
     if (wWeeklyEl) {
-      wWeeklyEl.innerHTML = `<div class="card-sub" style="margin-bottom:6px">Weekly Total: ${wWeeklyTotal.toFixed(2)} L / ${(wGoal * 7).toFixed(1)} L</div>` + renderBarsHtml(wWeeklyList, "wwater");
+      wWeeklyEl.innerHTML = `<div class="card-sub" style="margin-bottom:6px">Weekly Total: ${wWeeklyTotal.toFixed(2)} L / ${(wGoal * 7).toFixed(1)} L</div>` + renderGlowGraphSvg(wWeeklyList, "wwater");
     }
 
     const isWoDone = (val) => val === true || (typeof val === "number" && val > 0);
@@ -1121,36 +1182,63 @@
     const cur = archive[curKey] || Object.values(archive).slice(-1)[0];
     if (!cur) return;
 
-    sysEl.innerHTML = renderBarsHtml(
-      DATA.systems.map((s, i) => ({ label: s.name, pct: cur.sysScores[i] || 0, color: s.color })),
+    sysEl.innerHTML = renderGlowGraphSvg(
+      DATA.systems.map((s, i) => ({
+        label: s.name,
+        short: s.name.replace(/^\d+\.\s*/, "").split("&")[0].trim().slice(0, 10),
+        topLabel: `${Math.round((cur.sysScores[i] || 0) * 100)}%`,
+        pct: cur.sysScores[i] || 0,
+        color: s.color
+      })),
       "msys"
     );
     const foodKeys = Object.keys(DATA.foodColors);
-    document.getElementById("monthlyFoodsBars").innerHTML = renderBarsHtml(
-      foodKeys.map((fk, i) => ({ label: DATA.foodColors[fk].name, pct: (cur.foodScores && cur.foodScores[i]) || 0, color: DATA.foodColors[fk].color })),
+    document.getElementById("monthlyFoodsBars").innerHTML = renderGlowGraphSvg(
+      foodKeys.map((fk, i) => {
+        const p = (cur.foodScores && cur.foodScores[i]) || 0;
+        return {
+          label: DATA.foodColors[fk].name,
+          short: DATA.foodColors[fk].name.split(" ")[0].slice(0, 10),
+          topLabel: `${Math.round(p * 100)}%`,
+          pct: p,
+          color: DATA.foodColors[fk].color
+        };
+      }),
       "mfood"
     );
-    document.getElementById("monthlyVitaminsBars").innerHTML = renderBarsHtml(
-      DATA.vitamins.map((v, i) => ({ label: `${v.name} (30d est.)`, pct: cur.vitScores[i] || 0, color: "#a855f7" })),
+    document.getElementById("monthlyVitaminsBars").innerHTML = renderGlowGraphSvg(
+      DATA.vitamins.map((v, i) => ({
+        label: v.name,
+        short: v.name.replace(/^Vitamin\s+/i, "Vit ").replace(/^Vit\s+/i, "").split(" ")[0],
+        topLabel: v.rda,
+        pct: cur.vitScores[i] || 0,
+        color: VITAMIN_COLORS[i % VITAMIN_COLORS.length]
+      })),
       "mvit"
     );
-    document.getElementById("monthlyMineralsBars").innerHTML = renderBarsHtml(
-      DATA.minerals.map((m, i) => ({ label: `${m.name} (30d est.)`, pct: cur.minScores[i] || 0, color: "#38bdf8" })),
+    document.getElementById("monthlyMineralsBars").innerHTML = renderGlowGraphSvg(
+      DATA.minerals.map((m, i) => ({
+        label: m.name,
+        short: m.name.split(" ")[0],
+        topLabel: m.rda,
+        pct: cur.minScores[i] || 0,
+        color: MINERAL_COLORS[i % MINERAL_COLORS.length]
+      })),
       "mmin"
     );
 
     const mGoal = Math.max(1, (calcProfile().waterGoal || 3.5) * 7);
     const curWeekWater = DATA.days.reduce((s, _, di) => s + Number(state.waterLiters[di] || 0), 0);
     const wMonthlyList = [
-      { label: `Week 1 (${(curWeekWater * 0.92).toFixed(1)} L / ${mGoal.toFixed(1)} L)`, pct: Math.min(1, (curWeekWater * 0.92) / mGoal), color: "#38bdf8" },
-      { label: `Week 2 (${(curWeekWater * 1.04).toFixed(1)} L / ${mGoal.toFixed(1)} L)`, pct: Math.min(1, (curWeekWater * 1.04) / mGoal), color: "#0ea5e9" },
-      { label: `Week 3 (${(curWeekWater * 0.98).toFixed(1)} L / ${mGoal.toFixed(1)} L)`, pct: Math.min(1, (curWeekWater * 0.98) / mGoal), color: "#06b6d4" },
-      { label: `Week 4 (${curWeekWater.toFixed(1)} L / ${mGoal.toFixed(1)} L)`, pct: Math.min(1, curWeekWater / mGoal), color: "#22d3ee" }
+      { label: "Week 1", short: "Week 1", topLabel: `${(curWeekWater * 0.92).toFixed(1)}/${mGoal.toFixed(0)}L`, pct: Math.min(1, (curWeekWater * 0.92) / mGoal), color: "#0891B2" },
+      { label: "Week 2", short: "Week 2", topLabel: `${(curWeekWater * 1.04).toFixed(1)}/${mGoal.toFixed(0)}L`, pct: Math.min(1, (curWeekWater * 1.04) / mGoal), color: "#0284C7" },
+      { label: "Week 3", short: "Week 3", topLabel: `${(curWeekWater * 0.98).toFixed(1)}/${mGoal.toFixed(0)}L`, pct: Math.min(1, (curWeekWater * 0.98) / mGoal), color: "#06B6D4" },
+      { label: "Week 4", short: "Week 4", topLabel: `${curWeekWater.toFixed(1)}/${mGoal.toFixed(0)}L`, pct: Math.min(1, curWeekWater / mGoal), color: "#22D3EE" }
     ];
     const mWaterTotal = curWeekWater * (0.92 + 1.04 + 0.98 + 1);
     const mWaterEl = document.getElementById("monthlyWaterBars");
     if (mWaterEl) {
-      mWaterEl.innerHTML = `<div class="card-sub" style="margin-bottom:6px">Monthly Est. Total: ${mWaterTotal.toFixed(1)} L / ${(mGoal * 4).toFixed(1)} L</div>` + renderBarsHtml(wMonthlyList, "mwater");
+      mWaterEl.innerHTML = `<div class="card-sub" style="margin-bottom:6px">Monthly Est. Total: ${mWaterTotal.toFixed(1)} L / ${(mGoal * 4).toFixed(1)} L</div>` + renderGlowGraphSvg(wMonthlyList, "mwater");
     }
   }
 
@@ -2094,9 +2182,19 @@
       return `${mm}:${ss}`;
     };
 
+    const dialCirc = 2 * Math.PI * 20;
+    const tArc = document.getElementById("timerDialArc");
+    const swArc = document.getElementById("swDialArc");
+    if (tArc) tArc.style.strokeDasharray = `${dialCirc}`;
+    if (swArc) swArc.style.strokeDasharray = `${dialCirc}`;
+
     const renderTimer = () => {
       if (dispEl) dispEl.textContent = fmt(remainingSec);
       if (startBtn) startBtn.textContent = tRunning ? "Pause" : "Start";
+      const pct = targetSec > 0 ? Math.max(0, Math.min(1, remainingSec / targetSec)) : 0;
+      if (tArc) tArc.style.strokeDashoffset = `${dialCirc * (1 - pct)}`;
+      const tHand = document.getElementById("timerHand");
+      if (tHand) tHand.setAttribute("transform", `rotate(${((1 - pct) * 360).toFixed(1)} 24 24)`);
       if (linkedPill && linkedTxt) {
         if (linkedTask) {
           linkedPill.classList.remove("hidden");
@@ -2110,6 +2208,10 @@
     const renderSw = () => {
       if (swDispEl) swDispEl.textContent = fmt(swElapsed);
       if (swStartBtn) swStartBtn.textContent = swRunning ? "Pause" : "Start";
+      const secFrac = (swElapsed % 60) / 60;
+      if (swArc) swArc.style.strokeDashoffset = `${dialCirc * (1 - secFrac)}`;
+      const sHand = document.getElementById("swHand");
+      if (sHand) sHand.setAttribute("transform", `rotate(${(secFrac * 360).toFixed(1)} 24 24)`);
     };
 
     const stopTimer = () => {
