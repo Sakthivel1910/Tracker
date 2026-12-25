@@ -31,6 +31,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
           <span>7 Days</span>
         </button>
+        <button class="nav-btn" data-tab="edit" title="Edit Routine & Diet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Edit</span>
+        </button>
         <button class="nav-btn" data-tab="profile" title="Profile & Goals">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
           <span>Profile</span>
@@ -266,6 +270,26 @@
           </div>
         </div>
         <div class="week-grid" id="weekGrid"></div>
+      </section>
+
+      <!-- TAB 2B: EDIT ROUTINE & CUSTOM DIET -->
+      <section class="tab-panel" id="tab-edit">
+        <div class="panel-header">
+          <div>
+            <h2>Edit Routine &amp; Custom Diet</h2>
+            <p>Customize timings, meals (Veg / Non-Veg), and tasks for any day — vitamins, minerals, protein &amp; system graphs update live</p>
+          </div>
+          <div class="panel-actions">
+            <button class="btn-secondary" id="addEditSlotBtn">+ Add Task</button>
+            <button class="btn-secondary" id="resetEditDayBtn">Reset Day</button>
+            <button class="btn-primary" id="resetAllDefaultBtn">Reset All to Essential</button>
+          </div>
+        </div>
+        <div class="edit-toolbar">
+          <div class="day-glass-bar" id="editDayPills"></div>
+          <div class="edit-summary-strip glass-surface" id="editSummaryStrip"></div>
+        </div>
+        <div class="edit-list" id="editDayList"></div>
       </section>
 
       <!-- TAB 3: PROFILE & GOALS -->

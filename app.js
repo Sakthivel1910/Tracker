@@ -85,7 +85,141 @@
   function applyThemeAndHero() {
     const h = new Date().getHours();
     const greet = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-    document.getElementById("heroGreeting").textContent = `${greet}, ${DATA.userName}`;
+    const uname = (state.profile && state.profile.name && String(state.profile.name).trim()) || DATA.userName || "Sakthi";
+    document.getElementById("heroGreeting").textContent = `${greet}, ${uname}`;
+  }
+
+  // =========================================================================
+  // CUSTOM ROUTINE STORAGE & SMART VEG/NON-VEG NUTRITION BENEFIT ANALYZER
+  // =========================================================================
+  let selectedEditDay = state.selectedDay || 0;
+
+  function parseTimeHour(timeStr, fallback = 12) {
+    if (!timeStr) return fallback;
+    const m = String(timeStr).trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);
+    if (!m) return fallback;
+    let hr = Number(m[1]);
+    const min = Number(m[2] || 0);
+    const ap = (m[3] || "").toLowerCase();
+    if (ap === "pm" && hr < 12) hr += 12;
+    if (ap === "am" && hr === 12) hr = 0;
+    return Math.max(4, Math.min(23.5, hr + min / 60));
+  }
+
+  // Keyword rules covering Veg, Vegan, Non-Veg foods + Workouts/Breath/Hydration
+  // vitIdx: 0=A, 1=C, 2=D, 3=E, 4=K, 5=B1, 6=B2, 7=B3, 8=B5, 9=B6, 10=B7, 11=B9, 12=B12
+  // minIdx: 0=Iron, 1=Zinc, 2=Calcium, 3=Magnesium, 4=Selenium, 5=Potassium, 6=Chromium, 7=Iodine/Salt
+  // sysIdx: 0=Brain, 1=Nerves, 2=Eyes, 3=Muscles, 4=Heart, 5=Lungs, 6=Immunity, 7=Kidneys, 8=Gut, 9=Endocrine, 10=Skin, 11=Hair
+  const NUTRIENT_RULES = [
+    { re: /egg|omelet|bhurji/i, p: 18, fkey: "eggs_poultry", v: [0, 2, 10, 12], m: [4, 1], s: [0, 3, 9, 11] },
+    { re: /chicken|mutton|meat|turkey/i, p: 28, fkey: "eggs_poultry", v: [7, 9, 12], m: [0, 1, 4], s: [3, 4, 9] },
+    { re: /fish|karuvadu|salmon|tuna|sardine/i, p: 22, fkey: "dryfish_liver", v: [2, 12], m: [2, 4, 7], s: [0, 1, 3, 4] },
+    { re: /liver/i, p: 24, fkey: "dryfish_liver", v: [0, 11, 12], m: [0, 1], s: [4, 8, 11] },
+    { re: /paneer|cottage/i, p: 18, fkey: "milk_curd", v: [6, 12], m: [2, 4], s: [0, 3, 9] },
+    { re: /tofu|soya|soy/i, p: 16, fkey: "daily_pulses", v: [5, 11], m: [0, 2, 3], s: [3, 4, 9] },
+    { re: /whey|protein shake|isolate/i, p: 24, fkey: "milk_curd", v: [8, 12], m: [2], s: [3] },
+    { re: /milk|curd|yogurt|dahi|lassi|buttermilk/i, p: 10, fkey: "milk_curd", v: [2, 6, 12], m: [2, 4], s: [1, 3, 8, 9] },
+    { re: /green gram|moong|chickpea|chana|rajma|dal|lentil|pulse|sprout|besan/i, p: 16, fkey: "daily_pulses", v: [5, 9, 11], m: [0, 1, 3, 5], s: [4, 5, 8] },
+    { re: /pumpkin|sunflower|flax|chia|sesame|til|seed/i, p: 8, fkey: "seeds_nuts", v: [3, 5], m: [1, 3, 4], s: [0, 9, 10, 11] },
+    { re: /peanut/i, p: 10, fkey: "fruits_pantry", v: [3, 7], m: [3, 5], s: [4, 7] },
+    { re: /almond|walnut|cashew|pistachio|nut/i, p: 6, fkey: "seeds_nuts", v: [3], m: [2, 3], s: [0, 4, 10] },
+    { re: /oat|ragi|quinoa|roti|rice|wheat|chilla|dosa|idli|millets?/i, p: 6, fkey: "crucifer_veg", v: [5, 7, 8], m: [3, 6], s: [3, 8] },
+    { re: /beet|beetroot/i, p: 2, fkey: "juice_mix", v: [11], m: [0, 5], s: [4, 7] },
+    { re: /carrot/i, p: 1, fkey: "juice_mix", v: [0, 4], m: [5], s: [2, 10] },
+    { re: /amla|guava|lemon|mosambi|orange|citrus|kiwi|vit\s*c/i, p: 1, fkey: "vitc_fruits", v: [1], m: [5], s: [4, 6, 7, 10] },
+    { re: /moringa|drumstick|palak|spinach|methi|mint|greens|kale/i, p: 3, fkey: "moringa_greens", v: [0, 4, 6, 9, 11], m: [0, 2, 3], s: [2, 6, 8, 10] },
+    { re: /cabbage|cauliflower|broccoli|beans|garlic|veg/i, p: 3, fkey: "crucifer_veg", v: [1, 4], m: [6], s: [6, 8] },
+    { re: /banana|apple|papaya|fruit|berry|mango/i, p: 1, fkey: "fruits_pantry", v: [1, 9], m: [5, 6], s: [4, 7, 8] },
+    { re: /ghee|butter/i, p: 0, fkey: "milk_curd", v: [0, 3, 4], m: [], s: [0, 8, 9] },
+    { re: /workout|push|pull|legs|squat|dip|plank|hs|core|circuit|gym|run|walk|yoga|warmup|hang|stretch/i, p: 0, fkey: "workout_recovery", v: [], m: [], s: [3, 4, 5, 6] },
+    { re: /water|salt|ice|eye|chin|sleep|vagus|breath|lungs|scalp|meditat/i, p: 0, fkey: "hydration_desk", v: [], m: [7], s: [0, 1, 2, 5, 7, 11] }
+  ];
+
+  function analyzeTaskNutrition(title, fallbackFkey = "daily_pulses") {
+    const txt = String(title || "");
+    const vSet = new Set();
+    const mSet = new Set();
+    const sSet = new Set();
+    let proteinG = 0;
+    let detectedFkey = null;
+
+    const expProt = txt.match(/\((\d{1,3})\s*g(?:\s*p(?:rotein)?)?\)/i);
+    for (const rule of NUTRIENT_RULES) {
+      if (rule.re.test(txt)) {
+        if (!detectedFkey) detectedFkey = rule.fkey;
+        proteinG += rule.p;
+        rule.v.forEach(i => vSet.add(i));
+        rule.m.forEach(i => mSet.add(i));
+        rule.s.forEach(i => sSet.add(i));
+      }
+    }
+    if (expProt) proteinG = Number(expProt[1]);
+    return {
+      proteinG: Math.min(80, proteinG),
+      fkey: detectedFkey || fallbackFkey || "daily_pulses",
+      vitIdx: Array.from(vSet).sort((a, b) => a - b),
+      minIdx: Array.from(mSet).sort((a, b) => a - b),
+      sysIdx: Array.from(sSet).sort((a, b) => a - b)
+    };
+  }
+
+  function getDayObj(dIdx) {
+    if (state.customDays && state.customDays[dIdx]) return state.customDays[dIdx];
+    return DATA.days[dIdx];
+  }
+
+  function getDayTasks(dIdx) {
+    const tasks = getDayObj(dIdx).tasks || [];
+    if (!state.checks[dIdx] || state.checks[dIdx].length !== tasks.length) {
+      const old = state.checks[dIdx] || [];
+      state.checks[dIdx] = tasks.map((_, i) => !!old[i]);
+    }
+    return tasks;
+  }
+
+  function ensureCustomDays() {
+    if (!state.customDays) {
+      state.customDays = DATA.days.map(d => ({
+        name: d.name,
+        short: d.short,
+        focus: d.focus,
+        color: d.color,
+        tasks: d.tasks.map((t, ti) => ({ ...t, protein: DATA.slotProtein[ti] || 0 }))
+      }));
+    }
+    return state.customDays;
+  }
+
+  function getTaskBenefits(task, dIdx, ti) {
+    const orig = DATA.days[dIdx] && DATA.days[dIdx].tasks[ti];
+    const isDefault = orig && task.title === orig.title && (task.protein === undefined || task.protein === (DATA.slotProtein[ti] || 0));
+    if (isDefault) {
+      const vitIdx = [];
+      const minIdx = [];
+      const sysIdx = [];
+      DATA.vitamins.forEach((v, vi) => { if (v.slots.includes(ti)) vitIdx.push(vi); });
+      DATA.minerals.forEach((m, mi) => { if (m.slots.includes(ti)) minIdx.push(mi); });
+      DATA.systems.forEach((s, si) => {
+        if (s.slots && s.slots.includes(ti)) sysIdx.push(si);
+        else if ((s.vitIdx || []).some(vi => vitIdx.includes(vi)) || (s.minIdx || []).some(mi => minIdx.includes(mi))) sysIdx.push(si);
+      });
+      return {
+        proteinG: DATA.slotProtein[ti] || 0,
+        fkey: task.fkey || orig.fkey,
+        vitIdx,
+        minIdx,
+        sysIdx
+      };
+    }
+    const analyzed = analyzeTaskNutrition(task.title, task.fkey);
+    const pg = typeof task.protein === "number" && !Number.isNaN(task.protein) ? task.protein : analyzed.proteinG;
+    return {
+      proteinG: pg,
+      fkey: task.fkey || analyzed.fkey,
+      vitIdx: analyzed.vitIdx,
+      minIdx: analyzed.minIdx,
+      sysIdx: analyzed.sysIdx
+    };
   }
 
   // =========================================================================
@@ -118,11 +252,13 @@
   }
 
   function getDayProtein(dIdx) {
-    return state.checks[dIdx].reduce((sum, ok, idx) => sum + (ok ? DATA.slotProtein[idx] : 0), 0);
+    const tasks = getDayTasks(dIdx);
+    return tasks.reduce((sum, t, idx) => sum + (state.checks[dIdx][idx] ? getTaskBenefits(t, dIdx, idx).proteinG : 0), 0);
   }
 
   function getDayXp(dIdx) {
-    return state.checks[dIdx].reduce((sum, ok, idx) => sum + (ok ? DATA.days[dIdx].tasks[idx].xp : 0), 0);
+    const tasks = getDayTasks(dIdx);
+    return tasks.reduce((sum, t, idx) => sum + (state.checks[dIdx][idx] ? (t.xp || 15) : 0), 0);
   }
 
   // =========================================================================
@@ -131,14 +267,15 @@
   function renderDashboard() {
     const calc = calcProfile();
     const dIdx = state.selectedDay;
-    const day = DATA.days[dIdx];
+    const day = getDayObj(dIdx);
+    const tasks = getDayTasks(dIdx);
     const doneCount = state.checks[dIdx].filter(Boolean).length;
     const dayProt = getDayProtein(dIdx);
     const dayXp = getDayXp(dIdx);
     const streakDays = state.checks.filter(arr => arr.some(Boolean)).length + 5;
 
     document.getElementById("heroSubtitle").textContent =
-      `${day.name} (${day.focus}) • ${doneCount} of 12 habits done • Zero 10:30 AM office food`;
+      `${day.name} (${day.focus}) • ${doneCount} of ${tasks.length} habits done • Zero 10:30 AM office food`;
     document.getElementById("streakLabel").textContent = `${streakDays} days`;
     document.getElementById("xpLabel").textContent = `${dayXp} XP today`;
     document.getElementById("proteinHeroLabel").textContent = `${dayProt}g / ${calc.proteinGoal}g`;
@@ -148,14 +285,15 @@
     // 7-Day Translucent Liquid Progress Capsule (M T W T F S S)
     const dayPillsEl = document.getElementById("dashboardDayPills");
     dayPillsEl.innerHTML = DATA.days.map((d, idx) => {
+      const dTasks = getDayTasks(idx);
       const cnt = state.checks[idx].filter(Boolean).length;
-      const pct = Math.round((cnt / 12) * 100);
-      const isComplete = cnt === 12;
+      const pct = dTasks.length ? Math.round((cnt / dTasks.length) * 100) : 0;
+      const isComplete = dTasks.length > 0 && cnt === dTasks.length;
       const hasProgress = cnt > 0;
       const letter = d.short.slice(0, 1);
       return `<button class="day-node glass-btn ${idx === dIdx ? "active" : ""} ${hasProgress ? "has-progress" : ""} ${isComplete ? "is-complete" : ""}"
                       data-day-select="${idx}"
-                      title="${d.name}: ${cnt}/12 completed">
+                      title="${d.name}: ${cnt}/${dTasks.length} completed">
         <span class="day-node-lbl">${letter}</span>
         <span class="day-liquid-ring">
           <span class="day-liquid-fill" style="height:${pct}%"></span>
@@ -169,17 +307,18 @@
       .map(ok => `<span class="bloom-dot ${ok ? "lit" : ""}"></span>`).join("");
 
     document.getElementById("habitsSub").textContent =
-      `${doneCount} of 12 done • Protein Today: ${dayProt}g / ${calc.proteinGoal}g`;
+      `${doneCount} of ${tasks.length} done • Protein Today: ${dayProt}g / ${calc.proteinGoal}g`;
 
     // Layered Lotus Blossom Crest for Habit Cards
     const themeSvg = `<svg viewBox="0 0 24 24" width="19" height="19"><path d="M12 19 Q3 16 3.5 8 Q8.5 11 12 19 Z" fill="currentColor" opacity="0.72"/><path d="M12 19 Q21 16 20.5 8 Q15.5 11 12 19 Z" fill="currentColor" opacity="0.72"/><path d="M12 19 Q5.5 12 6.5 4.5 Q10.5 9 12 19 Z" fill="currentColor" opacity="0.88"/><path d="M12 19 Q18.5 12 17.5 4.5 Q13.5 9 12 19 Z" fill="currentColor" opacity="0.88"/><path d="M12 19 Q8 10.5 12 3 Q16 10.5 12 19 Z" fill="currentColor" stroke="#fff1f2" stroke-width="0.65"/><circle cx="12" cy="17.2" r="2.1" fill="#fde047"/></svg>`;
     const habitsGridEl = document.getElementById("habitsGrid");
+    const sig = `${dIdx}:${tasks.map(t => `${t.time}|${t.short}|${t.fkey}|${t.protein ?? ""}`).join(";")}`;
     const canPatchHabitsInPlace =
-      habitsGridEl.dataset.renderedDay === String(dIdx) &&
-      habitsGridEl.children.length === day.tasks.length;
+      habitsGridEl.dataset.sig === sig &&
+      habitsGridEl.children.length === tasks.length;
 
     if (canPatchHabitsInPlace) {
-      day.tasks.forEach((_, ti) => {
+      tasks.forEach((_, ti) => {
         const done = !!state.checks[dIdx][ti];
         const card = habitsGridEl.children[ti];
         if (!card) return;
@@ -189,11 +328,12 @@
         if (orb) orb.style.color = done ? "#fef9c3" : "#cbd5e1";
       });
     } else {
-      habitsGridEl.dataset.renderedDay = String(dIdx);
-      habitsGridEl.innerHTML = day.tasks.map((t, ti) => {
-        const fc = DATA.foodColors[t.fkey];
+      habitsGridEl.dataset.sig = sig;
+      habitsGridEl.innerHTML = tasks.map((t, ti) => {
+        const ben = getTaskBenefits(t, dIdx, ti);
+        const fc = DATA.foodColors[ben.fkey] || DATA.foodColors.daily_pulses;
         const done = !!state.checks[dIdx][ti];
-        const pg = DATA.slotProtein[ti];
+        const pg = ben.proteinG;
         const streakNum = 12 + ((ti * 7 + dIdx * 3) % 35);
         return `
           <button class="habit-card glass-btn ${done ? "done" : ""}"
@@ -214,7 +354,7 @@
             <div class="habit-bottom">
               <div>
                 <div class="habit-title">${t.short}</div>
-                <div class="habit-meta">${pg > 0 ? `${pg}g Protein` : `+${t.xp} XP`}</div>
+                <div class="habit-meta">${pg > 0 ? `${pg}g Protein` : `+${t.xp || 15} XP`}</div>
               </div>
               <span class="habit-glow-orb" style="color:${done ? "#fef9c3" : "#cbd5e1"}">${themeSvg}</span>
             </div>
@@ -349,12 +489,12 @@
   }
 
   function renderSkyTimeline(dIdx) {
-    const day = DATA.days[dIdx];
+    const tasks = getDayTasks(dIdx);
     const layer = document.getElementById("skyPillsLayer");
     const minH = 5.0, maxH = 22.5;
 
-    layer.innerHTML = day.tasks.map((t, ti) => {
-      const hr = DATA.slotTimesHour[ti];
+    layer.innerHTML = tasks.map((t, ti) => {
+      const hr = parseTimeHour(t.time, DATA.slotTimesHour[ti] || 12);
       const pct = Math.max(8.5, Math.min(91.0, ((hr - minH) / (maxH - minH)) * 100));
       const trackY = [5, 29, 53, 75, 16, 40, 64, 26, 54, 14, 42, 68];
       const topPx = trackY[ti % trackY.length];
@@ -481,27 +621,28 @@
   // MICRONUTRIENTS, SYSTEMS & BALANCE RINGS
   // =========================================================================
   function computeWeeklyStats() {
-    const vitScores = DATA.vitamins.map(v => {
-      const hits = DATA.days.filter((_, di) => v.slots.some(si => state.checks[di][si])).length;
-      return hits / 7;
+    const vitHits = Array(DATA.vitamins.length).fill(0);
+    const minHits = Array(DATA.minerals.length).fill(0);
+    const sysHits = Array(DATA.systems.length).fill(0);
+
+    DATA.days.forEach((_, di) => {
+      const tasks = getDayTasks(di);
+      const dayV = new Set(), dayM = new Set(), dayS = new Set();
+      tasks.forEach((t, ti) => {
+        if (!state.checks[di][ti]) return;
+        const ben = getTaskBenefits(t, di, ti);
+        ben.vitIdx.forEach(vi => dayV.add(vi));
+        ben.minIdx.forEach(mi => dayM.add(mi));
+        ben.sysIdx.forEach(si => dayS.add(si));
+      });
+      dayV.forEach(vi => { if (vitHits[vi] !== undefined) vitHits[vi]++; });
+      dayM.forEach(mi => { if (minHits[mi] !== undefined) minHits[mi]++; });
+      dayS.forEach(si => { if (sysHits[si] !== undefined) sysHits[si]++; });
     });
-    const minScores = DATA.minerals.map(m => {
-      const hits = DATA.days.filter((_, di) => m.slots.some(si => state.checks[di][si])).length;
-      return hits / 7;
-    });
-    const sysScores = DATA.systems.map(s => {
-      if (s.slots) {
-        const total = s.slots.length * 7;
-        let done = 0;
-        DATA.days.forEach((_, di) => s.slots.forEach(si => { if (state.checks[di][si]) done++; }));
-        return done / total;
-      }
-      const vals = [
-        ...(s.vitIdx || []).map(i => vitScores[i]),
-        ...(s.minIdx || []).map(i => minScores[i])
-      ];
-      return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
-    });
+
+    const vitScores = vitHits.map(h => Math.min(1, h / 7));
+    const minScores = minHits.map(h => Math.min(1, h / 7));
+    const sysScores = sysHits.map(h => Math.min(1, h / 7));
     return {
       vitScores,
       minScores,
@@ -544,16 +685,17 @@
   function renderWeekTab() {
     const calc = calcProfile();
     document.getElementById("weekGrid").innerHTML = DATA.days.map((d, di) => {
+      const tasks = getDayTasks(di);
       const done = state.checks[di].filter(Boolean).length;
       const prot = getDayProtein(di);
       return `
         <div class="week-day-card ${di === 0 ? "is-monday" : ""}" style="--day-color:${d.color}">
           <div class="week-day-head" style="background:linear-gradient(135deg, ${d.color}dd, ${d.color}99)">
             <span>${d.name} • ${d.focus}</span>
-            <span>${done}/12 • ${prot}g/${calc.proteinGoal}g</span>
+            <span>${done}/${tasks.length} • ${prot}g/${calc.proteinGoal}g</span>
           </div>
           <div class="week-day-tasks">
-            ${d.tasks.map((t, ti) => {
+            ${tasks.map((t, ti) => {
               const ok = state.checks[di][ti];
               return `
                 <div class="week-task-row ${ok ? "done" : ""}" data-toggle-day="${di}" data-toggle-task="${ti}">
@@ -609,16 +751,18 @@
     document.getElementById("profileOutputs").innerHTML = tiles.map(([l, v]) => `
       <div class="metric-tile"><div class="metric-lbl">${l}</div><div class="metric-val">${v}</div></div>`).join("");
 
-    const mon = DATA.days[0].tasks;
-    const rows = mon.map((t, ti) => {
-      const pg = DATA.slotProtein[ti];
-      if (pg === 0 && ti !== 11) return "";
+    const monTasks = getDayTasks(0);
+    let totalMonP = 0;
+    const rows = monTasks.map((t, ti) => {
+      const pg = getTaskBenefits(t, 0, ti).proteinG;
+      totalMonP += pg;
+      if (pg === 0 && ti !== monTasks.length - 1) return "";
       const pct = Math.round((pg / calc.proteinGoal) * 100);
       return `<tr><td><strong>${t.time}</strong></td><td>${t.title}</td><td><strong>${pg}g</strong></td><td>${pct}%</td></tr>`;
     }).join("");
     document.getElementById("proteinBreakdownTable").innerHTML = `
       <table><thead><tr><th>Window</th><th>Whole Food Slot</th><th>Protein</th><th>% Goal</th></tr></thead>
-      <tbody>${rows}<tr><td><strong>TOTAL</strong></td><td>100% Real Whole Foods</td><td><strong>125g</strong></td><td><strong>${Math.round((125 / calc.proteinGoal) * 100)}%</strong></td></tr></tbody></table>`;
+      <tbody>${rows}<tr><td><strong>TOTAL</strong></td><td>Active Monday Routine</td><td><strong>${totalMonP}g</strong></td><td><strong>${Math.round((totalMonP / calc.proteinGoal) * 100)}%</strong></td></tr></tbody></table>`;
   }
 
   function renderBuyingTab() {
@@ -692,13 +836,10 @@
     const foodKeys = Object.keys(DATA.foodColors);
     document.getElementById("foodsBars").innerHTML = renderBars(foodKeys.map(fk => {
       let total = 0, done = 0;
-      DATA.days.forEach((d, di) => d.tasks.forEach((t, ti) => {
-        if (t.fkey === fk) { total++; if (state.checks[di][ti]) done++; }
+      DATA.days.forEach((_, di) => getDayTasks(di).forEach((t, ti) => {
+        const ben = getTaskBenefits(t, di, ti);
+        if (ben.fkey === fk) { total++; if (state.checks[di][ti]) done++; }
       }));
-      if (total === 0) {
-        total = 7;
-        done = DATA.days.filter((_, di) => state.checks[di][fk === "milk_curd" ? 2 : 4]).length;
-      }
       return { label: DATA.foodColors[fk].name, pct: total ? done / total : 0, color: DATA.foodColors[fk].color };
     }), "food");
 
@@ -709,22 +850,87 @@
       DATA.minerals.map((m, i) => ({ label: `${m.name} (${m.rda})`, pct: stats.minScores[i], color: "#0ea5e9" }))
     );
 
+    const isWoDone = (val) => val === true || (typeof val === "number" && val > 0);
     document.getElementById("workoutsTable").innerHTML = `
       <table>
         <thead><tr><th>Split</th><th>Exercise</th><th>Sets</th><th>Goal</th><th>W1</th><th>W2</th><th>W3</th><th>W4</th><th>Hit %</th></tr></thead>
         <tbody>
           ${DATA.workouts.map((w, wi) => {
-            const log = state.workouts[wi];
-            const best = Math.max(Number(log.w1) || 0, Number(log.w2) || 0, Number(log.w3) || 0, Number(log.w4) || 0);
-            const hit = Math.min(100, Math.round((best / w.goal) * 100));
+            const log = state.workouts[wi] || {};
+            const doneWeeks = ["w1", "w2", "w3", "w4"].filter(wk => isWoDone(log[wk])).length;
+            const hit = Math.round((doneWeeks / 4) * 100);
             return `<tr>
               <td><strong>${w.split}</strong></td><td>${w.name}</td><td>${w.sets}</td><td>${w.goal}</td>
-              ${["w1", "w2", "w3", "w4"].map(wk => `<td><input class="wo-input" type="number" data-wo="${wi}" data-wk="${wk}" value="${log[wk]}" /></td>`).join("")}
+              ${["w1", "w2", "w3", "w4"].map(wk => {
+                const ok = isWoDone(log[wk]);
+                return `<td>
+                  <button type="button" class="wo-cb-btn ${ok ? "done" : ""}" data-wo-check="${wi}" data-wk="${wk}" aria-pressed="${ok}" title="${w.name} (${w.sets}) - ${wk.toUpperCase()}">
+                    <span class="liquid-cb" style="--h-color:#38bdf8;--h-tint:rgba(56,189,248,0.5)">
+                      <span class="liquid-cb-fill"></span>
+                      <svg class="liquid-cb-tick" viewBox="0 0 16 16"><polyline points="3.5 8.5 6.8 11.8 12.8 4.8"/></svg>
+                    </span>
+                  </button>
+                </td>`;
+              }).join("")}
               <td><strong>${hit}%</strong></td>
             </tr>`;
           }).join("")}
         </tbody>
       </table>`;
+  }
+
+  function renderEditTab() {
+    const dayPillsEl = document.getElementById("editDayPills");
+    const listEl = document.getElementById("editDayList");
+    const sumEl = document.getElementById("editSummaryStrip");
+    if (!dayPillsEl || !listEl || !sumEl) return;
+
+    dayPillsEl.innerHTML = DATA.days.map((d, di) => `
+      <button type="button" class="edit-day-pill ${di === selectedEditDay ? "active" : ""}" data-edit-day="${di}">${d.short}</button>
+    `).join("");
+
+    const tasks = getDayTasks(selectedEditDay);
+    const vSet = new Set(), mSet = new Set();
+    let totalP = 0;
+    tasks.forEach((t, ti) => {
+      const b = getTaskBenefits(t, selectedEditDay, ti);
+      totalP += b.proteinG;
+      b.vitIdx.forEach(i => vSet.add(i));
+      b.minIdx.forEach(i => mSet.add(i));
+    });
+    sumEl.innerHTML = `
+      <span>${getDayObj(selectedEditDay).name} Routine (${tasks.length} slots)</span>
+      <span class="edit-benefit-pill">${totalP}g Protein Planned</span>
+      <span class="edit-benefit-pill">${vSet.size} / 13 Vitamins Covered</span>
+      <span class="edit-benefit-pill">${mSet.size} / 8 Minerals Covered</span>`;
+
+    const fKeys = Object.keys(DATA.foodColors);
+    listEl.innerHTML = tasks.map((t, ti) => {
+      const ben = getTaskBenefits(t, selectedEditDay, ti);
+      const vitNames = ben.vitIdx.slice(0, 3).map(i => DATA.vitamins[i].name.replace(/^Vit\s+/i, "").split(" ")[0]);
+      const minNames = ben.minIdx.slice(0, 3).map(i => DATA.minerals[i].name.split(" ")[0]);
+      const sysNames = ben.sysIdx.slice(0, 2).map(i => DATA.systems[i].name.replace(/^\d+\.\s*/, "").split("&")[0].trim());
+      return `
+        <div class="edit-row-card">
+          <div class="edit-row-grid">
+            <input type="text" data-edit-field="time" data-edit-idx="${ti}" value="${t.time}" placeholder="Time (e.g. 8:00 AM)" aria-label="Time" />
+            <input type="text" data-edit-field="short" data-edit-idx="${ti}" value="${t.short}" placeholder="Short Label" aria-label="Short label" />
+            <input type="text" data-edit-field="title" data-edit-idx="${ti}" value="${t.title}" placeholder="Task, Veg/Non-Veg Meal, or Exercise..." aria-label="Task description" />
+            <select data-edit-field="fkey" data-edit-idx="${ti}" aria-label="Category">
+              ${fKeys.map(fk => `<option value="${fk}" ${ben.fkey === fk ? "selected" : ""}>${DATA.foodColors[fk].name}</option>`).join("")}
+            </select>
+            <input type="number" min="0" max="120" data-edit-field="protein" data-edit-idx="${ti}" value="${ben.proteinG}" title="Protein (g)" aria-label="Protein grams" />
+            <button type="button" class="edit-del-btn" data-edit-delete="${ti}" title="Remove task">✕</button>
+          </div>
+          <div class="edit-benefit-row">
+            <span>Auto-detected benefits:</span>
+            <span class="edit-benefit-pill">${ben.proteinG}g Protein</span>
+            ${vitNames.length ? `<span class="edit-benefit-pill">Vit: ${vitNames.join(", ")}</span>` : ""}
+            ${minNames.length ? `<span class="edit-benefit-pill">Min: ${minNames.join(", ")}</span>` : ""}
+            ${sysNames.length ? `<span class="edit-benefit-pill">Systems: ${sysNames.join(", ")}</span>` : ""}
+          </div>
+        </div>`;
+    }).join("");
   }
 
   function renderGuideTab() {
@@ -736,6 +942,7 @@
     applyThemeAndHero();
     renderDashboard();
     renderWeekTab();
+    renderEditTab();
     renderProfileTab();
     renderBuyingTab();
     renderSystemsTab();
@@ -932,31 +1139,153 @@
   });
 
   document.getElementById("resetWeekBtn").addEventListener("click", () => {
-    state.checks = Array.from({ length: 7 }, () => Array(12).fill(false));
+    state.checks = DATA.days.map((_, di) => Array(getDayTasks(di).length).fill(false));
     state.waterLiters = Array(7).fill(0);
     saveState();
     renderAll();
     showToast("Week checkboxes cleared.");
   });
 
+  document.getElementById("addEditSlotBtn").addEventListener("click", () => {
+    const days = ensureCustomDays();
+    days[selectedEditDay].tasks.push({
+      time: "10:00 AM",
+      short: "Custom Slot",
+      title: "Paneer + Spinach + Almonds (18g P)",
+      fkey: "milk_curd",
+      protein: 18,
+      xp: 15
+    });
+    state.checks[selectedEditDay].push(false);
+    saveState();
+    renderAll();
+    showToast("Added custom task slot!");
+  });
+
+  document.getElementById("resetEditDayBtn").addEventListener("click", () => {
+    if (state.customDays) {
+      const def = DATA.days[selectedEditDay];
+      state.customDays[selectedEditDay] = {
+        name: def.name,
+        short: def.short,
+        focus: def.focus,
+        color: def.color,
+        tasks: def.tasks.map((t, ti) => ({ ...t, protein: DATA.slotProtein[ti] || 0 }))
+      };
+      state.checks[selectedEditDay] = def.tasks.map((_, i) => !!(state.checks[selectedEditDay] && state.checks[selectedEditDay][i]));
+      saveState();
+      renderAll();
+      showToast(`${def.name} reset to essential defaults.`);
+    }
+  });
+
+  document.getElementById("resetAllDefaultBtn").addEventListener("click", () => {
+    delete state.customDays;
+    state.checks = DATA.days.map((d, di) => d.tasks.map((_, i) => !!(state.checks[di] && state.checks[di][i])));
+    saveState();
+    renderAll();
+    showToast("All 7 days reset to essential protocol!");
+  });
+
+  document.addEventListener("click", (e) => {
+    const editDayBtn = e.target.closest("[data-edit-day]");
+    if (editDayBtn) {
+      selectedEditDay = Number(editDayBtn.dataset.editDay);
+      renderEditTab();
+      return;
+    }
+
+    const editDelBtn = e.target.closest("[data-edit-delete]");
+    if (editDelBtn) {
+      const days = ensureCustomDays();
+      if (days[selectedEditDay].tasks.length <= 1) {
+        showToast("Keep at least 1 task in the day.");
+        return;
+      }
+      const ti = Number(editDelBtn.dataset.editDelete);
+      days[selectedEditDay].tasks.splice(ti, 1);
+      state.checks[selectedEditDay].splice(ti, 1);
+      saveState();
+      renderAll();
+      return;
+    }
+
+    const woBtn = e.target.closest("[data-wo-check]");
+    if (woBtn) {
+      const wi = Number(woBtn.dataset.woCheck);
+      const wk = woBtn.dataset.wk;
+      const cur = state.workouts[wi][wk];
+      const wasDone = cur === true || (typeof cur === "number" && cur > 0);
+      state.workouts[wi][wk] = !wasDone;
+      saveState();
+      renderSystemsTab();
+      return;
+    }
+  });
+
   document.addEventListener("input", (e) => {
+    const editEl = e.target.closest("[data-edit-field]");
+    if (editEl) {
+      const days = ensureCustomDays();
+      const ti = Number(editEl.dataset.editIdx);
+      const field = editEl.dataset.editField;
+      const task = days[selectedEditDay].tasks[ti];
+      if (!task) return;
+
+      if (field === "protein") {
+        task.protein = Math.max(0, Number(editEl.value) || 0);
+      } else {
+        task[field] = editEl.value;
+        if (field === "title") {
+          const analyzed = analyzeTaskNutrition(editEl.value, task.fkey);
+          task.fkey = analyzed.fkey;
+          task.protein = analyzed.proteinG;
+          if (!task.short || task.short === "Custom Slot") {
+            task.short = editEl.value.split(":")[0].slice(0, 16) || "Custom";
+          }
+          const card = editEl.closest(".edit-row-card");
+          if (card) {
+            const sel = card.querySelector('[data-edit-field="fkey"]');
+            const pIn = card.querySelector('[data-edit-field="protein"]');
+            if (sel) sel.value = task.fkey;
+            if (pIn) pIn.value = task.protein;
+          }
+        }
+      }
+      saveState();
+      applyThemeAndHero();
+      renderDashboard();
+      renderWeekTab();
+      renderProfileTab();
+      renderSystemsTab();
+      const card = editEl.closest(".edit-row-card");
+      if (card) {
+        const ben = getTaskBenefits(task, selectedEditDay, ti);
+        const vitNames = ben.vitIdx.slice(0, 3).map(i => DATA.vitamins[i].name.replace(/^Vit\s+/i, "").split(" ")[0]);
+        const minNames = ben.minIdx.slice(0, 3).map(i => DATA.minerals[i].name.split(" ")[0]);
+        const sysNames = ben.sysIdx.slice(0, 2).map(i => DATA.systems[i].name.replace(/^\d+\.\s*/, "").split("&")[0].trim());
+        const bRow = card.querySelector(".edit-benefit-row");
+        if (bRow) {
+          bRow.innerHTML = `
+            <span>Auto-detected benefits:</span>
+            <span class="edit-benefit-pill">${ben.proteinG}g Protein</span>
+            ${vitNames.length ? `<span class="edit-benefit-pill">Vit: ${vitNames.join(", ")}</span>` : ""}
+            ${minNames.length ? `<span class="edit-benefit-pill">Min: ${minNames.join(", ")}</span>` : ""}
+            ${sysNames.length ? `<span class="edit-benefit-pill">Systems: ${sysNames.join(", ")}</span>` : ""}`;
+        }
+      }
+      return;
+    }
+
     const profEl = e.target.closest("[data-prof]");
     if (profEl) {
       const key = profEl.dataset.prof;
       state.profile[key] = (profEl.tagName === "SELECT" || profEl.type === "text") ? profEl.value : Number(profEl.value);
       saveState();
+      applyThemeAndHero();
       renderProfileTab();
       renderDashboard();
       return;
-    }
-
-    const woEl = e.target.closest("[data-wo]");
-    if (woEl) {
-      const wi = Number(woEl.dataset.wo);
-      const wk = woEl.dataset.wk;
-      state.workouts[wi][wk] = woEl.value === "" ? "" : Number(woEl.value);
-      saveState();
-      renderSystemsTab();
     }
   });
 
