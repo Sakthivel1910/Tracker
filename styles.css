@@ -992,15 +992,15 @@ html[data-cycle="day"] .glass-rim {
 
 .water-canvas-stack {
   position: relative;
-  width: 210px;
-  height: 220px;
+  width: 168px;
+  height: 174px;
   cursor: pointer;
 }
 .water-canvas-stack canvas {
   position: absolute;
   inset: 0;
-  width: 210px;
-  height: 220px;
+  width: 168px;
+  height: 174px;
   display: block;
 }
 
@@ -1751,32 +1751,45 @@ th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; let
   font-weight: 600;
   color-scheme: dark;
 }
-.water-protein-arms {
-  margin-top: 14px;
-  padding-top: 12px;
+.water-macro-glasses {
+  margin-top: 12px;
+  padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
-.protein-arms-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  gap: 8px;
+.macro-glasses-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
   padding-top: 6px;
 }
-.protein-arm-svg {
-  display: block;
-  filter: drop-shadow(0 4px 14px rgba(16, 185, 129, 0.25));
+.macro-glass-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
 }
-#proteinArmFillL,
-#proteinArmFillR {
+.macro-glass-svg {
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(0, 20, 20, 0.35));
+}
+.macro-glass-fill {
   transition: y 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.protein-arms-pct {
-  font-family: var(--serif);
-  font-size: 24px;
-  font-weight: 400;
-  color: #ecfdf5;
-  text-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+.macro-glass-name {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--glass-text);
+  line-height: 1.15;
+}
+.macro-glass-val {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 720px) {
+  .macro-glasses-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
 @media (max-width: 1024px) {
   .card-timer { grid-column: span 6; }

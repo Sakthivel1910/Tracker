@@ -209,59 +209,67 @@
                 <button class="btn-glass glass-control glass-btn" id="waterResetBtn" title="Reset today's water">Reset</button>
               </div>
             </div>
-            <!-- Two Protein-Filled Flexed Arms under Drink Water -->
-            <div class="water-protein-arms" id="waterProteinArms">
+            <!-- Four Macro Filling Glasses under Drink Water -->
+            <div class="water-macro-glasses" id="waterMacroGlasses">
               <div class="water-tasks-head">
                 <div>
-                  <h3 class="water-tasks-title">Protein Gain</h3>
-                  <p class="card-sub" id="proteinArmsSub">Fills as you hit daily protein target</p>
+                  <h3 class="water-tasks-title">Daily Macro Glasses</h3>
+                  <p class="card-sub">Auto-fills as you check off habits &amp; meals</p>
                 </div>
-                <span class="badge-soft" id="proteinArmsBadge">0g / 125g</span>
               </div>
-              <div class="protein-arms-row">
-                <svg class="protein-arm-svg" viewBox="0 0 110 110" width="96" height="96" aria-label="Left protein arm meter">
-                  <defs>
-                    <clipPath id="armClipL">
-                      <path d="M24 94 C16 94 12 86 14 74 C16 56 26 42 36 32 C34 24 38 14 48 14 C56 14 60 22 58 30 C64 32 76 42 84 56 C92 52 98 56 98 64 C98 72 90 78 80 78 C68 78 58 72 50 66 C48 78 44 94 24 94 Z"/>
-                    </clipPath>
-                    <linearGradient id="armFillGradL" x1="0%" y1="100%" x2="0%" y2="0%">
-                      <stop offset="0%" stop-color="#10b981"/>
-                      <stop offset="55%" stop-color="#38bdf8"/>
-                      <stop offset="100%" stop-color="#fde047"/>
-                    </linearGradient>
-                    <filter id="armGlowL" x="-25%" y="-25%" width="150%" height="150%">
-                      <feGaussianBlur stdDeviation="3" result="blur"/>
-                      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                    </filter>
-                  </defs>
-                  <path d="M24 94 C16 94 12 86 14 74 C16 56 26 42 36 32 C34 24 38 14 48 14 C56 14 60 22 58 30 C64 32 76 42 84 56 C92 52 98 56 98 64 C98 72 90 78 80 78 C68 78 58 72 50 66 C48 78 44 94 24 94 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(186,240,228,0.45)" stroke-width="2"/>
-                  <g clip-path="url(#armClipL)" filter="url(#armGlowL)">
-                    <rect id="proteinArmFillL" x="0" y="96" width="110" height="100" fill="url(#armFillGradL)" opacity="0.88"/>
-                  </g>
-                  <path d="M24 94 C16 94 12 86 14 74 C16 56 26 42 36 32 C34 24 38 14 48 14 C56 14 60 22 58 30 C64 32 76 42 84 56 C92 52 98 56 98 64 C98 72 90 78 80 78 C68 78 58 72 50 66 C48 78 44 94 24 94 Z" fill="none" stroke="rgba(224,252,246,0.65)" stroke-width="1.8"/>
-                </svg>
-                <div class="protein-arms-pct" id="proteinArmsPct">0%</div>
-                <svg class="protein-arm-svg" viewBox="0 0 110 110" width="96" height="96" aria-label="Right protein arm meter">
-                  <defs>
-                    <clipPath id="armClipR">
-                      <path d="M86 94 C94 94 98 86 96 74 C94 56 84 42 74 32 C76 24 72 14 62 14 C54 14 50 22 52 30 C46 32 34 42 26 56 C18 52 12 56 12 64 C12 72 20 78 30 78 C42 78 52 72 60 66 C62 78 66 94 86 94 Z"/>
-                    </clipPath>
-                    <linearGradient id="armFillGradR" x1="0%" y1="100%" x2="0%" y2="0%">
-                      <stop offset="0%" stop-color="#10b981"/>
-                      <stop offset="55%" stop-color="#38bdf8"/>
-                      <stop offset="100%" stop-color="#fde047"/>
-                    </linearGradient>
-                    <filter id="armGlowR" x="-25%" y="-25%" width="150%" height="150%">
-                      <feGaussianBlur stdDeviation="3" result="blur"/>
-                      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                    </filter>
-                  </defs>
-                  <path d="M86 94 C94 94 98 86 96 74 C94 56 84 42 74 32 C76 24 72 14 62 14 C54 14 50 22 52 30 C46 32 34 42 26 56 C18 52 12 56 12 64 C12 72 20 78 30 78 C42 78 52 72 60 66 C62 78 66 94 86 94 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(186,240,228,0.45)" stroke-width="2"/>
-                  <g clip-path="url(#armClipR)" filter="url(#armGlowR)">
-                    <rect id="proteinArmFillR" x="0" y="96" width="110" height="100" fill="url(#armFillGradR)" opacity="0.88"/>
-                  </g>
-                  <path d="M86 94 C94 94 98 86 96 74 C94 56 84 42 74 32 C76 24 72 14 62 14 C54 14 50 22 52 30 C46 32 34 42 26 56 C18 52 12 56 12 64 C12 72 20 78 30 78 C42 78 52 72 60 66 C62 78 66 94 86 94 Z" fill="none" stroke="rgba(224,252,246,0.65)" stroke-width="1.8"/>
-                </svg>
+              <div class="macro-glasses-grid">
+                <div class="macro-glass-item">
+                  <svg class="macro-glass-svg" viewBox="0 0 64 80" width="54" height="68" aria-label="Calories glass">
+                    <defs>
+                      <clipPath id="mgClipCal"><polygon points="10,10 54,10 47,72 17,72"/></clipPath>
+                      <linearGradient id="mgGradCal" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#fde047"/></linearGradient>
+                    </defs>
+                    <polygon points="10,10 54,10 47,72 17,72" fill="rgba(255,255,255,0.06)" stroke="rgba(253,224,71,0.48)" stroke-width="1.8"/>
+                    <g clip-path="url(#mgClipCal)"><rect id="macroGlassFillCal" class="macro-glass-fill" x="6" y="72" width="52" height="66" fill="url(#mgGradCal)" opacity="0.88"/></g>
+                    <ellipse cx="32" cy="10" rx="22" ry="3.2" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.3"/>
+                  </svg>
+                  <div class="macro-glass-name">Calories</div>
+                  <div class="macro-glass-val" id="macroValCal">0 / 2660</div>
+                </div>
+                <div class="macro-glass-item">
+                  <svg class="macro-glass-svg" viewBox="0 0 64 80" width="54" height="68" aria-label="Protein glass">
+                    <defs>
+                      <clipPath id="mgClipPro"><polygon points="10,10 54,10 47,72 17,72"/></clipPath>
+                      <linearGradient id="mgGradPro" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#6ee7b7"/></linearGradient>
+                    </defs>
+                    <polygon points="10,10 54,10 47,72 17,72" fill="rgba(255,255,255,0.06)" stroke="rgba(110,231,183,0.48)" stroke-width="1.8"/>
+                    <g clip-path="url(#mgClipPro)"><rect id="macroGlassFillPro" class="macro-glass-fill" x="6" y="72" width="52" height="66" fill="url(#mgGradPro)" opacity="0.88"/></g>
+                    <ellipse cx="32" cy="10" rx="22" ry="3.2" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.3"/>
+                  </svg>
+                  <div class="macro-glass-name">Protein</div>
+                  <div class="macro-glass-val" id="macroValPro">0g / 125g</div>
+                </div>
+                <div class="macro-glass-item">
+                  <svg class="macro-glass-svg" viewBox="0 0 64 80" width="54" height="68" aria-label="Carbohydrates glass">
+                    <defs>
+                      <clipPath id="mgClipCarb"><polygon points="10,10 54,10 47,72 17,72"/></clipPath>
+                      <linearGradient id="mgGradCarb" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#7dd3fc"/></linearGradient>
+                    </defs>
+                    <polygon points="10,10 54,10 47,72 17,72" fill="rgba(255,255,255,0.06)" stroke="rgba(125,211,252,0.48)" stroke-width="1.8"/>
+                    <g clip-path="url(#mgClipCarb)"><rect id="macroGlassFillCarb" class="macro-glass-fill" x="6" y="72" width="52" height="66" fill="url(#mgGradCarb)" opacity="0.88"/></g>
+                    <ellipse cx="32" cy="10" rx="22" ry="3.2" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.3"/>
+                  </svg>
+                  <div class="macro-glass-name">Carbohydrates</div>
+                  <div class="macro-glass-val" id="macroValCarb">0g / 367g</div>
+                </div>
+                <div class="macro-glass-item">
+                  <svg class="macro-glass-svg" viewBox="0 0 64 80" width="54" height="68" aria-label="Fats glass">
+                    <defs>
+                      <clipPath id="mgClipFat"><polygon points="10,10 54,10 47,72 17,72"/></clipPath>
+                      <linearGradient id="mgGradFat" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#9333ea"/><stop offset="100%" stop-color="#f472b6"/></linearGradient>
+                    </defs>
+                    <polygon points="10,10 54,10 47,72 17,72" fill="rgba(255,255,255,0.06)" stroke="rgba(244,114,182,0.48)" stroke-width="1.8"/>
+                    <g clip-path="url(#mgClipFat)"><rect id="macroGlassFillFat" class="macro-glass-fill" x="6" y="72" width="52" height="66" fill="url(#mgGradFat)" opacity="0.88"/></g>
+                    <ellipse cx="32" cy="10" rx="22" ry="3.2" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.3"/>
+                  </svg>
+                  <div class="macro-glass-name">Fats</div>
+                  <div class="macro-glass-val" id="macroValFat">0g / 77g</div>
+                </div>
               </div>
             </div>
           </div>

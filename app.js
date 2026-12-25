@@ -284,6 +284,38 @@
     return tasks.reduce((sum, t, idx) => sum + (state.checks[dIdx][idx] ? (t.xp || 15) : 0), 0);
   }
 
+  // Per-category realistic Carbohydrates (g) & Fats (g) per meal/habit slot
+  const MACRO_BY_FKEY = {
+    eggs_poultry: { c: 4, f: 15 },
+    dryfish_liver: { c: 2, f: 6 },
+    milk_curd: { c: 34, f: 12 },
+    daily_pulses: { c: 76, f: 4 },
+    seeds_nuts: { c: 12, f: 16 },
+    fruits_pantry: { c: 56, f: 14 },
+    juice_mix: { c: 32, f: 1 },
+    vitc_fruits: { c: 28, f: 1 },
+    moringa_greens: { c: 18, f: 2 },
+    crucifer_veg: { c: 52, f: 4 },
+    workout_recovery: { c: 0, f: 0 },
+    hydration_desk: { c: 0, f: 0 }
+  };
+
+  function getDayMacros(dIdx) {
+    const tasks = getDayTasks(dIdx);
+    let protein = 0, carbs = 0, fats = 0;
+    tasks.forEach((t, idx) => {
+      if (!state.checks[dIdx][idx]) return;
+      const ben = getTaskBenefits(t, dIdx, idx);
+      const pg = ben.proteinG || 0;
+      const m = MACRO_BY_FKEY[ben.fkey] || { c: 24, f: 6 };
+      protein += pg;
+      carbs += m.c;
+      fats += m.f;
+    });
+    const calories = Math.round(protein * 4 + carbs * 4 + fats * 9);
+    return { calories, protein, carbs, fats };
+  }
+
   // =========================================================================
   // DASHBOARD RENDERING
   // =========================================================================
@@ -303,7 +335,7 @@
     document.getElementById("xpLabel").textContent = `${dayXp} XP today`;
     document.getElementById("proteinHeroLabel").textContent = `${dayProt}g / ${calc.proteinGoal}g`;
     document.getElementById("macroChip").textContent =
-      `Target: ${calc.calories.toLocaleString()} kcal • ${calc.proteinGoal}g P • ${calc.carbsG}g C • ${calc.fatG}g F`;
+      `Target: ${calc.calories.toLocaleString()} Calories • ${calc.proteinGoal}g Protein • ${calc.carbsG}g Carbohydrates • ${calc.fatG}g Fats`;
 
     // 7-Day Translucent Liquid Progress Capsule (M T W T F S S)
     const dayPillsEl = document.getElementById("dashboardDayPills");
@@ -392,17 +424,19 @@
     document.getElementById("waterSub").textContent = `${wL.toFixed(2)} / ${calc.waterGoal} L`;
     document.getElementById("waterPct").textContent = `${Math.round(wPct * 100)}%`;
 
-    // Two Protein-Filled Flexed Arms sync
-    const pRatio = Math.max(0, Math.min(1, calc.proteinGoal > 0 ? dayProt / calc.proteinGoal : 0));
-    const fillY = (94 - pRatio * 80).toFixed(1);
-    const armL = document.getElementById("proteinArmFillL");
-    const armR = document.getElementById("proteinArmFillR");
-    if (armL) armL.setAttribute("y", fillY);
-    if (armR) armR.setAttribute("y", fillY);
-    const pBadge = document.getElementById("proteinArmsBadge");
-    const pPctEl = document.getElementById("proteinArmsPct");
-    if (pBadge) pBadge.textContent = `${dayProt}g / ${calc.proteinGoal}g`;
-    if (pPctEl) pPctEl.textContent = `${Math.round(pRatio * 100)}%`;
+    // Four Macro Filling Glasses sync (Calories, Protein, Carbohydrates, Fats)
+    const dm = getDayMacros(dIdx);
+    const setGlass = (fillId, valId, cur, tgt, unit) => {
+      const ratio = Math.max(0, Math.min(1, tgt > 0 ? cur / tgt : 0));
+      const fillEl = document.getElementById(fillId);
+      const valEl = document.getElementById(valId);
+      if (fillEl) fillEl.setAttribute("y", (72 - ratio * 60).toFixed(1));
+      if (valEl) valEl.textContent = `${cur}${unit} / ${tgt}${unit}`;
+    };
+    setGlass("macroGlassFillCal", "macroValCal", dm.calories, calc.calories, "");
+    setGlass("macroGlassFillPro", "macroValPro", dm.protein, calc.proteinGoal, "g");
+    setGlass("macroGlassFillCarb", "macroValCarb", dm.carbs, calc.carbsG, "g");
+    setGlass("macroGlassFillFat", "macroValFat", dm.fats, calc.fatG, "g");
 
     // Orchard Stage sync
     const oSub = document.getElementById("orchardSub");
