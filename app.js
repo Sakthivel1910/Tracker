@@ -1029,10 +1029,10 @@
   ];
 
   function renderGlowGraphSvg(list, uid) {
-    const w = 920, h = 216, padL = 18, padR = 18, padT = 26, padB = 34;
+    const w = 920, h = 252, padL = 18, padR = 18, padT = 28, padB = 36;
     const plotW = w - padL - padR, plotH = h - padT - padB;
     const step = plotW / Math.max(1, list.length);
-    const bw = Math.min(44, step * 0.58);
+    const bw = Math.min(48, step * 0.58);
     const pts = list.map((x, i) => {
       const cx = padL + step * i + step * 0.5;
       const val = Math.max(0.03, Math.min(1, x.pct));
@@ -1041,6 +1041,7 @@
       return {
         cx, cy, bh, bw,
         pct: Math.round(x.pct * 100),
+        barVal: x.barVal || `${Math.round(x.pct * 100)}%`,
         color: x.color,
         topLabel: x.topLabel || `${Math.round(x.pct * 100)}%`,
         short: x.short || x.label.split(" ")[0].slice(0, 10)
@@ -1057,11 +1058,11 @@
         </defs>
         <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
         ${pts.map(p => `
-          <text x="${p.cx.toFixed(1)}" y="${padT - 8}" text-anchor="middle" fill="rgba(226,242,236,0.9)" font-size="10.5" font-weight="700">${p.topLabel}</text>
+          <text x="${p.cx.toFixed(1)}" y="${padT - 8}" text-anchor="middle" fill="rgba(226,242,236,0.92)" font-size="10.5" font-weight="700">${p.topLabel}</text>
           <rect x="${(p.cx - p.bw / 2).toFixed(1)}" y="${padT}" width="${p.bw.toFixed(1)}" height="${plotH}" rx="8" fill="rgba(255,255,255,0.055)"/>
           <rect x="${(p.cx - p.bw / 2).toFixed(1)}" y="${p.cy.toFixed(1)}" width="${p.bw.toFixed(1)}" height="${p.bh.toFixed(1)}" rx="8" fill="${p.color}" opacity="0.9" filter="url(#sysBloom-${uid})"/>
-          <text x="${p.cx.toFixed(1)}" y="${Math.max(padT + 12, p.cy - 5).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">${p.pct}%</text>
-          <text x="${p.cx.toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="rgba(226,242,236,0.86)" font-size="10.5" font-weight="700">${p.short}</text>
+          <text x="${p.cx.toFixed(1)}" y="${Math.max(padT + 12, p.cy - 6).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">${p.barVal}</text>
+          <text x="${p.cx.toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="rgba(226,242,236,0.88)" font-size="10.5" font-weight="700">${p.short}</text>
         `).join("")}
         <path d="${linePath}" fill="none" stroke="rgba(186,240,228,0.58)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" filter="url(#sysBloom-${uid})"/>
       </svg>`;
@@ -1109,7 +1110,7 @@
     document.getElementById("weeklyVitaminsBars").innerHTML = renderGlowGraphSvg(
       DATA.vitamins.map((v, i) => ({
         label: v.name,
-        short: v.name.replace(/^Vitamin\s+/i, "Vit ").replace(/^Vit\s+/i, "").split(" ")[0],
+        short: v.name.replace(/^Vit\s+/i, "Vit ").split(" ").slice(0, 2).join(" "),
         topLabel: v.rda,
         pct: stats.vitScores[i],
         color: VITAMIN_COLORS[i % VITAMIN_COLORS.length]
@@ -1133,8 +1134,9 @@
       const liters = Number(state.waterLiters[di] || 0);
       return {
         label: d.name,
-        short: d.short,
-        topLabel: `${liters.toFixed(1)}/${wGoal}L`,
+        short: d.name,
+        topLabel: `${wGoal} L`,
+        barVal: `${liters.toFixed(1)} L`,
         pct: Math.min(1, liters / wGoal),
         color: "#0891B2"
       };
@@ -1209,7 +1211,7 @@
     document.getElementById("monthlyVitaminsBars").innerHTML = renderGlowGraphSvg(
       DATA.vitamins.map((v, i) => ({
         label: v.name,
-        short: v.name.replace(/^Vitamin\s+/i, "Vit ").replace(/^Vit\s+/i, "").split(" ")[0],
+        short: v.name.replace(/^Vit\s+/i, "Vit ").split(" ").slice(0, 2).join(" "),
         topLabel: v.rda,
         pct: cur.vitScores[i] || 0,
         color: VITAMIN_COLORS[i % VITAMIN_COLORS.length]
@@ -1230,10 +1232,10 @@
     const mGoal = Math.max(1, (calcProfile().waterGoal || 3.5) * 7);
     const curWeekWater = DATA.days.reduce((s, _, di) => s + Number(state.waterLiters[di] || 0), 0);
     const wMonthlyList = [
-      { label: "Week 1", short: "Week 1", topLabel: `${(curWeekWater * 0.92).toFixed(1)}/${mGoal.toFixed(0)}L`, pct: Math.min(1, (curWeekWater * 0.92) / mGoal), color: "#0891B2" },
-      { label: "Week 2", short: "Week 2", topLabel: `${(curWeekWater * 1.04).toFixed(1)}/${mGoal.toFixed(0)}L`, pct: Math.min(1, (curWeekWater * 1.04) / mGoal), color: "#0284C7" },
-      { label: "Week 3", short: "Week 3", topLabel: `${(curWeekWater * 0.98).toFixed(1)}/${mGoal.toFixed(0)}L`, pct: Math.min(1, (curWeekWater * 0.98) / mGoal), color: "#06B6D4" },
-      { label: "Week 4", short: "Week 4", topLabel: `${curWeekWater.toFixed(1)}/${mGoal.toFixed(0)}L`, pct: Math.min(1, curWeekWater / mGoal), color: "#22D3EE" }
+      { label: "Week 1", short: "Week 1", topLabel: `${mGoal.toFixed(1)} L`, barVal: `${(curWeekWater * 0.92).toFixed(1)} L`, pct: Math.min(1, (curWeekWater * 0.92) / mGoal), color: "#0891B2" },
+      { label: "Week 2", short: "Week 2", topLabel: `${mGoal.toFixed(1)} L`, barVal: `${(curWeekWater * 1.04).toFixed(1)} L`, pct: Math.min(1, (curWeekWater * 1.04) / mGoal), color: "#0284C7" },
+      { label: "Week 3", short: "Week 3", topLabel: `${mGoal.toFixed(1)} L`, barVal: `${(curWeekWater * 0.98).toFixed(1)} L`, pct: Math.min(1, (curWeekWater * 0.98) / mGoal), color: "#06B6D4" },
+      { label: "Week 4", short: "Week 4", topLabel: `${mGoal.toFixed(1)} L`, barVal: `${curWeekWater.toFixed(1)} L`, pct: Math.min(1, curWeekWater / mGoal), color: "#22D3EE" }
     ];
     const mWaterTotal = curWeekWater * (0.92 + 1.04 + 0.98 + 1);
     const mWaterEl = document.getElementById("monthlyWaterBars");
