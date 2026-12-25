@@ -260,5 +260,735 @@
   ],
   "booksFinished": 11,
   "cycleMode": "auto",
-  "scene": "koi"
+  "scene": "koi",
+  "customDays": [
+    {
+      "name": "Monday",
+      "short": "Mon",
+      "focus": "AM Push • Office",
+      "color": "#2563EB",
+      "tasks": [
+        {
+          "time": "5:45 AM",
+          "short": "Water + Lungs",
+          "title": "Warm Lemon Salt Water + Ice Splash + 5m Nasal Lungs",
+          "fkey": "hydration_desk",
+          "xp": 10,
+          "protein": 0
+        },
+        {
+          "time": "6:00 AM",
+          "short": "AM Push",
+          "title": "AM WORKOUT (Push): Pike 3x10, Decline 4x15, Dips 3x15",
+          "fkey": "workout_recovery",
+          "xp": 25,
+          "protein": 0
+        },
+        {
+          "time": "6:50 AM",
+          "short": "Milk+3-Seeds",
+          "title": "POST-WO MILK: Warm Milk + Ground Roasted 3-Seed Mix (13g P)",
+          "fkey": "seeds_nuts",
+          "xp": 15,
+          "protein": 13
+        },
+        {
+          "time": "8:00 AM",
+          "short": "3 Eggs",
+          "title": "BREAKFAST: 3 Whole Eggs + Oats + Almonds + Vit D3/Zn (26g P)",
+          "fkey": "eggs_poultry",
+          "xp": 20,
+          "protein": 26
+        },
+        {
+          "time": "8:15 AM",
+          "short": "Pulses+Juice",
+          "title": "AM PULSES & JUICE: Soaked Green Gram+Chickpeas + Beet/Carrot/Amla Juice+Pulp (20g P)",
+          "fkey": "juice_mix",
+          "xp": 20,
+          "protein": 20
+        },
+        {
+          "time": "1:30 PM",
+          "short": "Lunch",
+          "title": "Office Lunch: Chicken/Egg Curry + 2 Ragi + Palak + Curd w/ Ghee (36g P)",
+          "fkey": "eggs_poultry",
+          "xp": 20,
+          "protein": 36
+        },
+        {
+          "time": "1:50 PM",
+          "short": "Moringa",
+          "title": "Hot Moringa Drink: 1 Tsp Moringa Powder in Hot Water (No Tea) (2g P)",
+          "fkey": "moringa_greens",
+          "xp": 15,
+          "protein": 2
+        },
+        {
+          "time": "3:30 PM",
+          "short": "Desk Reset",
+          "title": "Office Desk: 20-20 Eyes + Chin Tucks + 1.5L Water",
+          "fkey": "hydration_desk",
+          "xp": 10,
+          "protein": 0
+        },
+        {
+          "time": "5:15 PM",
+          "short": "Peanuts",
+          "title": "Snack: 35g Roasted Peanuts (Separate) + 1 Banana (10g P)",
+          "fkey": "fruits_pantry",
+          "xp": 10,
+          "protein": 10
+        },
+        {
+          "time": "7:15 PM",
+          "short": "Warmup",
+          "title": "EVE WARMUP (10m): Dead Hang + Thoracic & Shoulder Rolls",
+          "fkey": "workout_recovery",
+          "xp": 15,
+          "protein": 0
+        },
+        {
+          "time": "7:45 PM",
+          "short": "Dinner",
+          "title": "Light Dinner: Rice + Rajma + Cabbage/Carrot + 1 Egg (18g P)",
+          "fkey": "crucifer_veg",
+          "xp": 15,
+          "protein": 18
+        },
+        {
+          "time": "9:30 PM",
+          "short": "Sleep Prep",
+          "title": "Light Sleep Prep: 4m Scalp + 4m Vagus Breath + Plain Warm Water",
+          "fkey": "hydration_desk",
+          "xp": 15,
+          "protein": 0
+        }
+      ]
+    },
+    {
+      "name": "Tuesday",
+      "short": "Tue",
+      "focus": "AM Pull • Office",
+      "color": "#059669",
+      "tasks": [
+        {
+          "time": "5:45 AM",
+          "short": "Water + Chia",
+          "title": "Warm Water + 1 Tbsp Chia + Ice Splash + 5m Nasal Lungs",
+          "fkey": "hydration_desk",
+          "xp": 10,
+          "protein": 0
+        },
+        {
+          "time": "6:00 AM",
+          "short": "AM Pull",
+          "title": "AM WORKOUT (Pull): Pullups 4x8, Chins 3x8, Rows 4x12, Hang",
+          "fkey": "workout_recovery",
+          "xp": 25,
+          "protein": 0
+        },
+        {
+          "time": "6:50 AM",
+          "short": "Milk+3-Seeds",
+          "title": "POST-WO MILK: Warm Milk + Ground Roasted 3-Seed Mix (13g P)",
+          "fkey": "seeds_nuts",
+          "xp": 15,
+          "protein": 13
+        },
+        {
+          "time": "8:00 AM",
+          "short": "3 Eggs",
+          "title": "BREAKFAST: 3-Egg Bhurji (Whole) + 2 Rotis + Almonds + D3/Zn (26g P)",
+          "fkey": "eggs_poultry",
+          "xp": 20,
+          "protein": 26
+        },
+        {
+          "time": "8:15 AM",
+          "short": "Pulses+Juice",
+          "title": "AM PULSES & JUICE: Soaked Green Gram+Chickpeas + Beet/Carrot/Amla Juice+Pulp (20g P)",
+          "fkey": "juice_mix",
+          "xp": 20,
+          "protein": 20
+        },
+        {
+          "time": "1:30 PM",
+          "short": "Lunch",
+          "title": "Office Lunch: Dal (Ghee) + Rice + Cabbage + 150g Curd (36g P)",
+          "fkey": "milk_curd",
+          "xp": 20,
+          "protein": 36
+        },
+        {
+          "time": "1:50 PM",
+          "short": "Moringa",
+          "title": "Hot Moringa Drink: 1 Tsp Moringa Powder in Hot Water (No Tea) (2g P)",
+          "fkey": "moringa_greens",
+          "xp": 15,
+          "protein": 2
+        },
+        {
+          "time": "3:30 PM",
+          "short": "Desk Reset",
+          "title": "Office Desk: 20-20 Eyes + Chin Tucks + 1.5L Water",
+          "fkey": "hydration_desk",
+          "xp": 10,
+          "protein": 0
+        },
+        {
+          "time": "5:15 PM",
+          "short": "Peanuts",
+          "title": "Snack: 35g Roasted Peanuts (Separate) + Apple w/ Skin (10g P)",
+          "fkey": "fruits_pantry",
+          "xp": 10,
+          "protein": 10
+        },
+        {
+          "time": "7:15 PM",
+          "short": "Warmup",
+          "title": "EVE WARMUP (10m): Cat-Cow + Hip Flexor & Neck Stretches",
+          "fkey": "workout_recovery",
+          "xp": 15,
+          "protein": 0
+        },
+        {
+          "time": "7:45 PM",
+          "short": "Dry Fish",
+          "title": "Light Dinner: Washed Dry Fish (Karuvadu) + 2 Rotis + Cabbage (18g P)",
+          "fkey": "dryfish_liver",
+          "xp": 15,
+          "protein": 18
+        },
+        {
+          "time": "9:30 PM",
+          "short": "Sleep Prep",
+          "title": "Light Sleep Prep: 4m Scalp + 4m Vagus Breath + Plain Warm Water",
+          "fkey": "hydration_desk",
+          "xp": 15,
+          "protein": 0
+        }
+      ]
+    },
+    {
+      "name": "Wednesday",
+      "short": "Wed",
+      "focus": "AM Handstand • Office",
+      "color": "#D97706",
+      "tasks": [
+        {
+          "time": "5:45 AM",
+          "short": "Water + Lungs",
+          "title": "Warm Lemon Salt Water + Ice Splash + 5m Nasal Lungs",
+          "fkey": "hydration_desk",
+          "xp": 10,
+          "protein": 0
+        },
+        {
+          "time": "6:00 AM",
+          "short": "AM HS/Core",
+          "title": "AM WORKOUT (HS/Core): Wall HS 4x40s, Taps 3x10, Hollow 4x35s",
+          "fkey": "workout_recovery",
+          "xp": 25,
+          "protein": 0
+        },
+        {
+          "time": "6:50 AM",
+          "short": "Milk+3-Seeds",
+          "title": "POST-WO MILK: Warm Milk + Ground Roasted 3-Seed Mix (13g P)",
+          "fkey": "seeds_nuts",
+          "xp": 15,
+          "protein": 13
+        },
+        {
+          "time": "8:00 AM",
+          "short": "3 Eggs",
+          "title": "BREAKFAST: 3 Boiled Whole Eggs + 2 Besan Chilla + Almonds (26g P)",
+          "fkey": "eggs_poultry",
+          "xp": 20,
+          "protein": 26
+        },
+        {
+          "time": "8:15 AM",
+          "short": "Pulses+Juice",
+          "title": "AM PULSES & JUICE: Soaked Green Gram+Chickpeas + Beet/Carrot/Amla Juice+Pulp (20g P)",
+          "fkey": "juice_mix",
+          "xp": 20,
+          "protein": 20
+        },
+        {
+          "time": "1:30 PM",
+          "short": "Lunch",
+          "title": "Office Lunch: Chicken/Soya Curry + 2 Ragi + Methi + Curd (36g P)",
+          "fkey": "eggs_poultry",
+          "xp": 20,
+          "protein": 36
+        },
+        {
+          "time": "1:50 PM",
+          "short": "Moringa",
+          "title": "Hot Moringa Drink: 1 Tsp Moringa Powder in Hot Water (No Tea) (2g P)",
+          "fkey": "moringa_greens",
+          "xp": 15,
+          "protein": 2
+        },
+        {
+          "time": "3:30 PM",
+          "short": "Desk Reset",
+          "title": "Office Desk: 20-20 Eyes + Chin Tucks + 1.5L Water",
+          "fkey": "hydration_desk",
+          "xp": 10,
+          "protein": 0
+        },
+        {
+          "time": "5:15 PM",
+          "short": "Peanuts",
+          "title": "Snack: 35g Roasted Peanuts (Separate) + 1 Banana (10g P)",
+          "fkey": "fruits_pantry",
+          "xp": 10,
+          "protein": 10
+        },
+        {
+          "time": "7:15 PM",
+          "short": "Warmup",
+          "title": "EVE WARMUP (10m): Wrist Rolls + Dead Hang + Deep Squat Hold",
+          "fkey": "workout_recovery",
+          "xp": 15,
+          "protein": 0
+        },
+        {
+          "time": "7:45 PM",
+          "short": "Dinner",
+          "title": "Light Dinner: Dal Khichdi (Garlic/Ghee) + Carrot/Cabbage + 2 Eggs (18g P)",
+          "fkey": "crucifer_veg",
+          "xp": 15,
+          "protein": 18
+        },
+        {
+          "time": "9:30 PM",
+          "short": "Sleep Prep",
+          "title": "Light Sleep Prep: 4m Scalp + 4m Vagus Breath + 70% Choc + Warm Water",
+          "fkey": "hydration_desk",
+          "xp": 15,
+          "protein": 0
+        }
+      ]
+    },
+    {
+      "name": "Thursday",
+      "short": "Thu",
+      "focus": "AM Legs • Office",
+      "color": "#7C3AED",
+      "tasks": [
+        {
+          "time": "5:45 AM",
+          "short": "Water + Lungs",
+          "title": "Warm Lemon Salt Water + Ice Splash + 5m Nasal Lungs",
+          "fkey": "hydration_desk",
+          "xp": 10,
+          "protein": 0
+        },
+        {
+          "time": "6:00 AM",
+          "short": "AM Legs",
+          "title": "AM WORKOUT (Legs): Split Squats 4x12, Paused 4x15, Calves 4x20",
+          "fkey": "workout_recovery",
+          "xp": 25,
+          "protein": 0
+        },
+        {
+          "time": "6:50 AM",
+          "short": "Milk+3-Seeds",
+          "title": "POST-WO MILK: Warm Milk + Ground Roasted 3-Seed Mix (13g P)",
+          "fkey": "seeds_nuts",
+          "xp": 15,
+          "protein": 13
+        },
+        {
+          "time": "8:00 AM",
+          "short": "3 Eggs",
+          "title": "BREAKFAST: 3 Whole Eggs + Oats + Almonds + Banana + D3/Zn (26g P)",
+          "fkey": "eggs_poultry",
+          "xp": 20,
+          "protein": 26
+        },
+        {
+          "time": "8:15 AM",
+          "short": "Pulses+Juice",
+          "title": "AM PULSES & JUICE: Soaked Green Gram+Chickpeas + Beet/Carrot/Amla Juice+Pulp (20g P)",
+          "fkey": "juice_mix",
+          "xp": 20,
+          "protein": 20
+        },
+        {
+          "time": "1:30 PM",
+          "short": "Lunch",
+          "title": "Office Lunch: 200g Rajma + Rice + Til Seeds + Curd (Ghee) (36g P)",
+          "fkey": "milk_curd",
+          "xp": 20,
+          "protein": 36
+        },
+        {
+          "time": "1:50 PM",
+          "short": "Moringa",
+          "title": "Hot Moringa Drink: 1 Tsp Moringa Powder in Hot Water (No Tea) (2g P)",
+          "fkey": "moringa_greens",
+          "xp": 15,
+          "protein": 2
+        },
+        {
+          "time": "3:30 PM",
+          "short": "Desk Reset",
+          "title": "Office Desk: 20-20 Eyes + Chin Tucks + 1.5L Water",
+          "fkey": "hydration_desk",
+          "xp": 10,
+          "protein": 0
+        },
+        {
+          "time": "5:15 PM",
+          "short": "Peanuts",
+          "title": "Snack: 35g Roasted Peanuts (Separate) + Apple w/ Skin (10g P)",
+          "fkey": "fruits_pantry",
+          "xp": 10,
+          "protein": 10
+        },
+        {
+          "time": "7:15 PM",
+          "short": "Warmup",
+          "title": "EVE WARMUP (10m): Quad/Couch Stretch + Gentle Calf Release",
+          "fkey": "workout_recovery",
+          "xp": 15,
+          "protein": 0
+        },
+        {
+          "time": "7:45 PM",
+          "short": "Dinner",
+          "title": "Light Dinner: Chicken/Mutton Curry + 2 Rotis + Garlic Beans (18g P)",
+          "fkey": "crucifer_veg",
+          "xp": 15,
+          "protein": 18
+        },
+        {
+          "time": "9:30 PM",
+          "short": "Sleep Prep",
+          "title": "Light Sleep Prep: 4m Scalp + 4m Vagus Breath + Plain Warm Water",
+          "fkey": "hydration_desk",
+          "xp": 15,
+          "protein": 0
+        }
+      ]
+    },
+    {
+      "name": "Friday",
+      "short": "Fri",
+      "focus": "AM Circuit • Office",
+      "color": "#E11D48",
+      "tasks": [
+        {
+          "time": "5:45 AM",
+          "short": "Water + Lungs",
+          "title": "Warm Salt Water + Ice Splash + 5m Nasal Lungs",
+          "fkey": "hydration_desk",
+          "xp": 10,
+          "protein": 0
+        },
+        {
+          "time": "6:00 AM",
+          "short": "AM Circuit",
+          "title": "AM WORKOUT (Circuit 4 Rds): 10 Pull, 15 Push, 15 JumpSq, 30s HS",
+          "fkey": "workout_recovery",
+          "xp": 25,
+          "protein": 0
+        },
+        {
+          "time": "6:50 AM",
+          "short": "Milk+3-Seeds",
+          "title": "POST-WO MILK: Warm Milk + Ground Roasted 3-Seed Mix (13g P)",
+          "fkey": "seeds_nuts",
+          "xp": 15,
+          "protein": 13
+        },
+        {
+          "time": "8:00 AM",
+          "short": "3 Eggs",
+          "title": "BREAKFAST: 3-Egg Spinach Scramble + 2 Toast + Almonds (26g P)",
+          "fkey": "eggs_poultry",
+          "xp": 20,
+          "protein": 26
+        },
+        {
+          "time": "8:15 AM",
+          "short": "Pulses+Juice",
+          "title": "AM PULSES & JUICE: Soaked Green Gram+Chickpeas + Beet/Carrot/Amla Juice+Pulp (20g P)",
+          "fkey": "juice_mix",
+          "xp": 20,
+          "protein": 20
+        },
+        {
+          "time": "1:30 PM",
+          "short": "Lunch",
+          "title": "Office Lunch: Chicken Curry + 2 Ragi + Palak + Curd (36g P)",
+          "fkey": "eggs_poultry",
+          "xp": 20,
+          "protein": 36
+        },
+        {
+          "time": "1:50 PM",
+          "short": "Moringa",
+          "title": "Hot Moringa Drink: 1 Tsp Moringa Powder in Hot Water (No Tea) (2g P)",
+          "fkey": "moringa_greens",
+          "xp": 15,
+          "protein": 2
+        },
+        {
+          "time": "3:30 PM",
+          "short": "Desk Reset",
+          "title": "Office Desk: 20-20 Eyes + Chin Tucks + 1.5L Water",
+          "fkey": "hydration_desk",
+          "xp": 10,
+          "protein": 0
+        },
+        {
+          "time": "5:15 PM",
+          "short": "Peanuts",
+          "title": "Snack: 35g Roasted Peanuts (Separate) + 1 Banana (10g P)",
+          "fkey": "fruits_pantry",
+          "xp": 10,
+          "protein": 10
+        },
+        {
+          "time": "7:15 PM",
+          "short": "Warmup",
+          "title": "EVE WARMUP (10m): Spinal Decompress + Shoulder Mobility",
+          "fkey": "workout_recovery",
+          "xp": 15,
+          "protein": 0
+        },
+        {
+          "time": "7:45 PM",
+          "short": "Dry Fish",
+          "title": "Light Dinner: Washed Dry Fish / Egg Curry + Rice + Garlic Cauli (18g P)",
+          "fkey": "dryfish_liver",
+          "xp": 15,
+          "protein": 18
+        },
+        {
+          "time": "9:30 PM",
+          "short": "Sleep Prep",
+          "title": "Light Sleep Prep: 4m Scalp + 4m Vagus Breath + 70% Choc + Warm Water",
+          "fkey": "hydration_desk",
+          "xp": 15,
+          "protein": 0
+        }
+      ]
+    },
+    {
+      "name": "Saturday",
+      "short": "Sat",
+      "focus": "AM Mobility • Liver",
+      "color": "#0D9488",
+      "tasks": [
+        {
+          "time": "5:45 AM",
+          "short": "Weight Log",
+          "title": "Warm Water + Lemon + Empty-Stomach Morning Weight Log",
+          "fkey": "hydration_desk",
+          "xp": 10,
+          "protein": 5
+        },
+        {
+          "time": "6:00 AM",
+          "short": "AM Mobility",
+          "title": "AM WORKOUT (Mobility): Chin Tucks 3x15, Cat-Cow 5m, Pigeon 2m",
+          "fkey": "workout_recovery",
+          "xp": 25,
+          "protein": 0
+        },
+        {
+          "time": "6:50 AM",
+          "short": "Milk+3-Seeds",
+          "title": "POST-WO MILK: Warm Milk + Ground Roasted 3-Seed Mix (13g P)",
+          "fkey": "seeds_nuts",
+          "xp": 15,
+          "protein": 13
+        },
+        {
+          "time": "8:00 AM",
+          "short": "3 Eggs",
+          "title": "BREAKFAST: 3-Egg Whole Omelet + 2 Rotis + Almonds + D3/Zn (26g P)",
+          "fkey": "eggs_poultry",
+          "xp": 20,
+          "protein": 26
+        },
+        {
+          "time": "8:15 AM",
+          "short": "Pulses+Juice",
+          "title": "AM PULSES & JUICE: Soaked Green Gram+Chickpeas + Beet/Carrot/Amla Juice+Pulp (20g P)",
+          "fkey": "juice_mix",
+          "xp": 20,
+          "protein": 20
+        },
+        {
+          "time": "1:30 PM",
+          "short": "Organ Dose",
+          "title": "ORGAN SUPER-DOSE: 100g Liver/Chicken + 2 Rotis + Curd (36g P)",
+          "fkey": "dryfish_liver",
+          "xp": 20,
+          "protein": 36
+        },
+        {
+          "time": "1:50 PM",
+          "short": "Moringa",
+          "title": "Hot Moringa Drink: 1 Tsp Moringa Powder in Hot Water (No Tea) (2g P)",
+          "fkey": "moringa_greens",
+          "xp": 15,
+          "protein": 2
+        },
+        {
+          "time": "3:30 PM",
+          "short": "Eye Reset",
+          "title": "Eye Reset: 3m Warm Eye Palming + 20ft Vision Sprints + 1.5L Water",
+          "fkey": "hydration_desk",
+          "xp": 10,
+          "protein": 0
+        },
+        {
+          "time": "5:15 PM",
+          "short": "Peanuts",
+          "title": "Snack: 35g Roasted Peanuts (Separate) + Tender Coconut/Apple (10g P)",
+          "fkey": "fruits_pantry",
+          "xp": 10,
+          "protein": 10
+        },
+        {
+          "time": "7:15 PM",
+          "short": "Warmup",
+          "title": "EVE WARMUP (10m): Easy Stretching + Joint Rotation Flow",
+          "fkey": "workout_recovery",
+          "xp": 15,
+          "protein": 0
+        },
+        {
+          "time": "7:45 PM",
+          "short": "Dinner",
+          "title": "Light Dinner: Veg Dal Khichdi (Cabbage/Garlic) + 2 Boiled Eggs (18g P)",
+          "fkey": "crucifer_veg",
+          "xp": 15,
+          "protein": 18
+        },
+        {
+          "time": "9:30 PM",
+          "short": "Scalp/Sleep",
+          "title": "Light Sleep Prep: Warm Oil 4m Scalp Massage + 4m Vagus Breath",
+          "fkey": "hydration_desk",
+          "xp": 15,
+          "protein": 0
+        }
+      ]
+    },
+    {
+      "name": "Sunday",
+      "short": "Sun",
+      "focus": "Sunlight • Reset",
+      "color": "#EA580C",
+      "tasks": [
+        {
+          "time": "6:15 AM",
+          "short": "Sun Walk",
+          "title": "Warm Water + 25m Bare-Skin Morning Sunlight Walk (Natural D3)",
+          "fkey": "hydration_desk",
+          "xp": 15,
+          "protein": 0
+        },
+        {
+          "time": "6:45 AM",
+          "short": "Rest Breath",
+          "title": "REST DAY: Light Morning Joint Rotations + Deep Rib Breathing",
+          "fkey": "workout_recovery",
+          "xp": 15,
+          "protein": 0
+        },
+        {
+          "time": "7:00 AM",
+          "short": "Milk+3-Seeds",
+          "title": "POST-WALK MILK: Warm Milk + Ground Roasted 3-Seed Mix (13g P)",
+          "fkey": "seeds_nuts",
+          "xp": 15,
+          "protein": 13
+        },
+        {
+          "time": "8:10 AM",
+          "short": "3 Eggs",
+          "title": "BREAKFAST: 3-Egg Shakshuka (Tomato/Onion) + 2 Rotis + Almonds (26g P)",
+          "fkey": "eggs_poultry",
+          "xp": 20,
+          "protein": 26
+        },
+        {
+          "time": "8:25 AM",
+          "short": "Pulses+Juice",
+          "title": "AM PULSES & JUICE: Soaked Green Gram+Chickpeas + Beet/Carrot/Amla Juice+Pulp (20g P)",
+          "fkey": "juice_mix",
+          "xp": 20,
+          "protein": 20
+        },
+        {
+          "time": "1:30 PM",
+          "short": "Sun Feast",
+          "title": "Sunday Feast: Homemade Chicken Biryani + Mint Raita Curd (36g P)",
+          "fkey": "eggs_poultry",
+          "xp": 20,
+          "protein": 36
+        },
+        {
+          "time": "1:50 PM",
+          "short": "Moringa",
+          "title": "Hot Moringa Drink: 1 Tsp Moringa Powder in Hot Water + Soak AM Box (2g P)",
+          "fkey": "moringa_greens",
+          "xp": 15,
+          "protein": 2
+        },
+        {
+          "time": "3:30 PM",
+          "short": "Weekly Audit",
+          "title": "Weekly Audit: Log Weight + Batch Roast/Grind 3-Seeds + Peanuts + 3L",
+          "fkey": "hydration_desk",
+          "xp": 15,
+          "protein": 0
+        },
+        {
+          "time": "5:15 PM",
+          "short": "Peanuts",
+          "title": "Snack: 35g Roasted Peanuts (Separate) + Apple w/ Skin (10g P)",
+          "fkey": "fruits_pantry",
+          "xp": 10,
+          "protein": 10
+        },
+        {
+          "time": "7:15 PM",
+          "short": "Sunset Walk",
+          "title": "EVE WARMUP (15m): Relaxing Sunset Walk + Neck Release",
+          "fkey": "workout_recovery",
+          "xp": 15,
+          "protein": 0
+        },
+        {
+          "time": "7:45 PM",
+          "short": "Soup Dinner",
+          "title": "Light Dinner: Cabbage, Carrot, Garlic Veg Soup + 2 Boiled Eggs (18g P)",
+          "fkey": "crucifer_veg",
+          "xp": 15,
+          "protein": 18
+        },
+        {
+          "time": "9:30 PM",
+          "short": "Sleep Prep",
+          "title": "Light Sleep Prep: 4m Scalp + 4m Vagus Breath + Plain Warm Water",
+          "fkey": "hydration_desk",
+          "xp": 15,
+          "protein": 0
+        }
+      ]
+    }
+  ]
 }
