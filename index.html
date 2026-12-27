@@ -224,50 +224,43 @@
               <span class="badge-soft" id="sleepDiffBadge">—</span>
             </div>
             <div class="sleep-arc-wrap">
-              <svg class="sleep-face-moon-svg" id="sleepSvg" viewBox="0 0 200 170" width="176" height="148" aria-label="Crescent Moon Sleep Mood">
+              <svg class="sleep-face-moon-svg" id="sleepSvg" viewBox="0 0 200 170" width="176" height="148" aria-label="Cartoon Crescent Moon Sleep Mood">
                 <defs>
                   <linearGradient id="sleepGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" stop-color="#c084fc" />
                     <stop offset="55%" stop-color="#f472b6" />
                     <stop offset="100%" stop-color="#fde68a" />
                   </linearGradient>
-                  <radialGradient id="crescentBodyGrad" cx="32%" cy="38%" r="72%">
-                    <stop offset="0%" stop-color="#ffffff" />
-                    <stop offset="38%" stop-color="#dbeafe" />
-                    <stop offset="72%" stop-color="#60a5fa" />
-                    <stop offset="100%" stop-color="#1e3a8a" />
-                  </radialGradient>
-                  <linearGradient id="crescentShadeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.22" />
-                    <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.62" />
+                  <linearGradient id="cartoonMoonGrad" x1="18%" y1="10%" x2="88%" y2="92%">
+                    <stop offset="0%" stop-color="#fef9c3" />
+                    <stop offset="52%" stop-color="#fde047" />
+                    <stop offset="100%" stop-color="#f59e0b" />
                   </linearGradient>
                   <filter id="moonGlow" x="-40%" y="-40%" width="180%" height="180%">
-                    <feGaussianBlur stdDeviation="5.5" result="blur" />
+                    <feGaussianBlur stdDeviation="5" result="blur" />
                     <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
                   </filter>
                 </defs>
-                <!-- Soft twilight mist & stars -->
-                <circle cx="24" cy="34" r="1.6" fill="#bae6fd" opacity="0.8"/>
-                <circle cx="170" cy="30" r="1.8" fill="#fde68a" opacity="0.85"/>
-                <circle cx="176" cy="126" r="1.5" fill="#c7d2fe" opacity="0.78"/>
-                <circle cx="22" cy="134" r="1.4" fill="#e2e8f0" opacity="0.7"/>
-                <path d="M12 138 Q56 130 96 144 Q146 152 188 136" fill="none" stroke="rgba(147,197,253,0.22)" stroke-width="6" stroke-linecap="round"/>
-                <!-- Sculpted Crescent Moon where inner edge forms brow, eye socket, nose & chin -->
+                <!-- Cute Cartoon Stars -->
+                <circle cx="24" cy="34" r="2.2" fill="#fde047" opacity="0.85"/>
+                <circle cx="170" cy="30" r="2.6" fill="#bae6fd" opacity="0.85"/>
+                <circle cx="174" cy="128" r="2.0" fill="#fde68a" opacity="0.8"/>
+                <circle cx="22" cy="134" r="1.8" fill="#e2e8f0" opacity="0.75"/>
+                <!-- Cartoon Crescent Moon Body -->
                 <path id="sleepCrescentBody"
-                      d="M144 22 C96 10 42 36 32 82 C22 128 62 158 124 150 C142 148 156 138 164 126 C140 134 114 126 102 108 C96 98 112 94 118 86 C122 80 106 72 100 62 C94 48 116 28 144 22 Z"
-                      fill="url(#crescentBodyGrad)" stroke="rgba(224,242,254,0.65)" stroke-width="1.2" filter="url(#moonGlow)"/>
-                <!-- Soft lunar cheek & crater shading -->
-                <path d="M52 56 C44 82 52 114 78 132 C58 124 44 96 52 56 Z" fill="url(#crescentShadeGrad)"/>
-                <circle cx="54" cy="112" r="5" fill="rgba(59,130,246,0.16)"/>
-                <circle cx="68" cy="132" r="3.5" fill="rgba(59,130,246,0.14)"/>
-                <!-- Naturally Recessed Eye Socket & Brow Ridge -->
-                <path id="sleepMoonBrow" d="M68 58 Q82 50 96 57" fill="none" stroke="rgba(30, 58, 138, 0.72)" stroke-width="3.2" stroke-linecap="round"/>
-                <path d="M72 67 Q84 61 95 66 Q84 74 72 67 Z" fill="rgba(239, 246, 255, 0.92)" stroke="rgba(30, 58, 138, 0.45)" stroke-width="1"/>
-                <circle cx="85" cy="66.5" r="3.1" fill="#1e3a8a"/>
-                <circle cx="86" cy="65.5" r="1.1" fill="#ffffff"/>
-                <!-- Soft Sculpted Mouth Contour (No harsh sticker stroke) -->
-                <path id="sleepMoonMouth" d="M66 104 Q88 122 108 106" fill="none" stroke="rgba(30, 58, 138, 0.78)" stroke-width="3.2" stroke-linecap="round"/>
-                <path d="M72 112 Q88 122 102 112" fill="none" stroke="rgba(255, 255, 255, 0.45)" stroke-width="1.2" stroke-linecap="round"/>
+                      d="M140 20 C90 10 40 40 34 86 C28 132 68 158 124 150 C142 147 156 138 164 126 C136 136 106 124 98 96 C90 68 110 34 140 20 Z"
+                      fill="url(#cartoonMoonGrad)" stroke="#fef08a" stroke-width="2.6" stroke-linejoin="round" filter="url(#moonGlow)"/>
+                <!-- Cartoon Rosy Cheek -->
+                <ellipse cx="64" cy="96" rx="9" ry="5.5" fill="#fb7185" opacity="0.34"/>
+                <!-- Cartoon Brow & Cute Expressive Eye -->
+                <path id="sleepMoonBrow" d="M62 56 Q74 47 86 55" fill="none" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+                <ellipse cx="75" cy="70" rx="7.5" ry="9" fill="#1e293b"/>
+                <circle cx="77.5" cy="66.5" r="2.8" fill="#ffffff"/>
+                <circle cx="72.5" cy="73.5" r="1.3" fill="#ffffff" opacity="0.75"/>
+                <!-- Cute Cartoon Nose Bump -->
+                <path d="M96 76 Q108 82 97 89" fill="none" stroke="#b45309" stroke-width="2.6" stroke-linecap="round"/>
+                <!-- Cartoon Smile / Sad Mouth -->
+                <path id="sleepMoonMouth" d="M64 106 Q82 122 98 104" fill="none" stroke="#78350f" stroke-width="3.4" stroke-linecap="round"/>
               </svg>
               <div class="sleep-readout">
                 <span class="sleep-hours" id="sleepHoursText">7.5h</span>

@@ -2069,7 +2069,9 @@ th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; let
   max-height: 68px;
 }
 
-.shelf-props-right { display: flex; align-items: flex-end; gap: 18px; margin-left: auto; }
+.shelf-props-right { display: flex; align-items: flex-end; gap: 14px; margin-left: auto; line-height: 0; }
+.shelf-props-right svg,
+.shelf-props-right > * { display: block; flex-shrink: 0; }
 .goal-frame {
   width: 68px; height: 76px;
   background: #fdf8ee;
@@ -2113,9 +2115,15 @@ th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; let
 }
 @keyframes flicker { 0%{transform:scale(1) rotate(-2deg);opacity:.92} 100%{transform:scale(1.14) rotate(3deg);opacity:1} }
 
-.cat-prop { position: relative; width: 68px; height: 78px; flex-shrink: 0; }
-.cat-eye { animation: catBlink 4.8s infinite; transform-origin: center; }
-@keyframes catBlink { 0%,94%,100%{transform:scaleY(1)} 97%{transform:scaleY(0.1)} }
+.cat-prop { position: relative; width: 58px; height: 64px; flex-shrink: 0; display: block; }
+.cat-prop.cat-small { width: 48px; height: 54px; }
+@media (max-width: 720px) {
+  .shelf-props-right { gap: 10px; width: 100%; justify-content: flex-end; }
+  .pot-prop { width: 54px; height: 66px; }
+  .goal-frame { width: 56px; height: 64px; }
+  .cat-prop { width: 46px; height: 52px; }
+  .cat-prop.cat-small { width: 38px; height: 44px; }
+}
 
 /* Translucent Glass Open-Book Reader Modal */
 .open-book-card {

@@ -736,37 +736,65 @@
           ${addBtnHtml}
         </div>
         <div class="shelf-props-right">
-          <svg viewBox="0 0 60 72" width="70" height="84" title="Lotus Sanctuary Bonsai">
-            <path d="M30 42 Q22 28 12 22 M30 42 Q36 25 46 18 M30 42 L31 12" stroke="#78350f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-            <circle cx="12" cy="22" r="6.5" fill="#c4b5fd"/><circle cx="12" cy="30" r="4.5" fill="#a78bfa"/>
+          <svg class="pot-prop" viewBox="0 0 60 72" width="68" height="82" title="Lotus Sanctuary Bonsai">
+            <path d="M30 46 Q22 30 12 24 M30 46 Q36 27 46 20 M30 46 L31 12" stroke="#78350f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <circle cx="12" cy="24" r="6.5" fill="#c4b5fd"/><circle cx="12" cy="32" r="4.5" fill="#a78bfa"/>
             <circle cx="31" cy="12" r="7.5" fill="#ddd6fe"/><circle cx="31" cy="21" r="5.2" fill="#8b5cf6"/>
-            <circle cx="46" cy="18" r="6.8" fill="#c4b5fd"/><circle cx="46" cy="26" r="4.8" fill="#a78bfa"/>
-            <circle cx="24" cy="28" r="5.5" fill="#4ade80" opacity="0.85"/>
-            <circle cx="38" cy="30" r="5.2" fill="#22c55e" opacity="0.82"/>
-            <path d="M16 42 L44 42 Q48 56 40 67 L20 67 Q12 56 16 42 Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
-            <path d="M16 50 Q30 55 44 50" fill="none" stroke="#3b82f6" stroke-width="1.8"/>
+            <circle cx="46" cy="20" r="6.8" fill="#c4b5fd"/><circle cx="46" cy="28" r="4.8" fill="#a78bfa"/>
+            <circle cx="24" cy="30" r="5.5" fill="#4ade80" opacity="0.85"/>
+            <circle cx="38" cy="32" r="5.2" fill="#22c55e" opacity="0.82"/>
+            <path d="M16 46 L44 46 Q48 59 40 72 L20 72 Q12 59 16 46 Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+            <path d="M16 55 Q30 60 44 55" fill="none" stroke="#3b82f6" stroke-width="1.8"/>
           </svg>
           <div class="goal-frame">
             <strong>${fin}</strong>
             <span>of 20 books</span>
           </div>
           <div class="candle-prop" title="Sanctuary Candle"><span class="candle-flame"></span></div>
-          <svg class="cat-prop" viewBox="0 0 64 74" title="Sanctuary Cat">
-            <path d="M18 68 L18 40 Q18 28 30 28 Q42 28 42 40 L42 68 Z" fill="#18181b"/>
-            <path d="M22 68 L22 45 Q30 41 38 45 L38 68 Z" fill="#27272a"/>
-            <circle cx="30" cy="21" r="11.5" fill="#18181b"/>
-            <polygon points="19,15 17,3 27,11" fill="#18181b"/>
-            <polygon points="41,15 43,3 33,11" fill="#18181b"/>
-            <polygon points="20,13 19,6 25,10.5" fill="#f472b6" opacity="0.65"/>
-            <polygon points="40,13 41,6 35,10.5" fill="#f472b6" opacity="0.65"/>
-            <path d="M42 60 Q57 54 54 36 Q52 29 48 31" stroke="#18181b" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-            <path d="M20 31 Q30 35 40 31" stroke="#ef4444" stroke-width="2.6" fill="none"/>
-            <circle cx="30" cy="34.5" r="2.8" fill="#facc15"/>
-            <ellipse class="cat-eye" cx="25" cy="21" rx="2.4" ry="2.6" fill="#fde047"/>
-            <ellipse class="cat-eye" cx="35" cy="21" rx="2.4" ry="2.6" fill="#fde047"/>
-            <circle cx="25.4" cy="20.2" r="0.9" fill="#09090b"/>
-            <circle cx="35.4" cy="20.2" r="0.9" fill="#09090b"/>
-            <path d="M16 23 L10 21 M16 26 L10 27 M44 23 L50 21 M44 26 L50 27" stroke="rgba(226,232,240,0.45)" stroke-width="1" stroke-linecap="round"/>
+          <!-- Two Sitting Side-View White Cats flush on shelf (y=74) -->
+          <svg class="cat-prop" viewBox="0 0 64 74" title="White Sanctuary Cat">
+            <!-- Curved Tail -->
+            <path d="M16 68 Q4 64 6 44 Q8 34 14 36" fill="none" stroke="#f1f5f9" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Side-View Sitting Body -->
+            <path d="M16 74 Q14 48 28 36 Q38 30 44 44 L46 74 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+            <path d="M36 52 Q44 58 46 74 L38 74 Z" fill="#e2e8f0"/>
+            <!-- Side-View Head facing right -->
+            <circle cx="39" cy="24" r="11.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+            <!-- Ear -->
+            <polygon points="31,15 29,3 39,12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+            <polygon points="32,14 31,6 37,12" fill="#fbcfe8"/>
+            <!-- Snout, Nose & Calm Side-Profile Eye -->
+            <ellipse cx="49" cy="27" rx="4.5" ry="3.5" fill="#f8fafc"/>
+            <circle cx="52.5" cy="26" r="1.4" fill="#f472b6"/>
+            <path d="M40 22 Q43 20 46 22" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="43.5" cy="22.5" r="1.5" fill="#0f172a"/>
+            <!-- Collar & Bell -->
+            <path d="M31 33 Q40 36 47 33" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="46" cy="36" r="2.2" fill="#fde047"/>
+            <!-- Front Paw flush at y=74 -->
+            <ellipse cx="46" cy="71.5" rx="5.5" ry="2.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+          </svg>
+          <svg class="cat-prop cat-small" viewBox="0 0 64 74" title="White Companion Cat">
+            <!-- Curved Tail -->
+            <path d="M48 68 Q60 64 58 44 Q56 34 50 36" fill="none" stroke="#f1f5f9" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Side-View Sitting Body facing left -->
+            <path d="M48 74 Q50 48 36 36 Q26 30 20 44 L18 74 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+            <path d="M28 52 Q20 58 18 74 L26 74 Z" fill="#e2e8f0"/>
+            <!-- Side-View Head facing left -->
+            <circle cx="25" cy="24" r="11.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+            <!-- Ear -->
+            <polygon points="33,15 35,3 25,12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+            <polygon points="32,14 33,6 27,12" fill="#fbcfe8"/>
+            <!-- Snout, Nose & Calm Side-Profile Eye -->
+            <ellipse cx="15" cy="27" rx="4.5" ry="3.5" fill="#f8fafc"/>
+            <circle cx="11.5" cy="26" r="1.4" fill="#f472b6"/>
+            <path d="M18 22 Q21 20 24 22" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20.5" cy="22.5" r="1.5" fill="#0f172a"/>
+            <!-- Collar & Bell -->
+            <path d="M17 33 Q24 36 33 33" fill="none" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="18" cy="36" r="2.2" fill="#fde047"/>
+            <!-- Front Paw flush at y=74 -->
+            <ellipse cx="18" cy="71.5" rx="5.5" ry="2.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
           </svg>
         </div>
       </div>
@@ -815,20 +843,20 @@
     const moodEl = document.getElementById("sleepMoodText");
     const svgEl = document.getElementById("sleepSvg");
     if (hrs >= 7.0) {
-      if (mouthEl) mouthEl.setAttribute("d", "M66 104 Q88 124 110 104");
-      if (browEl) browEl.setAttribute("d", "M68 57 Q82 49 96 56");
+      if (mouthEl) mouthEl.setAttribute("d", "M64 106 Q82 124 98 104");
+      if (browEl) browEl.setAttribute("d", "M62 56 Q74 47 86 55");
       if (moodEl) moodEl.textContent = "Happy Moon • Great Sleep!";
-      if (svgEl) svgEl.style.filter = "drop-shadow(0 0 16px rgba(125, 211, 252, 0.58))";
+      if (svgEl) svgEl.style.filter = "drop-shadow(0 0 16px rgba(253, 224, 71, 0.52))";
     } else if (hrs >= 6.0) {
-      if (mouthEl) mouthEl.setAttribute("d", "M68 109 Q88 111 106 108");
-      if (browEl) browEl.setAttribute("d", "M68 58 Q82 56 96 58");
+      if (mouthEl) mouthEl.setAttribute("d", "M66 110 Q82 112 96 109");
+      if (browEl) browEl.setAttribute("d", "M62 57 Q74 55 86 57");
       if (moodEl) moodEl.textContent = "Calm Moon • Aim for 7–8h";
-      if (svgEl) svgEl.style.filter = "drop-shadow(0 0 10px rgba(148, 163, 184, 0.42))";
+      if (svgEl) svgEl.style.filter = "drop-shadow(0 0 10px rgba(253, 224, 71, 0.34))";
     } else {
-      if (mouthEl) mouthEl.setAttribute("d", "M66 116 Q88 96 108 115");
-      if (browEl) browEl.setAttribute("d", "M66 61 Q82 55 96 51");
+      if (mouthEl) mouthEl.setAttribute("d", "M64 118 Q82 98 98 117");
+      if (browEl) browEl.setAttribute("d", "M60 60 Q74 54 86 50");
       if (moodEl) moodEl.textContent = "Sad Moon • Needs More Sleep";
-      if (svgEl) svgEl.style.filter = "drop-shadow(0 0 8px rgba(99, 102, 241, 0.45)) saturate(0.75)";
+      if (svgEl) svgEl.style.filter = "drop-shadow(0 0 8px rgba(148, 163, 184, 0.38)) saturate(0.75)";
     }
 
     // Sync Moon-Style Night-Shade Slider (0..8h)
