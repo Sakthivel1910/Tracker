@@ -301,7 +301,7 @@
     {
       "id": "t3",
       "text": "Roast 500g Peanuts separately for 5:15 PM snack",
-      "done": false,
+      "done": true,
       "startAt": 1798359738427,
       "endAt": 1798446138427
     },
@@ -315,10 +315,10 @@
   ],
   "taskStats": {
     "created": 0,
-    "completed": 2,
+    "completed": 3,
     "missed": 0,
     "deleted": 0,
-    "score": 2
+    "score": 3
   },
   "taskEvents": [
     {
@@ -334,6 +334,13 @@
       "delta": 1,
       "score": 2,
       "label": "Batch roast & grind Pump"
+    },
+    {
+      "ts": 1798360489448,
+      "type": "complete",
+      "delta": 1,
+      "score": 3,
+      "label": "Roast 500g Peanuts separ"
     }
   ],
   "books": [
