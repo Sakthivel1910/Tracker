@@ -294,7 +294,7 @@
     {
       "id": "t2",
       "text": "Batch roast & grind Pumpkin + Sunflower + Flax seeds",
-      "done": false,
+      "done": true,
       "startAt": 1798359738427,
       "endAt": 1798446138427
     },
@@ -315,10 +315,10 @@
   ],
   "taskStats": {
     "created": 0,
-    "completed": 1,
+    "completed": 2,
     "missed": 0,
     "deleted": 0,
-    "score": 1
+    "score": 2
   },
   "taskEvents": [
     {
@@ -327,6 +327,13 @@
       "delta": 1,
       "score": 1,
       "label": "Soak 1/2 cup Green Gram "
+    },
+    {
+      "ts": 1798360487271,
+      "type": "complete",
+      "delta": 1,
+      "score": 2,
+      "label": "Batch roast & grind Pump"
     }
   ],
   "books": [
