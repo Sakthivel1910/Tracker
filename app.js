@@ -1058,19 +1058,21 @@
     const p = state.profile;
     const calc = calcProfile();
     const userName = (p.name && String(p.name).trim()) || "Sakthi";
-    document.getElementById("profileForm").innerHTML = `
+    const formEl = document.getElementById("profileForm");
+    if (!formEl.querySelector("[data-prof]")) {
+      formEl.innerHTML = `
       <label style="grid-column:span 2">Name<input type="text" data-prof="name" value="${userName}" placeholder="Your name" /></label>
-      <label>Age (Years)<input type="number" data-prof="age" value="${p.age}" min="14" max="90" /></label>
+      <label>Age (Years)<input type="number" inputmode="numeric" data-prof="age" value="${p.age}" min="14" max="90" /></label>
       <label>Sex
         <select data-prof="sex">
           <option value="M" ${p.sex === "M" ? "selected" : ""}>Male (M)</option>
           <option value="F" ${p.sex === "F" ? "selected" : ""}>Female (F)</option>
         </select>
       </label>
-      <label>Height (cm)<input type="number" data-prof="heightCm" value="${p.heightCm}" min="120" max="220" /></label>
-      <label>Current Weight (kg)<input type="number" step="0.1" data-prof="weightKg" value="${p.weightKg}" /></label>
-      <label>Target Weight (kg)<input type="number" step="0.1" data-prof="targetKg" value="${p.targetKg}" /></label>
-      <label>Weekly Pace (kg/wk)<input type="number" step="0.05" data-prof="paceKgWk" value="${p.paceKgWk}" /></label>
+      <label>Height (cm)<input type="number" inputmode="decimal" data-prof="heightCm" value="${p.heightCm}" min="120" max="220" /></label>
+      <label>Current Weight (kg)<input type="number" inputmode="decimal" step="0.1" data-prof="weightKg" value="${p.weightKg}" /></label>
+      <label>Target Weight (kg)<input type="number" inputmode="decimal" step="0.1" data-prof="targetKg" value="${p.targetKg}" /></label>
+      <label>Weekly Pace (kg/wk)<input type="number" inputmode="decimal" step="0.05" data-prof="paceKgWk" value="${p.paceKgWk}" /></label>
       <label style="grid-column:span 2">Activity Level
         <select data-prof="activity">
           <option value="Sedentary" ${p.activity === "Sedentary" ? "selected" : ""}>Sedentary (Desk Only • 1.2)</option>
@@ -1079,6 +1081,14 @@
           <option value="Intense" ${p.activity === "Intense" ? "selected" : ""}>Intense (Athlete • 1.725)</option>
         </select>
       </label>`;
+    } else {
+      formEl.querySelectorAll("[data-prof]").forEach(el => {
+        if (el === document.activeElement) return;
+        const k = el.dataset.prof;
+        const targetVal = k === "name" ? userName : String(p[k] ?? "");
+        if (el.value !== targetVal) el.value = targetVal;
+      });
+    }
 
     const tiles = [
       ["Daily Protein Goal", `${calc.proteinGoal} g/day`],
@@ -2229,7 +2239,12 @@
     const profEl = e.target.closest("[data-prof]");
     if (profEl) {
       const key = profEl.dataset.prof;
-      state.profile[key] = (profEl.tagName === "SELECT" || profEl.type === "text") ? profEl.value : Number(profEl.value);
+      if (profEl.tagName === "SELECT" || profEl.type === "text") {
+        state.profile[key] = profEl.value;
+      } else {
+        if (profEl.value === "" || Number.isNaN(Number(profEl.value))) return;
+        state.profile[key] = Number(profEl.value);
+      }
       saveState();
       applyThemeAndHero();
       renderProfileTab();

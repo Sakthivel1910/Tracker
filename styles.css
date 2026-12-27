@@ -1396,6 +1396,15 @@ html[data-cycle="day"] .glass-rim {
   border-color: rgba(154, 231, 209, 0.65);
   box-shadow: 0 0 0 3px rgba(122, 212, 189, 0.16);
 }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
 .form-grid select option { background: #0d2629; color: #F2F7F1; }
 .metrics-grid {
   display: grid;
