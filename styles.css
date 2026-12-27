@@ -188,7 +188,7 @@ html, body {
 .hero-banner {
   position: relative;
   width: 100%;
-  min-height: clamp(190px, 21vw, 265px);
+  min-height: clamp(240px, 23vw, 295px);
   border-radius: var(--radius-xl);
   overflow: hidden;
   background: transparent;
@@ -233,12 +233,15 @@ html, body {
   max-width: min(560px, 52%);
 }
 
-/* Frameless Hero Analog Clock, Timer & Stopwatch directly over animated pond */
+/* Frameless Hero 3-Column Horizontal-Aligned Clock, Timer & Stopwatch */
 .hero-clock-zone {
   pointer-events: auto;
-  display: flex;
-  align-items: flex-start;
-  gap: clamp(14px, 2vw, 26px);
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-items: center;
+  align-items: center;
+  column-gap: clamp(18px, 2.5vw, 36px);
+  row-gap: 6px;
   margin-left: auto;
   padding: 2px 4px;
   background: transparent;
@@ -246,33 +249,25 @@ html, body {
   box-shadow: none;
   text-shadow: 0 2px 14px rgba(4, 22, 22, 0.78), 0 1px 3px rgba(0, 0, 0, 0.65);
 }
-.hero-analog-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
+.hc-c1 { grid-column: 1; }
+.hc-c2 { grid-column: 2; }
+.hc-c3 { grid-column: 3; }
+.hc-r1 { grid-row: 1; }
+.hc-r2 { grid-row: 2; }
+.hc-r3 { grid-row: 3; }
+.hc-r4 { grid-row: 4; }
+.hc-r5 { grid-row: 5; align-self: start; margin-top: 4px; }
 .hero-analog-svg,
 .hero-sub-dial {
   display: block;
-  filter: drop-shadow(0 4px 12px rgba(4, 22, 22, 0.55));
+  filter: drop-shadow(0 4px 14px rgba(4, 22, 22, 0.6));
 }
-.hero-sub-dial {
-  margin-top: 6px;
-}
-.hero-live-time {
-  font-size: 13.5px;
+.hero-clock-sub {
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #ffffff;
-  font-variant-numeric: tabular-nums;
-}
-.hero-clock-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 3px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(232, 250, 245, 0.72);
 }
 .hero-clock-label {
   display: flex;
@@ -2337,6 +2332,54 @@ th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; let
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+/* 24-Hour Tasks Tab */
+.tasks-create-grid {
+  display: grid;
+  grid-template-columns: 1fr 260px 120px auto;
+  gap: 10px;
+  align-items: center;
+}
+.tasks-create-grid input,
+.tasks-create-grid select {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--glass-text);
+  font-size: 13px;
+  font-weight: 600;
+  color-scheme: dark;
+}
+.tasks-create-grid select option {
+  background: #0d2629;
+  color: #F2F7F1;
+}
+.task-window-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #9ae7d1;
+  margin-left: 8px;
+}
+@media (max-width: 900px) {
+  .tasks-create-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .hero-clock-zone {
+    column-gap: 8px;
+    row-gap: 5px;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .hero-analog-svg,
+  .hero-sub-dial {
+    width: 62px;
+    height: 62px;
+  }
+  .hero-clock-actions[id="timerPresets"] {
+    grid-column: 1 / -1;
+  }
 }
 
 

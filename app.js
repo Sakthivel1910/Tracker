@@ -33,6 +33,7 @@
     })),
     userTasks: structuredClone(DATA.initialTasks),
     dailyCustomTasksByDate: {},
+    timedTasks: [],
     books: [],
     booksFinished: 0,
     monthlyArchive: {},
@@ -458,51 +459,99 @@
     renderBalanceRings(dIdx, calc);
   }
 
-  function ensureDailyTasksForDate(dateKey) {
-    if (!state.dailyCustomTasksByDate || typeof state.dailyCustomTasksByDate !== "object") {
-      state.dailyCustomTasksByDate = {};
+  function ensureTimedTasks() {
+    const now = Date.now();
+    if (!Array.isArray(state.timedTasks)) state.timedTasks = [];
+    // Migrate legacy userTasks once if timedTasks is empty
+    if (state.timedTasks.length === 0 && Array.isArray(state.userTasks) && state.userTasks.length) {
+      state.timedTasks = state.userTasks.map((t, i) => ({
+        id: t.id || `tt_${now}_${i}`,
+        text: t.text,
+        done: !!t.done,
+        startAt: now,
+        endAt: now + 24 * 3600 * 1000
+      }));
     }
-    if (!state.dailyCustomTasksByDate[dateKey]) {
-      if (dateKey === todayISO() && Array.isArray(state.userTasks) && state.userTasks.length) {
-        state.dailyCustomTasksByDate[dateKey] = structuredClone(state.userTasks);
-      } else {
-        state.dailyCustomTasksByDate[dateKey] = [];
-      }
-    }
-    return state.dailyCustomTasksByDate[dateKey];
+    // Automatically drop tasks whose 24-hour window has ended
+    const beforeLen = state.timedTasks.length;
+    state.timedTasks = state.timedTasks.filter(t => t && typeof t.endAt === "number" && t.endAt > now);
+    if (state.timedTasks.length !== beforeLen) saveState(false);
+    return state.timedTasks;
+  }
+
+  function fmtRemaining24h(ms) {
+    const rem = Math.max(0, ms);
+    const hrs = Math.floor(rem / 3600000);
+    const mins = Math.floor((rem % 3600000) / 60000);
+    return `${hrs}h ${mins}m left`;
   }
 
   function renderTasksWidget() {
-    const picker = document.getElementById("taskDatePicker");
-    if (picker && picker.value !== selectedTaskDate) picker.value = selectedTaskDate;
-    const tasks = ensureDailyTasksForDate(selectedTaskDate);
-    const doneCnt = tasks.filter(t => t.done).length;
-    document.getElementById("tasksSub").textContent = `${doneCnt} of ${tasks.length} done • ${selectedTaskDate}`;
+    const now = Date.now();
+    const all = ensureTimedTasks();
+    const todayActive = all.filter(t => t.startAt <= now && t.endAt > now);
+    const doneCnt = todayActive.filter(t => t.done).length;
+    const subEl = document.getElementById("tasksSub");
+    if (subEl) subEl.textContent = `${doneCnt} of ${todayActive.length} active • 24h window`;
     const listEl = document.getElementById("tasksList");
-    const sig = `${selectedTaskDate}|` + tasks.map(t => t.id || t.text).join("|");
-    if (listEl.dataset.sig === sig && listEl.children.length === tasks.length) {
-      tasks.forEach((t, idx) => {
-        const row = listEl.children[idx];
-        if (row) row.classList.toggle("done", !!t.done);
-      });
+    if (!listEl) return;
+    if (!todayActive.length) {
+      listEl.innerHTML = `<div class="task-item" style="justify-content:center;opacity:0.78;cursor:default"><span class="task-txt">No active 24h tasks. Create tasks in the Tasks tab.</span></div>`;
       return;
     }
-    listEl.dataset.sig = sig;
-    if (!tasks.length) {
-      listEl.innerHTML = `<div class="task-item" style="justify-content:center;opacity:0.75;cursor:default"><span class="task-txt">No temporary tasks for ${selectedTaskDate}. Click + to add.</span></div>`;
-      return;
-    }
-    listEl.innerHTML = tasks.map((t, idx) => `
-      <div class="task-item ${t.done ? "done" : ""}" data-utask-idx="${idx}">
+    listEl.innerHTML = todayActive.map(t => `
+      <div class="task-item ${t.done ? "done" : ""}" data-ttask-toggle="${t.id}">
         <div class="task-item-left">
           <span class="liquid-cb" style="--h-color:#B4A0E8; --h-tint:rgba(180,160,232,0.38)">
             <span class="liquid-cb-fill"></span>
             <svg class="liquid-cb-tick" viewBox="0 0 14 14"><path d="M2.5 7.5L5.5 10.5L11.5 3.5"/></svg>
           </span>
-          <span class="task-txt">${t.text}</span>
+          <span class="task-txt">${t.text}<span class="task-window-badge">${fmtRemaining24h(t.endAt - now)}</span></span>
         </div>
-        <button class="task-del" type="button" data-utask-del="${idx}" title="Remove">✕</button>
       </div>`).join("");
+  }
+
+  function renderTasksTab() {
+    const todayEl = document.getElementById("tasksTabTodayList");
+    const tmrwEl = document.getElementById("tasksTabTomorrowList");
+    if (!todayEl || !tmrwEl) return;
+    const now = Date.now();
+    const all = ensureTimedTasks();
+    const todayList = all.filter(t => t.startAt <= now && t.endAt > now);
+    const tmrwList = all.filter(t => t.startAt > now);
+
+    const statsEl = document.getElementById("tasksTabStats");
+    if (statsEl) statsEl.textContent = `${todayList.length} Active Today • ${tmrwList.length} Scheduled Tomorrow`;
+    const tcEl = document.getElementById("tasksTodayCount");
+    const mcEl = document.getElementById("tasksTomorrowCount");
+    if (tcEl) tcEl.textContent = `${todayList.length}`;
+    if (mcEl) mcEl.textContent = `${tmrwList.length}`;
+
+    const renderRow = (t, isTomorrow) => {
+      const sTime = new Date(t.startAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const eTime = new Date(t.endAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const meta = isTomorrow
+        ? `Starts tomorrow ${sTime} • Ends +24h`
+        : `${fmtRemaining24h(t.endAt - now)} • Ends ${eTime}`;
+      return `
+        <div class="task-item ${t.done ? "done" : ""}" data-ttask-toggle="${t.id}">
+          <div class="task-item-left">
+            <span class="liquid-cb" style="--h-color:#B4A0E8; --h-tint:rgba(180,160,232,0.38)">
+              <span class="liquid-cb-fill"></span>
+              <svg class="liquid-cb-tick" viewBox="0 0 14 14"><path d="M2.5 7.5L5.5 10.5L11.5 3.5"/></svg>
+            </span>
+            <span class="task-txt">${t.text}<span class="task-window-badge">${meta}</span></span>
+          </div>
+          <button class="task-del" type="button" data-ttask-del="${t.id}" title="Remove task">✕</button>
+        </div>`;
+    };
+
+    todayEl.innerHTML = todayList.length
+      ? todayList.map(t => renderRow(t, false)).join("")
+      : `<div class="task-item" style="justify-content:center;opacity:0.75;cursor:default"><span class="task-txt">No active tasks for today. Add one above!</span></div>`;
+    tmrwEl.innerHTML = tmrwList.length
+      ? tmrwList.map(t => renderRow(t, true)).join("")
+      : `<div class="task-item" style="justify-content:center;opacity:0.75;cursor:default"><span class="task-txt">No tasks scheduled for tomorrow yet.</span></div>`;
   }
 
   function renderLibraryWidget() {
@@ -1481,6 +1530,7 @@
   function renderAll() {
     applyThemeAndHero();
     renderDashboard();
+    renderTasksTab();
     renderWeekTab();
     renderEditTab();
     renderProfileTab();
@@ -2065,22 +2115,31 @@
       return;
     }
 
-    const utDel = e.target.closest("[data-utask-del]");
-    if (utDel) {
-      e.stopPropagation();
-      const tasks = ensureDailyTasksForDate(selectedTaskDate);
-      tasks.splice(Number(utDel.dataset.utaskDel), 1);
-      saveState();
-      renderTasksWidget();
+    if (e.target.closest("#openTasksTabBtn")) {
+      document.querySelector('.nav-btn[data-tab="tasks"]')?.click();
       return;
     }
-    const utRow = e.target.closest("[data-utask-idx]");
-    if (utRow) {
-      const i = Number(utRow.dataset.utaskIdx);
-      const tasks = ensureDailyTasksForDate(selectedTaskDate);
-      if (tasks[i]) tasks[i].done = !tasks[i].done;
+
+    const ttDel = e.target.closest("[data-ttask-del]");
+    if (ttDel) {
+      e.stopPropagation();
+      const id = ttDel.dataset.ttaskDel;
+      const tasks = ensureTimedTasks();
+      const idx = tasks.findIndex(t => t.id === id);
+      if (idx >= 0) tasks.splice(idx, 1);
       saveState();
       renderTasksWidget();
+      renderTasksTab();
+      return;
+    }
+    const ttRow = e.target.closest("[data-ttask-toggle]");
+    if (ttRow) {
+      const id = ttRow.dataset.ttaskToggle;
+      const t = ensureTimedTasks().find(x => x.id === id);
+      if (t) t.done = !t.done;
+      saveState();
+      renderTasksWidget();
+      renderTasksTab();
       return;
     }
   });
@@ -2184,7 +2243,7 @@
       return `${mm}:${ss}`;
     };
 
-    const dialCirc = 2 * Math.PI * 20;
+    const dialCirc = 2 * Math.PI * 28;
     const tArc = document.getElementById("timerDialArc");
     const swArc = document.getElementById("swDialArc");
     if (tArc) tArc.style.strokeDasharray = `${dialCirc}`;
@@ -2196,7 +2255,7 @@
       const pct = targetSec > 0 ? Math.max(0, Math.min(1, remainingSec / targetSec)) : 0;
       if (tArc) tArc.style.strokeDashoffset = `${dialCirc * (1 - pct)}`;
       const tHand = document.getElementById("timerHand");
-      if (tHand) tHand.setAttribute("transform", `rotate(${((1 - pct) * 360).toFixed(1)} 24 24)`);
+      if (tHand) tHand.setAttribute("transform", `rotate(${((1 - pct) * 360).toFixed(1)} 32 32)`);
       if (linkedPill && linkedTxt) {
         if (linkedTask) {
           linkedPill.classList.remove("hidden");
@@ -2213,7 +2272,7 @@
       const secFrac = (swElapsed % 60) / 60;
       if (swArc) swArc.style.strokeDashoffset = `${dialCirc * (1 - secFrac)}`;
       const sHand = document.getElementById("swHand");
-      if (sHand) sHand.setAttribute("transform", `rotate(${(secFrac * 360).toFixed(1)} 24 24)`);
+      if (sHand) sHand.setAttribute("transform", `rotate(${(secFrac * 360).toFixed(1)} 32 32)`);
     };
 
     const stopTimer = () => {
@@ -2338,36 +2397,50 @@
     renderSw();
   }
 
-  const taskForm = document.getElementById("taskAddForm");
-  document.getElementById("addTaskInlineBtn").addEventListener("click", () => {
-    taskForm.classList.toggle("hidden");
-    if (!taskForm.classList.contains("hidden")) document.getElementById("taskAddInput").focus();
-  });
   document.getElementById("quickAddBtn").addEventListener("click", () => {
-    document.querySelector('.nav-btn[data-tab="dashboard"]').click();
-    taskForm.classList.remove("hidden");
-    document.getElementById("taskAddInput").focus();
+    document.querySelector('.nav-btn[data-tab="tasks"]')?.click();
+    document.getElementById("newTaskTitleInput")?.focus();
   });
-  const taskDatePicker = document.getElementById("taskDatePicker");
-  if (taskDatePicker) {
-    taskDatePicker.value = selectedTaskDate;
-    taskDatePicker.addEventListener("change", (e) => {
-      selectedTaskDate = e.target.value || todayISO();
+
+  const taskTabForm = document.getElementById("taskTabForm");
+  const startTimeInp = document.getElementById("newTaskStartTime");
+  if (startTimeInp) {
+    const now = new Date();
+    startTimeInp.value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  }
+  if (taskTabForm) {
+    taskTabForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("newTaskTitleInput");
+      const dayChoice = document.getElementById("newTaskDayChoice")?.value || "today";
+      const timeVal = document.getElementById("newTaskStartTime")?.value || "";
+      const txt = inp ? inp.value.trim() : "";
+      if (!txt) return;
+
+      const base = new Date();
+      if (dayChoice === "tomorrow") base.setDate(base.getDate() + 1);
+      if (timeVal && /^\d{2}:\d{2}$/.test(timeVal)) {
+        const [hh, mm] = timeVal.split(":").map(Number);
+        base.setHours(hh, mm, 0, 0);
+      }
+      // If scheduled for Today at an earlier time today, anchor 24h window from now so it stays active 24h
+      const startAt = dayChoice === "today" ? Math.min(base.getTime(), Date.now()) : base.getTime();
+      const endAt = startAt + 24 * 3600 * 1000;
+
+      ensureTimedTasks().push({
+        id: `tt_${Date.now()}`,
+        text: txt,
+        done: false,
+        startAt,
+        endAt
+      });
+      if (inp) inp.value = "";
+      saveState();
       renderTasksWidget();
+      renderTasksTab();
+      showToast(dayChoice === "tomorrow" ? "Scheduled 24h task for Tomorrow!" : "Added 24h task for Today!");
     });
   }
-  taskForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const inp = document.getElementById("taskAddInput");
-    const txt = inp.value.trim();
-    if (!txt) return;
-    const tasks = ensureDailyTasksForDate(selectedTaskDate);
-    tasks.push({ id: `t_${Date.now()}`, text: txt, done: false, date: selectedTaskDate });
-    inp.value = "";
-    taskForm.classList.add("hidden");
-    saveState();
-    renderTasksWidget();
-  });
 
   function startWaterGlassLoop() {
     const cvs = document.getElementById("waterCanvas");
