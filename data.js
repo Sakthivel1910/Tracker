@@ -225,12 +225,7 @@ window.TRACKER_DATA = {
     { title: "Spark", color: "#6d28d9", h: 84 },
     { title: "Endure", color: "#334155", h: 79 }
   ],
-  initialTasks: [
-    { id: "t1", text: "Soak Green Gram + Chana + Black Rice at 9:00 PM", done: false },
-    { id: "t2", text: "Batch roast & grind Flax + Pumpkin + Sunflower seeds", done: false },
-    { id: "t3", text: "Roast 500g Peanuts separately for 7:00 PM snack", done: false },
-    { id: "t4", text: "Log Sunday AM empty-stomach weight in Profile (55 -> 70 kg)", done: false }
-  ],
+  initialTasks: [],
   guideCards: [
     { title: "8:15 AM Moringa+Curry Leaf + Juice+Pulp (After 4 Eggs)", body: "Moringa & Curry Leaf carry fat-soluble Vitamins A & K plus Iron. Taking 100ml warm Moringa+Curry Leaf right after 7:45 AM Egg Yolks—paired with Amla Vit C & Green Gram/Chana/Black Rice—maximizes both Vitamin A/K and Iron absorption." },
     { title: "4:30 PM Boiled Plain Milk (Office Flask)", body: "Taking plain milk at 4:30 PM keeps Calcium completely separate from your 8:15 AM Iron/Amla/Pulses and 1:30 PM Keerai lunch, supporting Bone density with zero Iron-absorption conflict." },

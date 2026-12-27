@@ -905,11 +905,11 @@
     let phaseIdx = 0;
     let rem = 4;
 
-    const setLungBlue = (yVal) => {
+    const setLungBlue = (hVal) => {
       const fl = document.getElementById("lungAirFillL");
       const fr = document.getElementById("lungAirFillR");
-      if (fl) fl.setAttribute("y", yVal);
-      if (fr) fr.setAttribute("y", yVal);
+      if (fl) fl.setAttribute("height", hVal);
+      if (fr) fr.setAttribute("height", hVal);
     };
 
     const applyPhase = () => {
@@ -917,8 +917,8 @@
       orb.classList.remove("inhale", "hold", "exhale");
       void orb.offsetWidth;
       orb.classList.add(p.cls);
-      if (p.cls === "inhale" || p.cls === "hold") setLungBlue("32");
-      else setLungBlue("130");
+      if (p.cls === "inhale" || p.cls === "hold") setLungBlue("98");
+      else setLungBlue("0");
       lbl.textContent = `${p.name} (${rem})`;
     };
 
@@ -927,11 +927,11 @@
       clearInterval(iv);
       iv = null;
       orb.classList.remove("inhale", "hold", "exhale");
-      setLungBlue("130");
+      setLungBlue("0");
       lbl.textContent = "Begin";
     };
 
-    setLungBlue("130");
+    setLungBlue("0");
 
     orb.addEventListener("click", () => {
       if (running) {

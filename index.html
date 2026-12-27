@@ -331,16 +331,17 @@
                     </filter>
                   </defs>
                   <!-- Trachea & Bronchi -->
-                  <path d="M90 12 L90 46 M90 44 C82 54 68 62 56 72 M90 44 C98 54 112 62 124 72" fill="none" stroke="#e0f2fe" stroke-width="4.5" stroke-linecap="round" filter="url(#lungGlow)"/>
+                  <path d="M90 10 L90 46 M90 44 C82 54 68 62 56 72 M90 44 C98 54 112 62 124 72" fill="none" stroke="rgba(224,242,254,0.45)" stroke-width="5" stroke-linecap="round"/>
+                  <path id="lungTracheaAir" class="lung-trachea-air" d="M90 10 L90 46 M90 44 C82 54 68 62 56 72 M90 44 C98 54 112 62 124 72" fill="none" stroke="#7dd3fc" stroke-width="3.6" stroke-linecap="round" filter="url(#lungGlow)"/>
                   <!-- Empty Translucent Lung Shells -->
                   <path d="M80 42 C62 36 32 54 24 88 C18 112 28 126 52 124 C68 122 80 112 82 94 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(224,242,254,0.68)" stroke-width="1.8"/>
                   <path d="M100 42 C118 36 148 54 156 88 C162 112 152 126 128 124 C112 122 100 112 98 94 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(224,242,254,0.68)" stroke-width="1.8"/>
-                  <!-- Blue Air Fill (Starts Empty at y=130) -->
+                  <!-- Blue Air Fill (Enters from Top Trachea & Fills Top-Down) -->
                   <g clip-path="url(#lungClipL)" filter="url(#lungGlow)">
-                    <rect id="lungAirFillL" class="lung-air-fill" x="10" y="130" width="80" height="105" fill="url(#lungBlueFill)"/>
+                    <rect id="lungAirFillL" class="lung-air-fill" x="10" y="32" width="80" height="0" fill="url(#lungBlueFill)"/>
                   </g>
                   <g clip-path="url(#lungClipR)" filter="url(#lungGlow)">
-                    <rect id="lungAirFillR" class="lung-air-fill" x="90" y="130" width="80" height="105" fill="url(#lungBlueFill)"/>
+                    <rect id="lungAirFillR" class="lung-air-fill" x="90" y="32" width="80" height="0" fill="url(#lungBlueFill)"/>
                   </g>
                   <!-- Inner airway branches -->
                   <path d="M56 72 C48 84 44 96 42 108 M58 80 C64 88 68 98 70 106 M124 72 C132 84 136 96 138 108 M122 80 C116 88 112 98 110 106" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="1.6" stroke-linecap="round"/>
@@ -382,7 +383,7 @@
             <div class="card-head">
               <div>
                 <h2 class="card-title">Daily Rhythm Sky</h2>
-                <p class="card-sub">5:45 AM → 9:00 AM–1:30 PM Work Focus → 10:00 PM Sleep</p>
+                <p class="card-sub">5:45 AM → 9:00 AM Office → 1:30 PM Lunch → 7:00 PM Home → 10:00 PM Sleep</p>
               </div>
               <span class="badge-soft" id="nowClockBadge">Now</span>
             </div>
@@ -390,7 +391,13 @@
               <div class="sky-pills-layer" id="skyPillsLayer"></div>
               <div class="sky-now-line" id="skyNowLine"></div>
               <div class="sky-axis">
-                <span>6 AM</span><span>9 AM</span><span>12 PM</span><span>3 PM</span><span>6 PM</span><span>9 PM</span>
+                <span style="left:5.7%">6 AM</span>
+                <span style="left:22.9%">9 AM</span>
+                <span style="left:40%">12 PM</span>
+                <span style="left:57.1%">3 PM</span>
+                <span style="left:74.3%">6 PM</span>
+                <span style="left:91.4%">9 PM</span>
+                <span style="left:97.1%">10 PM</span>
               </div>
             </div>
           </div>

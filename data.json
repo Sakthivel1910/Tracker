@@ -36,12 +36,7 @@
     { "w1": 0, "w2": "", "w3": "", "w4": "" },
     { "w1": 0, "w2": "", "w3": "", "w4": "" }
   ],
-  "userTasks": [
-    { "id": "t1", "text": "Soak Green Gram + Chana + Black Rice at 9:00 PM", "done": false },
-    { "id": "t2", "text": "Batch roast & grind Flax + Pumpkin + Sunflower seeds", "done": false },
-    { "id": "t3", "text": "Roast 500g Peanuts separately for 7:00 PM snack", "done": false },
-    { "id": "t4", "text": "Log Sunday AM empty-stomach weight in Profile (55 -> 70 kg)", "done": false }
-  ],
+  "userTasks": [],
   "dailyCustomTasksByDate": {},
   "timedTasks": [],
   "taskStats": { "created": 0, "completed": 0, "missed": 0, "deleted": 0, "score": 0 },
