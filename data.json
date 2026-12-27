@@ -308,17 +308,17 @@
     {
       "id": "t4",
       "text": "Log Sunday AM empty-stomach weight in Profile",
-      "done": false,
+      "done": true,
       "startAt": 1798359738427,
       "endAt": 1798446138427
     }
   ],
   "taskStats": {
     "created": 0,
-    "completed": 3,
+    "completed": 4,
     "missed": 0,
     "deleted": 0,
-    "score": 3
+    "score": 4
   },
   "taskEvents": [
     {
@@ -341,6 +341,13 @@
       "delta": 1,
       "score": 3,
       "label": "Roast 500g Peanuts separ"
+    },
+    {
+      "ts": 1798360492159,
+      "type": "complete",
+      "delta": 1,
+      "score": 4,
+      "label": "Log Sunday AM empty-stom"
     }
   ],
   "books": [
