@@ -287,38 +287,38 @@
     {
       "id": "t1",
       "text": "Soak 1/2 cup Green Gram + Chickpeas at 9:00 PM",
-      "done": true,
+      "done": false,
       "startAt": 1798359738427,
       "endAt": 1798446138427
     },
     {
       "id": "t2",
       "text": "Batch roast & grind Pumpkin + Sunflower + Flax seeds",
-      "done": true,
+      "done": false,
       "startAt": 1798359738427,
       "endAt": 1798446138427
     },
     {
       "id": "t3",
       "text": "Roast 500g Peanuts separately for 5:15 PM snack",
-      "done": true,
+      "done": false,
       "startAt": 1798359738427,
       "endAt": 1798446138427
     },
     {
       "id": "t4",
       "text": "Log Sunday AM empty-stomach weight in Profile",
-      "done": true,
+      "done": false,
       "startAt": 1798359738427,
       "endAt": 1798446138427
     }
   ],
   "taskStats": {
     "created": 0,
-    "completed": 4,
+    "completed": 0,
     "missed": 0,
     "deleted": 0,
-    "score": 4
+    "score": 0
   },
   "taskEvents": [
     {
@@ -347,6 +347,34 @@
       "type": "complete",
       "delta": 1,
       "score": 4,
+      "label": "Log Sunday AM empty-stom"
+    },
+    {
+      "ts": 1798360508785,
+      "type": "uncomplete",
+      "delta": -1,
+      "score": 3,
+      "label": "Soak 1/2 cup Green Gram "
+    },
+    {
+      "ts": 1798360509287,
+      "type": "uncomplete",
+      "delta": -1,
+      "score": 2,
+      "label": "Batch roast & grind Pump"
+    },
+    {
+      "ts": 1798360509800,
+      "type": "uncomplete",
+      "delta": -1,
+      "score": 1,
+      "label": "Roast 500g Peanuts separ"
+    },
+    {
+      "ts": 1798360510361,
+      "type": "uncomplete",
+      "delta": -1,
+      "score": 0,
       "label": "Log Sunday AM empty-stom"
     }
   ],
