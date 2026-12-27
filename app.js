@@ -6,7 +6,7 @@
   const DEFAULT_STATE = {
     selectedDay: (new Date().getDay() + 6) % 7, // 0=Mon..6=Sun
     waterLiters: [2.5, 1.75, 0, 0, 0, 0, 0],
-    sleepHours: [7.5, 7.0, 8.0, 6.5, 7.5, 8.0, 8.5],
+    sleepHours: [7.5, 7.0, 8.0, 6.5, 7.5, 8.0, 8.0],
     breatheCycles: 0,
     checks: [
       [true, true, true, true, true, true, true, true, true, true, false, false],
@@ -34,6 +34,8 @@
     userTasks: structuredClone(DATA.initialTasks),
     dailyCustomTasksByDate: {},
     timedTasks: [],
+    taskStats: { created: 0, completed: 0, missed: 0, deleted: 0, score: 0 },
+    taskEvents: [],
     books: [],
     booksFinished: 0,
     monthlyArchive: {},
@@ -459,6 +461,40 @@
     renderBalanceRings(dIdx, calc);
   }
 
+  function ensureTaskStats() {
+    if (!state.taskStats || typeof state.taskStats !== "object") {
+      state.taskStats = { created: 0, completed: 0, missed: 0, deleted: 0, score: 0 };
+    }
+    if (!Array.isArray(state.taskEvents)) state.taskEvents = [];
+    return state.taskStats;
+  }
+
+  function recordTaskEvent(type, delta, label, taskId = null) {
+    const st = ensureTaskStats();
+    if (type === "create") st.created += 1;
+    if (type === "complete") st.completed += 1;
+    if (type === "miss") st.missed += 1;
+    if (type === "delete") st.deleted += 1;
+    st.score = (st.score || 0) + delta;
+    state.taskEvents.push({ ts: Date.now(), type, delta, score: st.score, taskId, label: String(label || "").slice(0, 24) });
+    if (state.taskEvents.length > 60) state.taskEvents = state.taskEvents.slice(-60);
+  }
+
+  function removeTaskCompleteEvent(taskId) {
+    const st = ensureTaskStats();
+    const idx = state.taskEvents.map(e => e.type === "complete" && e.taskId === taskId).lastIndexOf(true);
+    if (idx >= 0) {
+      state.taskEvents.splice(idx, 1);
+      st.completed = Math.max(0, st.completed - 1);
+    }
+    let running = 0;
+    state.taskEvents.forEach(ev => {
+      running += (ev.delta || 0);
+      ev.score = running;
+    });
+    st.score = running;
+  }
+
   function ensureTimedTasks() {
     const now = Date.now();
     if (!Array.isArray(state.timedTasks)) state.timedTasks = [];
@@ -472,10 +508,13 @@
         endAt: now + 24 * 3600 * 1000
       }));
     }
-    // Automatically drop tasks whose 24-hour window has ended
-    const beforeLen = state.timedTasks.length;
-    state.timedTasks = state.timedTasks.filter(t => t && typeof t.endAt === "number" && t.endAt > now);
-    if (state.timedTasks.length !== beforeLen) saveState(false);
+    // Automatically drop tasks whose 24-hour window has ended (-1 if missed!)
+    const expired = state.timedTasks.filter(t => t && typeof t.endAt === "number" && t.endAt <= now);
+    if (expired.length) {
+      expired.forEach(t => { if (!t.done) recordTaskEvent("miss", -1, t.text); });
+      state.timedTasks = state.timedTasks.filter(t => t && typeof t.endAt === "number" && t.endAt > now);
+      saveState(false);
+    }
     return state.timedTasks;
   }
 
@@ -552,6 +591,65 @@
     tmrwEl.innerHTML = tmrwList.length
       ? tmrwList.map(t => renderRow(t, true)).join("")
       : `<div class="task-item" style="justify-content:center;opacity:0.75;cursor:default"><span class="task-txt">No tasks scheduled for tomorrow yet.</span></div>`;
+
+    renderTasksScoreGraph();
+  }
+
+  function renderTasksScoreGraph() {
+    const kpiEl = document.getElementById("tasksKpiStrip");
+    const graphEl = document.getElementById("tasksScoreGraph");
+    const badgeEl = document.getElementById("tasksScoreBadge");
+    if (!kpiEl || !graphEl) return;
+
+    const st = ensureTaskStats();
+    if (badgeEl) badgeEl.textContent = `Score: ${st.score >= 0 ? `+${st.score}` : st.score}`;
+    kpiEl.innerHTML = `
+      <div class="dc-kpi-box"><span>Created</span><strong>${st.created}</strong></div>
+      <div class="dc-kpi-box"><span>Completed (+1)</span><strong>${st.completed}</strong></div>
+      <div class="dc-kpi-box"><span>Missed (−1)</span><strong>${st.missed}</strong></div>
+      <div class="dc-kpi-box"><span>Deleted (0)</span><strong>${st.deleted}</strong></div>`;
+
+    const evs = state.taskEvents.length
+      ? [{ ts: state.taskEvents[0].ts, type: "start", delta: 0, score: 0, label: "Start" }, ...state.taskEvents]
+      : [{ ts: Date.now(), type: "start", delta: 0, score: 0, label: "Start" }];
+
+    const w = 900, h = 190, padL = 44, padR = 24, padT = 22, padB = 30;
+    const plotW = w - padL - padR, plotH = h - padT - padB;
+    const scores = evs.map(e => e.score);
+    const maxAbs = Math.max(2, ...scores.map(s => Math.abs(s)));
+    const yFor = (val) => padT + ((maxAbs - val) / (2 * maxAbs)) * plotH;
+    const zeroY = yFor(0);
+    const stepX = evs.length > 1 ? plotW / (evs.length - 1) : 0;
+    const pts = evs.map((e, i) => ({
+      cx: evs.length > 1 ? padL + i * stepX : padL + plotW / 2,
+      cy: yFor(e.score),
+      score: e.score,
+      type: e.type,
+      tLbl: new Date(e.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    }));
+    const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(" ");
+
+    graphEl.innerHTML = `
+      <svg class="systems-glow-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Task momentum +1/-1 graph">
+        <defs>
+          <filter id="taskGlow" x="-35%" y="-35%" width="170%" height="170%">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${w - padR}" y2="${zeroY.toFixed(1)}" stroke="rgba(255,255,255,0.28)" stroke-dasharray="4 4"/>
+        <text x="10" y="${(zeroY + 4).toFixed(1)}" fill="rgba(226,242,236,0.75)" font-size="10" font-weight="700">0</text>
+        <text x="10" y="${(padT + 8).toFixed(1)}" fill="#6ee7b7" font-size="10" font-weight="700">+${maxAbs}</text>
+        <text x="10" y="${(padT + plotH).toFixed(1)}" fill="#fda4af" font-size="10" font-weight="700">-${maxAbs}</text>
+        <path d="${linePath}" fill="none" stroke="#7ad4bd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#taskGlow)"/>
+        ${pts.map(p => {
+          const col = p.score > 0 ? "#34d399" : p.score < 0 ? "#fb7185" : "#fde047";
+          return `
+            <circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="4.5" fill="${col}" stroke="#0b2424" stroke-width="1.5" filter="url(#taskGlow)"/>
+            <text x="${p.cx.toFixed(1)}" y="${(p.cy - 9).toFixed(1)}" text-anchor="middle" fill="${col}" font-size="10" font-weight="700">${p.score > 0 ? `+${p.score}` : p.score}</text>
+            <text x="${p.cx.toFixed(1)}" y="${h - 8}" text-anchor="middle" fill="rgba(226,242,236,0.68)" font-size="9">${p.tLbl}</text>`;
+        }).join("")}
+      </svg>`;
   }
 
   function renderLibraryWidget() {
@@ -687,8 +785,8 @@
   // DRAGGABLE SLEEP MOON ARC
   // =========================================================================
   function renderSleepArc(dIdx) {
-    const hrs = state.sleepHours[dIdx] || 7.5;
-    const norm = Math.max(0, Math.min(1, (hrs - 4) / 6)); // 4h..10h
+    const hrs = Math.max(0, Math.min(8, Number(state.sleepHours[dIdx] ?? 7.5)));
+    const norm = Math.max(0, Math.min(1, hrs / 8)); // 0h..8h max
     const angle = Math.PI * (1 - norm); // pi (left) -> 0 (right)
     const cx = 120 + 90 * Math.cos(angle);
     const cy = 115 - 90 * Math.sin(angle);
@@ -704,11 +802,29 @@
     document.getElementById("sleepHoursText").textContent = `${hrs.toFixed(1)}h`;
     const diff = 8 - hrs;
     document.getElementById("sleepDiffBadge").textContent =
-      diff > 0 ? `${diff.toFixed(1)}h short of 8h` : "Optimal 8h+";
+      diff > 0 ? `${diff.toFixed(1)}h short of 8h` : "Optimal 8h";
+
+    // Half-Moon Night-Darkness Fill (0h = Day Moon -> 8h = Full Night Moon)
+    const halfNight = document.getElementById("sleepHalfMoonNightRect");
+    if (halfNight) {
+      halfNight.setAttribute("width", (norm * 180).toFixed(1));
+    }
+
+    // Sync Moon-Style Night-Shade Slider (0..8h)
+    const moonRange = document.getElementById("sleepMoonRange");
+    const moonShade = document.getElementById("sleepMoonShadeFill");
+    if (moonRange) {
+      moonRange.value = String(hrs);
+      moonRange.style.setProperty("--moon-pct", `${Math.round(norm * 100)}%`);
+    }
+    if (moonShade) {
+      moonShade.setAttribute("y", (29 - norm * 26).toFixed(1));
+    }
 
     const weekBars = document.getElementById("sleepWeekBars");
     weekBars.innerHTML = DATA.days.map((d, i) => {
-      const hPct = Math.min(100, Math.round(((state.sleepHours[i] - 4) / 6) * 100));
+      const dHrs = Math.max(0, Math.min(8, Number(state.sleepHours[i] ?? 0)));
+      const hPct = Math.min(100, Math.round((dHrs / 8) * 100));
       return `
         <div class="sleep-day-col">
           <div class="sleep-day-pill"><span style="height:${hPct}%"></span></div>
@@ -728,7 +844,7 @@
       const dy = 115 - py;
       let ang = Math.atan2(Math.max(0, dy), dx);
       const norm = Math.max(0, Math.min(1, 1 - ang / Math.PI));
-      const hrs = Math.round((4 + norm * 6) * 2) / 2;
+      const hrs = Math.round((norm * 8) * 2) / 2;
       state.sleepHours[state.selectedDay] = hrs;
       renderSleepArc(state.selectedDay);
     };
@@ -739,6 +855,15 @@
     });
     svg.addEventListener("pointermove", (e) => { if (dragging) updateFromPointer(e); });
     svg.addEventListener("pointerup", () => { if (dragging) { dragging = false; saveState(); } });
+
+    const moonRange = document.getElementById("sleepMoonRange");
+    if (moonRange) {
+      moonRange.addEventListener("input", (e) => {
+        state.sleepHours[state.selectedDay] = Math.max(0, Math.min(8, Number(e.target.value) || 0));
+        renderSleepArc(state.selectedDay);
+      });
+      moonRange.addEventListener("change", () => saveState());
+    }
   }
 
   // =========================================================================
@@ -760,11 +885,20 @@
     let phaseIdx = 0;
     let rem = 4;
 
+    const setLungBlue = (yVal) => {
+      const fl = document.getElementById("lungAirFillL");
+      const fr = document.getElementById("lungAirFillR");
+      if (fl) fl.setAttribute("y", yVal);
+      if (fr) fr.setAttribute("y", yVal);
+    };
+
     const applyPhase = () => {
       const p = phases[phaseIdx];
       orb.classList.remove("inhale", "hold", "exhale");
       void orb.offsetWidth;
       orb.classList.add(p.cls);
+      if (p.cls === "inhale" || p.cls === "hold") setLungBlue("32");
+      else setLungBlue("130");
       lbl.textContent = `${p.name} (${rem})`;
     };
 
@@ -773,8 +907,11 @@
       clearInterval(iv);
       iv = null;
       orb.classList.remove("inhale", "hold", "exhale");
+      setLungBlue("130");
       lbl.textContent = "Begin";
     };
+
+    setLungBlue("130");
 
     orb.addEventListener("click", () => {
       if (running) {
@@ -1034,6 +1171,21 @@
     const proteinAvg = Math.round(protSum / 7);
     const quality = Math.round(((vitAvg + minAvg + sysAvg) / 3) * 100);
     const score = Math.round((discipline * 0.45) + (quality * 0.55));
+    const weekMacroTotals = DATA.days.reduce((acc, _, di) => {
+      const dm = getDayMacros(di);
+      acc.calories += dm.calories;
+      acc.protein += dm.protein;
+      acc.carbs += dm.carbs;
+      acc.fats += dm.fats;
+      return acc;
+    }, { calories: 0, protein: 0, carbs: 0, fats: 0 });
+    const prevConsumed = archive[key] && archive[key].macroConsumed ? archive[key].macroConsumed : null;
+    const macroConsumed = {
+      calories: Math.max(prevConsumed ? prevConsumed.calories : 0, Math.round(weekMacroTotals.calories * 4)),
+      protein: Math.max(prevConsumed ? prevConsumed.protein : 0, Math.round(weekMacroTotals.protein * 4)),
+      carbs: Math.max(prevConsumed ? prevConsumed.carbs : 0, Math.round(weekMacroTotals.carbs * 4)),
+      fats: Math.max(prevConsumed ? prevConsumed.fats : 0, Math.round(weekMacroTotals.fats * 4))
+    };
     archive[key] = {
       key,
       short: mShort,
@@ -1042,6 +1194,7 @@
       discipline,
       quality,
       proteinAvg,
+      macroConsumed,
       sysScores: stats.sysScores.map(v => Number(v.toFixed(2))),
       vitScores: stats.vitScores.map(v => Number(v.toFixed(2))),
       minScores: stats.minScores.map(v => Number(v.toFixed(2))),
@@ -1076,6 +1229,21 @@
     "#4D7C0F", // Chromium  -> Cabbage/Cauli/Beans
     "#0891B2"  // Iodine    -> Water, Salt & Dry Fish
   ];
+
+  const FOOD_SHORT_LABELS = {
+    eggs_poultry: "Eggs/Chkn",
+    dryfish_liver: "Dry Fish",
+    milk_curd: "Milk/Curd",
+    juice_mix: "Beet/Carrot",
+    moringa_greens: "Moringa",
+    crucifer_veg: "Cabbage/Veg",
+    vitc_fruits: "Amla/Lemon",
+    daily_pulses: "Pulses",
+    seeds_nuts: "3-Seeds",
+    fruits_pantry: "Peanuts",
+    hydration_desk: "Water/Eyes",
+    workout_recovery: "Workout"
+  };
 
   function renderGlowGraphSvg(list, uid) {
     const w = 920, h = 252, padL = 18, padR = 18, padT = 28, padB = 36;
@@ -1149,7 +1317,7 @@
       const pct = total ? done / total : 0;
       return {
         label: DATA.foodColors[fk].name,
-        short: DATA.foodColors[fk].name.split(" ")[0].slice(0, 10),
+        short: FOOD_SHORT_LABELS[fk] || DATA.foodColors[fk].name.slice(0, 11),
         topLabel: `${done}/${total}`,
         pct,
         color: DATA.foodColors[fk].color
@@ -1194,6 +1362,28 @@
     const wWeeklyEl = document.getElementById("weeklyWaterBars");
     if (wWeeklyEl) {
       wWeeklyEl.innerHTML = `<div class="card-sub" style="margin-bottom:6px">Weekly Total: ${wWeeklyTotal.toFixed(2)} L / ${(wGoal * 7).toFixed(1)} L</div>` + renderGlowGraphSvg(wWeeklyList, "wwater");
+    }
+
+    const wMacroEl = document.getElementById("weeklyMacrosBars");
+    if (wMacroEl) {
+      const wm = DATA.days.reduce((acc, _, di) => {
+        const dm = getDayMacros(di);
+        acc.calories += dm.calories;
+        acc.protein += dm.protein;
+        acc.carbs += dm.carbs;
+        acc.fats += dm.fats;
+        return acc;
+      }, { calories: 0, protein: 0, carbs: 0, fats: 0 });
+      const wtCal = Math.max(1, calc.calories * 7);
+      const wtPro = Math.max(1, calc.proteinGoal * 7);
+      const wtCarb = Math.max(1, calc.carbsG * 7);
+      const wtFat = Math.max(1, calc.fatG * 7);
+      wMacroEl.innerHTML = renderGlowGraphSvg([
+        { label: "Calories", short: "Calories", topLabel: `${wtCal.toLocaleString()} kcal`, barVal: `${wm.calories.toLocaleString()}`, pct: Math.min(1, wm.calories / wtCal), color: "#F59E0B" },
+        { label: "Protein", short: "Protein", topLabel: `${wtPro} g`, barVal: `${wm.protein} g`, pct: Math.min(1, wm.protein / wtPro), color: "#10B981" },
+        { label: "Carbohydrates", short: "Carbohydrates", topLabel: `${wtCarb} g`, barVal: `${wm.carbs} g`, pct: Math.min(1, wm.carbs / wtCarb), color: "#0EA5E9" },
+        { label: "Fats", short: "Fats", topLabel: `${wtFat} g`, barVal: `${wm.fats} g`, pct: Math.min(1, wm.fats / wtFat), color: "#A855F7" }
+      ], "wmacros");
     }
 
     const isWoDone = (val) => val === true || (typeof val === "number" && val > 0);
@@ -1249,7 +1439,7 @@
         const p = (cur.foodScores && cur.foodScores[i]) || 0;
         return {
           label: DATA.foodColors[fk].name,
-          short: DATA.foodColors[fk].name.split(" ")[0].slice(0, 10),
+          short: FOOD_SHORT_LABELS[fk] || DATA.foodColors[fk].name.slice(0, 11),
           topLabel: `${Math.round(p * 100)}%`,
           pct: p,
           color: DATA.foodColors[fk].color
@@ -1290,6 +1480,22 @@
     const mWaterEl = document.getElementById("monthlyWaterBars");
     if (mWaterEl) {
       mWaterEl.innerHTML = `<div class="card-sub" style="margin-bottom:6px">Monthly Est. Total: ${mWaterTotal.toFixed(1)} L / ${(mGoal * 4).toFixed(1)} L</div>` + renderGlowGraphSvg(wMonthlyList, "mwater");
+    }
+
+    const mMacroEl = document.getElementById("monthlyMacrosBars");
+    if (mMacroEl) {
+      const calc = calcProfile();
+      const mm = cur.macroConsumed || { calories: 0, protein: 0, carbs: 0, fats: 0 };
+      const mtCal = Math.max(1, calc.calories * 30);
+      const mtPro = Math.max(1, calc.proteinGoal * 30);
+      const mtCarb = Math.max(1, calc.carbsG * 30);
+      const mtFat = Math.max(1, calc.fatG * 30);
+      mMacroEl.innerHTML = renderGlowGraphSvg([
+        { label: "Calories", short: "Calories", topLabel: `${mtCal.toLocaleString()} kcal`, barVal: `${mm.calories.toLocaleString()}`, pct: Math.min(1, mm.calories / mtCal), color: "#F59E0B" },
+        { label: "Protein", short: "Protein", topLabel: `${mtPro} g`, barVal: `${mm.protein} g`, pct: Math.min(1, mm.protein / mtPro), color: "#10B981" },
+        { label: "Carbohydrates", short: "Carbohydrates", topLabel: `${mtCarb} g`, barVal: `${mm.carbs} g`, pct: Math.min(1, mm.carbs / mtCarb), color: "#0EA5E9" },
+        { label: "Fats", short: "Fats", topLabel: `${mtFat} g`, barVal: `${mm.fats} g`, pct: Math.min(1, mm.fats / mtFat), color: "#A855F7" }
+      ], "mmacros");
     }
   }
 
@@ -2009,6 +2215,7 @@
       applyThemeAndHero();
       renderProfileTab();
       renderDashboard();
+      renderGraphTabs();
       return;
     }
   });
@@ -2126,7 +2333,10 @@
       const id = ttDel.dataset.ttaskDel;
       const tasks = ensureTimedTasks();
       const idx = tasks.findIndex(t => t.id === id);
-      if (idx >= 0) tasks.splice(idx, 1);
+      if (idx >= 0) {
+        const [rem] = tasks.splice(idx, 1);
+        recordTaskEvent("delete", 0, rem ? rem.text : "Task");
+      }
       saveState();
       renderTasksWidget();
       renderTasksTab();
@@ -2136,7 +2346,11 @@
     if (ttRow) {
       const id = ttRow.dataset.ttaskToggle;
       const t = ensureTimedTasks().find(x => x.id === id);
-      if (t) t.done = !t.done;
+      if (t) {
+        t.done = !t.done;
+        if (t.done) recordTaskEvent("complete", 1, t.text, t.id);
+        else removeTaskCompleteEvent(t.id);
+      }
       saveState();
       renderTasksWidget();
       renderTasksTab();
@@ -2434,6 +2648,7 @@
         startAt,
         endAt
       });
+      recordTaskEvent("create", 0, txt);
       if (inp) inp.value = "";
       saveState();
       renderTasksWidget();
