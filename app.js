@@ -23,8 +23,8 @@
       sex: "M",
       heightCm: 168,
       weightKg: 55.0,
-      targetKg: 65.0,
-      paceKgWk: 0.35,
+      targetKg: 70.0,
+      paceKgWk: 0.30,
       activity: "Moderate"
     },
     workouts: DATA.workouts.map((w, i) => ({
@@ -263,12 +263,12 @@
     const calories = Math.round((tdee + calDelta) / 10) * 10;
     const proteinGoal = Math.round(
       p.targetKg < p.weightKg ? p.weightKg * 2.1 :
-      p.targetKg > p.weightKg ? ((p.weightKg + p.targetKg) / 2) * 2.0833 :
+      p.targetKg > p.weightKg ? ((p.weightKg + p.targetKg) / 2) * 2.24 :
       p.weightKg * 1.8
     );
-    const protMin = Math.round(p.weightKg * 2.0);
-    const protMax = Math.round(Math.max(p.weightKg * 2.35, p.targetKg * 2.0));
-    const fatG = Math.round(p.weightKg * 1.4);
+    const protMin = Math.round(p.weightKg * 2.1);
+    const protMax = Math.round(Math.max(p.weightKg * 2.55, p.targetKg * 2.1));
+    const fatG = Math.round(p.weightKg * 1.31);
     const carbsG = Math.round((calories - proteinGoal * 4 - fatG * 9) / 4);
     const waterGoal = Math.round(Math.max(3.2, p.weightKg * 0.064) * 10) / 10;
     const bmiCur = (p.weightKg / ((p.heightCm / 100) ** 2)).toFixed(1);
@@ -289,16 +289,16 @@
 
   // Per-category realistic Carbohydrates (g) & Fats (g) per meal/habit slot
   const MACRO_BY_FKEY = {
-    eggs_poultry: { c: 4, f: 15 },
-    dryfish_liver: { c: 2, f: 6 },
-    milk_curd: { c: 34, f: 12 },
+    eggs_poultry: { c: 58, f: 16 },
+    dryfish_liver: { c: 38, f: 9 },
+    milk_curd: { c: 62, f: 12 },
     daily_pulses: { c: 76, f: 4 },
-    seeds_nuts: { c: 12, f: 16 },
-    fruits_pantry: { c: 56, f: 14 },
-    juice_mix: { c: 32, f: 1 },
+    seeds_nuts: { c: 16, f: 16 },
+    fruits_pantry: { c: 52, f: 14 },
+    juice_mix: { c: 68, f: 2 },
     vitc_fruits: { c: 28, f: 1 },
-    moringa_greens: { c: 18, f: 2 },
-    crucifer_veg: { c: 52, f: 4 },
+    moringa_greens: { c: 14, f: 1 },
+    crucifer_veg: { c: 44, f: 7 },
     workout_recovery: { c: 0, f: 0 },
     hydration_desk: { c: 0, f: 0 }
   };
