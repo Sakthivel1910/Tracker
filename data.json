@@ -18,7 +18,7 @@
     8,
     8.5
   ],
-  "breatheCycles": 4,
+  "breatheCycles": 5,
   "checks": [
     [
       true,
@@ -313,6 +313,14 @@
       "endAt": 1798446138427
     }
   ],
+  "taskStats": {
+    "created": 0,
+    "completed": 0,
+    "missed": 0,
+    "deleted": 0,
+    "score": 0
+  },
+  "taskEvents": [],
   "books": [
     {
       "id": "bk_1798188375086",
@@ -1051,6 +1059,12 @@
       "discipline": 14,
       "quality": 14,
       "proteinAvg": 18,
+      "macroConsumed": {
+        "calories": 7260,
+        "protein": 500,
+        "carbs": 712,
+        "fats": 268
+      },
       "sysScores": [
         0.14,
         0.14,
