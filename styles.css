@@ -2838,3 +2838,31 @@ th { color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; let
   .goal-phase-body { padding: 0 14px 14px; }
   .goal-topic-grid { grid-template-columns: 1fr; }
 }
+
+/* Sleep Day Checkbox */
+.sleep-check-btn {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  border-radius: 5px;
+  border: 1.4px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #0b2424;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.18s ease;
+}
+.sleep-check-btn:hover {
+  border-color: rgba(192, 132, 252, 0.75);
+}
+.sleep-check-btn.checked {
+  background: linear-gradient(135deg, #c084fc, #818cf8);
+  border-color: #e9d5ff;
+  color: #0f172a;
+  box-shadow: 0 0 8px rgba(192, 132, 252, 0.6);
+}

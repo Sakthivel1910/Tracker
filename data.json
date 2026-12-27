@@ -2,6 +2,7 @@
   "selectedDay": 0,
   "waterLiters": [0, 0, 0, 0, 0, 0, 0],
   "sleepHours": [7.5, 7.5, 7.5, 7.5, 7.5, 7.5, 7.5],
+  "sleepChecks": [false, false, false, false, false, false, false],
   "breatheCycles": 0,
   "checks": [
     [false, false, false, false, false, false, false, false, false, false, false, false],

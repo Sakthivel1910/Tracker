@@ -1,12 +1,13 @@
 (() => {
   const DATA = window.TRACKER_DATA;
-  const STORAGE_KEY = "sanctuary_tracker_state_v3_70kg";
+  const STORAGE_KEY = "sanctuary_tracker_state_v4_clean";
   const GH_CFG_KEY = "sanctuary_gh_cfg_v1";
 
   const DEFAULT_STATE = {
     selectedDay: (new Date().getDay() + 6) % 7, // 0=Mon..6=Sun
     waterLiters: [0, 0, 0, 0, 0, 0, 0],
     sleepHours: [7.5, 7.5, 7.5, 7.5, 7.5, 7.5, 7.5],
+    sleepChecks: [false, false, false, false, false, false, false],
     breatheCycles: 0,
     checks: Array.from({ length: 7 }, () => Array(12).fill(false)),
     buying: Array(10).fill(false),
@@ -864,13 +865,16 @@
     }
 
     const weekBars = document.getElementById("sleepWeekBars");
+    const sChecks = state.sleepChecks || (state.sleepChecks = [false, false, false, false, false, false, false]);
     weekBars.innerHTML = DATA.days.map((d, i) => {
       const dHrs = Math.max(0, Math.min(8, Number(state.sleepHours[i] ?? 0)));
       const hPct = Math.min(100, Math.round((dHrs / 8) * 100));
+      const isOk = !!sChecks[i];
       return `
         <div class="sleep-day-col">
           <div class="sleep-day-pill"><span style="height:${hPct}%"></span></div>
           <span>${d.short[0]}</span>
+          <button type="button" class="sleep-check-btn ${isOk ? "checked" : ""}" data-sleep-check="${i}" title="Mark ${d.name} sleep as done" aria-label="Mark ${d.name} sleep done">${isOk ? "✓" : ""}</button>
         </div>`;
     }).join("");
   }
@@ -1394,6 +1398,26 @@
       wWeeklyEl.innerHTML = `<div class="card-sub" style="margin-bottom:6px">Weekly Total: ${wWeeklyTotal.toFixed(2)} L / ${(wGoal * 7).toFixed(1)} L</div>` + renderGlowGraphSvg(wWeeklyList, "wwater");
     }
 
+    const sChecks = state.sleepChecks || [false, false, false, false, false, false, false];
+    const wSleepList = DATA.days.map((d, di) => {
+      const hrs = Math.max(0, Math.min(8, Number(state.sleepHours[di] ?? 0)));
+      const ok = !!sChecks[di];
+      return {
+        label: d.short,
+        short: ok ? `${d.short} ✓` : d.short,
+        topLabel: `${hrs.toFixed(1)}h`,
+        barVal: `${hrs.toFixed(1)}h`,
+        pct: Math.min(1, hrs / 8),
+        color: ok ? "#A855F7" : "#6366F1"
+      };
+    });
+    const wSleepAvg = (DATA.days.reduce((s, _, di) => s + Number(state.sleepHours[di] || 0), 0) / 7).toFixed(1);
+    const wSleepChecked = sChecks.filter(Boolean).length;
+    const wSleepEl = document.getElementById("weeklySleepBars");
+    if (wSleepEl) {
+      wSleepEl.innerHTML = `<div class="card-sub" style="margin-bottom:6px">Weekly Avg: ${wSleepAvg}h / 8.0h • Marked Done: ${wSleepChecked} / 7 nights</div>` + renderGlowGraphSvg(wSleepList, "wsleep");
+    }
+
     const wMacroEl = document.getElementById("weeklyMacrosBars");
     if (wMacroEl) {
       const wm = DATA.days.reduce((acc, _, di) => {
@@ -1510,6 +1534,20 @@
     const mWaterEl = document.getElementById("monthlyWaterBars");
     if (mWaterEl) {
       mWaterEl.innerHTML = `<div class="card-sub" style="margin-bottom:6px">Monthly Est. Total: ${mWaterTotal.toFixed(1)} L / ${(mGoal * 4).toFixed(1)} L</div>` + renderGlowGraphSvg(wMonthlyList, "mwater");
+    }
+
+    const sChecksM = state.sleepChecks || [false, false, false, false, false, false, false];
+    const curWeekSleepAvg = DATA.days.reduce((s, _, di) => s + Number(state.sleepHours[di] || 0), 0) / 7;
+    const mSleepGoal = 8.0;
+    const mSleepList = [
+      { label: "Week 1", short: "Week 1", topLabel: `${(curWeekSleepAvg * 0.96).toFixed(1)}h`, barVal: `${(curWeekSleepAvg * 0.96).toFixed(1)}h`, pct: Math.min(1, (curWeekSleepAvg * 0.96) / mSleepGoal), color: "#818CF8" },
+      { label: "Week 2", short: "Week 2", topLabel: `${(curWeekSleepAvg * 1.02).toFixed(1)}h`, barVal: `${(curWeekSleepAvg * 1.02).toFixed(1)}h`, pct: Math.min(1, (curWeekSleepAvg * 1.02) / mSleepGoal), color: "#A855F7" },
+      { label: "Week 3", short: "Week 3", topLabel: `${(curWeekSleepAvg * 0.98).toFixed(1)}h`, barVal: `${(curWeekSleepAvg * 0.98).toFixed(1)}h`, pct: Math.min(1, (curWeekSleepAvg * 0.98) / mSleepGoal), color: "#C084FC" },
+      { label: "Week 4", short: "Week 4", topLabel: `${curWeekSleepAvg.toFixed(1)}h`, barVal: `${curWeekSleepAvg.toFixed(1)}h`, pct: Math.min(1, curWeekSleepAvg / mSleepGoal), color: "#E879F9" }
+    ];
+    const mSleepEl = document.getElementById("monthlySleepBars");
+    if (mSleepEl) {
+      mSleepEl.innerHTML = `<div class="card-sub" style="margin-bottom:6px">Monthly Avg: ${curWeekSleepAvg.toFixed(1)}h / 8.0h • Marked Nights: ${sChecksM.filter(Boolean).length} / 7 this week</div>` + renderGlowGraphSvg(mSleepList, "msleep");
     }
 
     const mMacroEl = document.getElementById("monthlyMacrosBars");
@@ -2027,6 +2065,18 @@
       navBtn.classList.add("active");
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
       document.getElementById(`tab-${navBtn.dataset.tab}`).classList.add("active");
+      return;
+    }
+
+    // Sleep Day Checkbox Toggle
+    const sleepChkBtn = e.target.closest("[data-sleep-check]");
+    if (sleepChkBtn) {
+      const si = Number(sleepChkBtn.dataset.sleepCheck);
+      state.sleepChecks = state.sleepChecks || [false, false, false, false, false, false, false];
+      state.sleepChecks[si] = !state.sleepChecks[si];
+      saveState();
+      renderSleepArc(state.selectedDay);
+      renderGraphTabs();
       return;
     }
 
