@@ -492,6 +492,15 @@
   function ensureTimedTasks() {
     const now = Date.now();
     if (!Array.isArray(state.timedTasks)) state.timedTasks = [];
+    if (!state.cleanTasksV4) {
+      const isLegacy = (txt) => /Soak 1\/2 cup|Soak Green Gram|Batch roast|Roast 500g Peanuts|Log Sunday AM/i.test(String(txt || ""));
+      state.userTasks = (state.userTasks || []).filter(t => !isLegacy(t.text));
+      state.timedTasks = state.timedTasks.filter(t => !isLegacy(t.text));
+      state.taskEvents = [];
+      state.taskStats = { created: 0, completed: 0, missed: 0, deleted: 0, score: 0 };
+      state.cleanTasksV4 = true;
+      saveState(false);
+    }
     // Migrate legacy userTasks once if timedTasks is empty
     if (state.timedTasks.length === 0 && Array.isArray(state.userTasks) && state.userTasks.length) {
       state.timedTasks = state.userTasks.map((t, i) => ({

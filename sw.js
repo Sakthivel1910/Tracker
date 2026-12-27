@@ -1,13 +1,15 @@
-const CACHE_NAME = "sanctuary-tracker-v1";
+const CACHE_NAME = "sanctuary-tracker-v5-lotus";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./data.js",
+  "./goalData.js",
   "./app.js",
   "./lotusPondEngine.js",
   "./waterShader.js",
-  "./manifest.webmanifest"
+  "./manifest.webmanifest",
+  "./assets/lotus-icon.svg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -29,7 +31,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || event.request.url.includes("api.github.com")) return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-cache" })
       .then((res) => {
         const clone = res.clone();
         caches.open(CACHE_NAME).then((c) => c.put(event.request, clone)).catch(() => {});
@@ -38,3 +40,4 @@ self.addEventListener("fetch", (event) => {
       .catch(() => caches.match(event.request))
   );
 });
+
