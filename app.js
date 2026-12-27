@@ -31,7 +31,8 @@
     books: [],
     booksFinished: 0,
     monthlyArchive: {},
-    recycleBin: []
+    recycleBin: [],
+    goalChecks: {}
   };
 
   let state = loadLocalState();
@@ -1762,6 +1763,163 @@
       <div class="guide-card"><h4>${c.title}</h4><p>${c.body}</p></div>`).join("");
   }
 
+  let goalFilterMode = "all";
+  let goalSearchQuery = "";
+  const goalOpenPhases = new Set(["p1", "p5"]);
+
+  function getGoalItemKey(phaseId, secIdx, itemIdx) {
+    return `${phaseId}_s${secIdx}_${itemIdx}`;
+  }
+
+  function renderGoalTab() {
+    const phases = window.GOAL_PHASES || [];
+    const checks = state.goalChecks || (state.goalChecks = {});
+    const q = goalSearchQuery.trim().toLowerCase();
+
+    let totalItems = 0;
+    let totalDone = 0;
+    let phasesDone = 0;
+
+    const phaseStats = phases.map(ph => {
+      let pTotal = 0;
+      let pDone = 0;
+      ph.sections.forEach((sec, si) => {
+        sec.items.forEach((_, ii) => {
+          pTotal++;
+          if (checks[getGoalItemKey(ph.id, si, ii)]) pDone++;
+        });
+      });
+      if (ph.project) {
+        pTotal++;
+        if (checks[`${ph.id}_proj`]) pDone++;
+      }
+      totalItems += pTotal;
+      totalDone += pDone;
+      if (pTotal > 0 && pDone === pTotal) phasesDone++;
+      const pct = pTotal ? Math.round((pDone / pTotal) * 100) : 0;
+      return { id: ph.id, short: ph.short, title: ph.title, done: pDone, total: pTotal, pct };
+    });
+
+    const overallPct = totalItems ? Math.round((totalDone / totalItems) * 100) : 0;
+    const badgeEl = document.getElementById("goalOverallBadge");
+    if (badgeEl) badgeEl.textContent = `${totalDone} / ${totalItems} • ${overallPct}%`;
+
+    const buildGraphHtml = (label) => `
+      <div class="card-head">
+        <div>
+          <h3>${label}</h3>
+          <p class="card-sub">Principal Architect Mastery Progress across all 22 Phases (Click any phase bar to jump)</p>
+        </div>
+        <span class="chip">${overallPct}% Complete</span>
+      </div>
+      <div class="goal-graph-kpis">
+        <div class="goal-kpi-box"><div class="goal-kpi-lbl">Skills Completed</div><div class="goal-kpi-val">${totalDone}</div></div>
+        <div class="goal-kpi-box"><div class="goal-kpi-lbl">Remaining</div><div class="goal-kpi-val">${totalItems - totalDone}</div></div>
+        <div class="goal-kpi-box"><div class="goal-kpi-lbl">Phases Mastered</div><div class="goal-kpi-val">${phasesDone} / ${phases.length}</div></div>
+        <div class="goal-kpi-box"><div class="goal-kpi-lbl">Overall Progress</div><div class="goal-kpi-val">${overallPct}%</div></div>
+      </div>
+      <div class="goal-bars-scroll">
+        <div class="goal-bars-grid">
+          ${phaseStats.map(ps => `
+            <button type="button" class="goal-bar-col ${ps.pct === 100 ? "is-complete" : ""}" data-goal-jump="${ps.id}" title="${ps.title}: ${ps.done}/${ps.total} (${ps.pct}%)">
+              <span class="goal-bar-pct">${ps.pct}%</span>
+              <div class="goal-bar-track"><div class="goal-bar-fill" style="height:${Math.max(ps.pct, ps.done > 0 ? 4 : 0)}%"></div></div>
+              <span class="goal-bar-lbl">${ps.short}</span>
+            </button>`).join("")}
+        </div>
+      </div>`;
+
+    const topGraph = document.getElementById("goalGraphTop");
+    const botGraph = document.getElementById("goalGraphBottom");
+    if (topGraph) topGraph.innerHTML = buildGraphHtml("Principal Architect Progress Graph (Top Overview)");
+    if (botGraph) botGraph.innerHTML = buildGraphHtml("Principal Architect Progress Graph (Bottom Summary)");
+
+    const listEl = document.getElementById("goalPhasesList");
+    if (!listEl) return;
+
+    listEl.innerHTML = phases.map((ph, pIdx) => {
+      const ps = phaseStats[pIdx];
+      const isOpen = q ? true : goalOpenPhases.has(ph.id);
+
+      let hasVisibleInPhase = false;
+      const sectionsHtml = ph.sections.map((sec, si) => {
+        let secDone = 0;
+        const itemsHtml = sec.items.map((item, ii) => {
+          const key = getGoalItemKey(ph.id, si, ii);
+          const isDone = !!checks[key];
+          if (isDone) secDone++;
+          if (goalFilterMode === "remaining" && isDone) return "";
+          if (goalFilterMode === "done" && !isDone) return "";
+          if (q && !item.toLowerCase().includes(q) && !sec.title.toLowerCase().includes(q) && !ph.title.toLowerCase().includes(q)) return "";
+          hasVisibleInPhase = true;
+          return `
+            <div class="goal-check-item ${isDone ? "checked" : ""}" data-goal-key="${key}" role="checkbox" aria-checked="${isDone}">
+              <span class="goal-check-box">${isDone ? "✓" : ""}</span>
+              <span>${item}</span>
+            </div>`;
+        }).filter(Boolean).join("");
+
+        if (!itemsHtml) return "";
+        return `
+          <div class="goal-section-block">
+            <div class="goal-section-head">
+              <span class="goal-section-title">${sec.title}</span>
+              <span class="goal-section-sub">${secDone} / ${sec.items.length}</span>
+            </div>
+            <div class="goal-topic-grid">${itemsHtml}</div>
+          </div>`;
+      }).filter(Boolean).join("");
+
+      let projHtml = "";
+      if (ph.project) {
+        const pKey = `${ph.id}_proj`;
+        const pDone = !!checks[pKey];
+        const matchesFilter = (goalFilterMode === "all") || (goalFilterMode === "remaining" && !pDone) || (goalFilterMode === "done" && pDone);
+        const matchesSearch = !q || ph.project.toLowerCase().includes(q) || ph.title.toLowerCase().includes(q);
+        if (matchesFilter && matchesSearch) {
+          hasVisibleInPhase = true;
+          projHtml = `
+            <div class="goal-project-row">
+              <div class="goal-check-item ${pDone ? "checked" : ""}" data-goal-key="${pKey}" role="checkbox" aria-checked="${pDone}">
+                <span class="goal-check-box">${pDone ? "✓" : ""}</span>
+                <span><strong>Practical project:</strong> ${ph.project}</span>
+              </div>
+            </div>`;
+        }
+      }
+
+      if (!hasVisibleInPhase && (q || goalFilterMode !== "all")) return "";
+
+      const fpsHtml = ph.frameTargets ? `
+        <div class="goal-fps-table">
+          <h4>Frame-time targets</h4>
+          <div class="goal-fps-grid">
+            ${ph.frameTargets.map(([fps, ms]) => `<div class="goal-fps-pill"><strong>${fps}</strong><span>${ms}</span></div>`).join("")}
+          </div>
+        </div>` : "";
+
+      return `
+        <div class="card goal-phase-card ${isOpen ? "open" : ""}" id="goal-phase-${ph.id}">
+          <button type="button" class="goal-phase-head" data-goal-phase-toggle="${ph.id}">
+            <div class="goal-phase-title-wrap">
+              <span class="goal-phase-title">${ph.title}</span>
+              ${ph.note ? `<span class="goal-phase-note">${ph.note}</span>` : ""}
+            </div>
+            <div class="goal-phase-meta">
+              <span class="goal-phase-count">${ps.done} / ${ps.total} (${ps.pct}%)</span>
+              <div class="goal-phase-mini-bar"><div class="goal-phase-mini-fill" style="width:${ps.pct}%"></div></div>
+              <span class="goal-phase-chevron">▼</span>
+            </div>
+          </button>
+          <div class="goal-phase-body">
+            ${sectionsHtml}
+            ${fpsHtml}
+            ${projHtml}
+          </div>
+        </div>`;
+    }).filter(Boolean).join("") || `<div class="card"><p style="margin:0;color:var(--text-muted)">No matching topics for the current filter.</p></div>`;
+  }
+
   function renderAll() {
     applyThemeAndHero();
     renderDashboard();
@@ -1772,6 +1930,7 @@
     renderBuyingTab();
     renderGraphTabs();
     renderGuideTab();
+    renderGoalTab();
   }
 
   // =========================================================================
@@ -1868,6 +2027,58 @@
       navBtn.classList.add("active");
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
       document.getElementById(`tab-${navBtn.dataset.tab}`).classList.add("active");
+      return;
+    }
+
+    // Goal Tab: Toggle checkbox item
+    const goalKeyEl = e.target.closest("[data-goal-key]");
+    if (goalKeyEl) {
+      const k = goalKeyEl.dataset.goalKey;
+      state.goalChecks = state.goalChecks || {};
+      state.goalChecks[k] = !state.goalChecks[k];
+      saveState();
+      renderGoalTab();
+      return;
+    }
+
+    // Goal Tab: Toggle phase accordion
+    const goalPhaseBtn = e.target.closest("[data-goal-phase-toggle]");
+    if (goalPhaseBtn) {
+      const pid = goalPhaseBtn.dataset.goalPhaseToggle;
+      if (goalOpenPhases.has(pid)) goalOpenPhases.delete(pid);
+      else goalOpenPhases.add(pid);
+      renderGoalTab();
+      return;
+    }
+
+    // Goal Tab: Jump from Top/Bottom Progress Graph bar
+    const goalJumpBtn = e.target.closest("[data-goal-jump]");
+    if (goalJumpBtn) {
+      const pid = goalJumpBtn.dataset.goalJump;
+      goalOpenPhases.add(pid);
+      renderGoalTab();
+      requestAnimationFrame(() => {
+        document.getElementById(`goal-phase-${pid}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      return;
+    }
+
+    // Goal Tab: Filter pills & Expand/Collapse All
+    const goalFilterBtn = e.target.closest("[data-goal-filter]");
+    if (goalFilterBtn) {
+      goalFilterMode = goalFilterBtn.dataset.goalFilter;
+      document.querySelectorAll("[data-goal-filter]").forEach(b => b.classList.toggle("active", b === goalFilterBtn));
+      renderGoalTab();
+      return;
+    }
+    if (e.target.closest("#goalExpandAllBtn")) {
+      (window.GOAL_PHASES || []).forEach(ph => goalOpenPhases.add(ph.id));
+      renderGoalTab();
+      return;
+    }
+    if (e.target.closest("#goalCollapseAllBtn")) {
+      goalOpenPhases.clear();
+      renderGoalTab();
       return;
     }
 
@@ -2250,6 +2461,12 @@
       renderProfileTab();
       renderDashboard();
       renderGraphTabs();
+      return;
+    }
+
+    if (e.target.id === "goalSearchInput") {
+      goalSearchQuery = e.target.value;
+      renderGoalTab();
       return;
     }
   });

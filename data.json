@@ -49,5 +49,6 @@
   "books": [],
   "booksFinished": 0,
   "monthlyArchive": {},
-  "recycleBin": []
+  "recycleBin": [],
+  "goalChecks": {}
 }
