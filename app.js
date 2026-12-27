@@ -1,23 +1,15 @@
 (() => {
   const DATA = window.TRACKER_DATA;
-  const STORAGE_KEY = "sanctuary_tracker_state_v2";
+  const STORAGE_KEY = "sanctuary_tracker_state_v3_70kg";
   const GH_CFG_KEY = "sanctuary_gh_cfg_v1";
 
   const DEFAULT_STATE = {
     selectedDay: (new Date().getDay() + 6) % 7, // 0=Mon..6=Sun
-    waterLiters: [2.5, 1.75, 0, 0, 0, 0, 0],
-    sleepHours: [7.5, 7.0, 8.0, 6.5, 7.5, 8.0, 8.0],
+    waterLiters: [0, 0, 0, 0, 0, 0, 0],
+    sleepHours: [7.5, 7.5, 7.5, 7.5, 7.5, 7.5, 7.5],
     breatheCycles: 0,
-    checks: [
-      [true, true, true, true, true, true, true, true, true, true, false, false],
-      [true, true, true, true, true, false, false, false, false, false, false, false],
-      [true, true, true, true, true, true, true, false, false, false, false, false],
-      Array(12).fill(false),
-      Array(12).fill(false),
-      Array(12).fill(false),
-      Array(12).fill(false)
-    ],
-    buying: [true, true, true, true, true, true, true, true, true, false],
+    checks: Array.from({ length: 7 }, () => Array(12).fill(false)),
+    buying: Array(10).fill(false),
     profile: {
       age: 23,
       sex: "M",
@@ -27,8 +19,8 @@
       paceKgWk: 0.30,
       activity: "Moderate"
     },
-    workouts: DATA.workouts.map((w, i) => ({
-      w1: [8, 12, 12, 6, 10, 45, 30, 30, 10, 16, 3, 10][i] || 0,
+    workouts: DATA.workouts.map(() => ({
+      w1: 0,
       w2: "", w3: "", w4: ""
     })),
     userTasks: structuredClone(DATA.initialTasks),

@@ -138,62 +138,62 @@ window.TRACKER_DATA = {
     }
   ],
   vitamins: [
-    { name: "Vitamin A", rda: "900 mcg", slots: [3, 4, 6], rule: "8:15 AM Juice+Pulp w/ Egg fat" },
-    { name: "Vitamin C", rda: "90 mg", slots: [4, 10], rule: "8:15 AM Amla/Guava (Away Milk)" },
-    { name: "Vitamin D3", rda: "600–4000 IU", slots: [1, 3], rule: "8:00 AM w/ Egg Yolk fats" },
-    { name: "Vitamin E", rda: "15 mg", slots: [2, 3, 8], rule: "6:50 AM 3-Seed Milk + 5:15 Peanuts" },
-    { name: "Vitamin K", rda: "120 mcg", slots: [6, 10], rule: "1:50 PM Moringa right after Ghee" },
-    { name: "Vit B1 Thiamine", rda: "1.2 mg", slots: [3, 4, 8], rule: "8:00–8:15 AM Breakfast + Pulses" },
-    { name: "Vit B2 Riboflavin", rda: "1.3 mg", slots: [2, 3, 5, 6], rule: "Milk 6:50 AM + Eggs 8 + Moringa 1:50" },
-    { name: "Vit B3 Niacin", rda: "16 mg", slots: [5, 8, 10], rule: "Lunch Chicken + 5:15 PM Peanuts" },
-    { name: "Vit B5 Pantothenic", rda: "5 mg", slots: [3, 4, 8], rule: "Whole Eggs every morning @ 8:00" },
-    { name: "Vit B6 Pyridoxine", rda: "1.3 mg", slots: [4, 5, 6, 8], rule: "8:15 AM Pulses + 1:50 PM Moringa" },
-    { name: "Vit B7 Biotin", rda: "30 mcg", slots: [3, 8], rule: "3 Whole Eggs (79%) + Peanuts" },
-    { name: "Vit B9 Folate", rda: "400 mcg", slots: [4], rule: "8:15 AM Pulses + Beet/Amla Pulp" },
-    { name: "Vit B12 Cobalamin", rda: "2.4 mcg", slots: [2, 3, 5, 10], rule: "AM Milk + Eggs + Lunch Curd + Dry Fish" }
+    { name: "Vitamin A", rda: "900 mcg", slots: [2, 3, 4], rule: "8:15 AM Beet/Carrot/Moringa w/ 7:45 AM Egg yolk fat" },
+    { name: "Vitamin C", rda: "90 mg", slots: [3, 9], rule: "8:15 AM Amla Juice+Pulp + Dinner Broccoli/Cabbage (Away Milk)" },
+    { name: "Vitamin D3", rda: "600–4000 IU", slots: [1, 2], rule: "7:45 AM w/ 4 Egg Yolks + Sunday 6:15 AM Sunlight Walk" },
+    { name: "Vitamin E", rda: "15 mg", slots: [2, 7], rule: "7:45 AM Almonds/Walnuts + 7:00 PM 3-Seed Mix & Peanuts" },
+    { name: "Vitamin K", rda: "120 mcg", slots: [3, 4, 9], rule: "8:15 AM Moringa+Curry Leaf + Lunch Keerai + Dinner Broccoli" },
+    { name: "Vit B1 Thiamine", rda: "1.2 mg", slots: [2, 3, 7], rule: "7:45 AM Black Rice + 8:15 AM Pulses + 7:00 PM 3-Seeds" },
+    { name: "Vit B2 Riboflavin", rda: "1.3 mg", slots: [2, 3, 6], rule: "7:45 AM 4 Eggs + 8:15 AM Moringa + 4:30 PM Boiled Milk" },
+    { name: "Vit B3 Niacin", rda: "16 mg", slots: [4, 7, 9], rule: "Lunch Chicken/Paneer + 7:00 PM Peanuts + Dinner Eggs" },
+    { name: "Vit B5 Pantothenic", rda: "5 mg", slots: [2, 3, 9], rule: "4 Whole Eggs @ 7:45 AM + Pulses + Sweet Potato Dinner" },
+    { name: "Vit B6 Pyridoxine", rda: "1.3 mg", slots: [3, 4, 7, 9], rule: "8:15 AM Pulses/Moringa + 7:00 PM Peanuts + Sweet Potato" },
+    { name: "Vit B7 Biotin", rda: "30 mcg", slots: [2, 7], rule: "4 Whole Eggs @ 7:45 AM + 7:00 PM Roasted Peanuts" },
+    { name: "Vit B9 Folate", rda: "400 mcg", slots: [3, 4, 9], rule: "8:15 AM Green Gram/Chana + Lunch Keerai + Broccoli" },
+    { name: "Vit B12 Cobalamin", rda: "2.4 mcg", slots: [2, 4, 6, 9], rule: "Eggs (7:45) + Curd/Fish/Chicken (1:30) + Milk (4:30)" }
   ],
   minerals: [
-    { name: "Iron", rda: "9 mg", slots: [4, 10], rule: "8:15 AM w/ Lemon (70m after Milk)" },
-    { name: "Zinc", rda: "11–14 mg", slots: [2, 3, 4], rule: "6:50 AM 3-Seeds + 8:15 AM Pulses" },
-    { name: "Calcium", rda: "1,000 mg+", slots: [2, 5, 10], rule: "6:50 AM Milk + 1:30 PM Lunch" },
-    { name: "Magnesium", rda: "400–600 mg", slots: [2, 8], rule: "6:50 AM 3-Seed Milk + 5:15 Peanuts" },
-    { name: "Selenium", rda: "55 mcg", slots: [2, 3, 10], rule: "6:50 AM 3-Seed Milk + Eggs AM" },
-    { name: "Potassium", rda: "4,000 mg", slots: [4, 8], rule: "8:15 AM Pulp/Pulses + 5:15 PM Fruit" },
-    { name: "Chromium", rda: "35 mcg", slots: [5, 8, 10], rule: "Wheat + Apple w/ Skin + Garlic/Beans" },
-    { name: "Iodine & Salt", rda: "150 mcg", slots: [0, 10], rule: "5:45 AM Pink Salt + Washed Dry Fish" }
+    { name: "Iron", rda: "9 mg", slots: [3, 4], rule: "8:15 AM Moringa/Pulses w/ Amla Vit C (Zero Morning Milk)" },
+    { name: "Zinc", rda: "11–14 mg", slots: [2, 3, 7], rule: "7:45 AM Eggs + 8:15 AM Pulses + 7:00 PM Pumpkin Seeds" },
+    { name: "Calcium", rda: "1,000 mg+", slots: [4, 6, 9], rule: "1:30 PM Curd + Til (Sesame) + 4:30 PM Boiled Plain Milk" },
+    { name: "Magnesium", rda: "400–600 mg", slots: [2, 7], rule: "7:45 AM Black Rice/Almonds + 7:00 PM 3-Seeds & Peanuts" },
+    { name: "Selenium", rda: "55 mcg", slots: [2, 4, 7], rule: "7:45 AM 4 Eggs + Lunch Fish/Chicken + 7:00 PM Sunflower" },
+    { name: "Potassium", rda: "4,000 mg", slots: [3, 7, 9], rule: "8:15 AM Beet/Carrot Pulp + 7:00 PM Peanuts + Sweet Potato" },
+    { name: "Chromium", rda: "35 mcg", slots: [4, 9], rule: "1:30 PM Whole Rice/Beans + 7:45 PM Broccoli/Garlic" },
+    { name: "Iodine & Salt", rda: "150 mcg", slots: [0, 4, 9], rule: "5:45 AM Pink Salt + Raw Fish (Wk 1) / Dry Fish (Wk 3)" }
   ],
   systems: [
-    { name: "1. Brain & Cognitive Focus", color: "#6366F1", vitIdx: [5, 12], rule: "6:50 AM Ground Flax Milk + 8 AM Eggs" },
-    { name: "2. Nerves & Vagus Reset", color: "#A855F7", vitIdx: [12], minIdx: [3], rule: "Eggs/Milk/Dry Fish + 9:30 PM Vagus Breath" },
-    { name: "3. Eyes & Visual System", color: "#06B6D4", vitIdx: [0], rule: "8:15 AM Juice+Pulp + 1:50 PM Moringa + 20-20-20" },
-    { name: "4. Muscles & Skeleton", color: "#EF4444", slots: [1, 2, 3, 5, 9], rule: "125g Protein Goal + Ragi/Milk + AM Workout" },
-    { name: "5. Heart & Blood Flow", color: "#EC4899", vitIdx: [11], minIdx: [0], rule: "Beet Nitrates + Amla + Pulses + Peanuts" },
-    { name: "6. Lungs & Cellular Energy", color: "#3B82F6", vitIdx: [6, 7], minIdx: [0], rule: "5:45 AM Nasal Breathing + 8:15 Pulses" },
-    { name: "7. Immunity & Lymph Flow", color: "#10B981", vitIdx: [1], minIdx: [1, 4], rule: "Amla/Guava + 6:00 AM Workout + 3.5L Water" },
-    { name: "8. Kidneys & Electrolytes", color: "#1D4ED8", minIdx: [5, 7], rule: "Lemon Citrate + Beet Pulp K+ + 3.5L Water" },
-    { name: "9. Gut & Liver Detox", color: "#16A34A", slots: [4, 5, 10], rule: "Whole Juice Pulp eaten AM + Light 7:45 Dinner" },
-    { name: "10. Endocrine & Hormones", color: "#F59E0B", minIdx: [1, 6], rule: "6:50 Pumpkin Seed Milk + 8 AM Egg Yolks" },
-    { name: "11. Skin Barrier & Collagen", color: "#D946EF", vitIdx: [1, 3], rule: "Amla+Carrot Juice/Pulp + Sunflower Milk" },
-    { name: "12. Hair Follicles & Scalp", color: "#EA580C", vitIdx: [10], minIdx: [0, 4], rule: "8 AM 3 Eggs + 6:50 3-Seed Milk + 4m Scalp" }
+    { name: "1. Brain & Cognitive Focus", color: "#6366F1", vitIdx: [5, 12], rule: "7:45 AM 4 Eggs + Walnuts + Black Rice + 7:00 PM Flax" },
+    { name: "2. Nerves & Vagus Reset", color: "#A855F7", vitIdx: [12], minIdx: [3], rule: "Eggs/Fish/Milk B12 + 7 PM 3-Seeds Mg + 9:30 PM Vagus Breath" },
+    { name: "3. Eyes & Visual System", color: "#06B6D4", vitIdx: [0], rule: "8:15 AM Beet/Carrot/Moringa w/ Egg Fat + 3:30 PM 20-20-20" },
+    { name: "4. Muscles & Skeleton", color: "#EF4444", slots: [1, 2, 4, 6, 9], rule: "140g Protein Goal + 4:30 PM Milk + 1:30 PM Til/Curd + AM Lift" },
+    { name: "5. Heart & Blood Flow", color: "#EC4899", vitIdx: [11], minIdx: [0], rule: "Beet Nitrates + Amla + Black Rice + 7:00 PM Peanuts" },
+    { name: "6. Lungs & Cellular Energy", color: "#3B82F6", vitIdx: [6, 7], minIdx: [0], rule: "5:45 AM Nasal Lungs + 8:15 AM Moringa/Pulses" },
+    { name: "7. Immunity & Lymph Flow", color: "#10B981", vitIdx: [1], minIdx: [1, 4], rule: "8:15 AM Amla + Curry Leaf + 6:00 AM Workout + 3.5L Water" },
+    { name: "8. Kidneys & Electrolytes", color: "#1D4ED8", minIdx: [5, 7], rule: "5:45 AM Lemon Salt + Beet Pulp K+ + 3.5L Water" },
+    { name: "9. Gut & Liver Detox", color: "#16A34A", slots: [3, 4, 9], rule: "Whole Juice Pulp @ 8:15 AM + Broccoli/Cabbage Dinner" },
+    { name: "10. Endocrine & Hormones", color: "#F59E0B", minIdx: [1, 6], rule: "7:45 AM 4 Egg Yolks + 7:00 PM Pumpkin Seeds + 10 PM Sleep" },
+    { name: "11. Skin Barrier & Collagen", color: "#D946EF", vitIdx: [1, 3], rule: "Amla+Carrot Juice/Pulp + 7:00 PM Sunflower Seeds" },
+    { name: "12. Hair Follicles & Scalp", color: "#EA580C", vitIdx: [10], minIdx: [0, 4], rule: "7:45 AM 4 Eggs + Curry Leaf/Moringa + 9:30 PM Scalp" }
   ],
   buyingItems: [
-    { fkey: "eggs_poultry", group: "Eggs & Poultry", items: "42 Whole Eggs + 1.3 kg Chicken Breast/Thigh + 250g Paneer", role: "140g/d Lean Protein, Biotin B7, B12, Se", rule: "4 eggs @ 8:00 AM + 180g chicken/paneer @ 1:30 PM to hit 70kg lean mass." },
+    { fkey: "eggs_poultry", group: "Eggs & Poultry", items: "42 Whole Eggs + 1.0 kg Chicken (Sun Wk 2 & Wk 4) + 500g Paneer", role: "140g/d Lean Protein, Choline, B12, Biotin", rule: "4 eggs @ 7:45 AM + 2 eggs @ 7:45 PM; Chicken on Wk 2 & Wk 4 Sundays." },
     { fkey: "dryfish_liver", group: "Fish & Dry Fish", items: "500g Fresh Raw Fish (Wk 1) + 150g Dry Fish (Wk 3, 1x/mo)", role: "Omega-3 DHA/EPA (Nerves), Vit B12, Bone Ca", rule: "Wk 1: Fresh Raw Fish • Wk 2 & 4: Chicken • Wk 3: Washed Dry Fish (1x/mo)." },
-    { fkey: "milk_curd", group: "Milk & Curd", items: "2.0 L Fresh Milk (6:50 AM w/ 3-Seed) + 1.2 kg Curd", role: "Calcium (400mg), Probiotics, B2 & B12", rule: "Keep morning milk at 6:50 AM (~70m BEFORE 8:15 AM Amla/Iron)." },
-    { fkey: "juice_mix", group: "Juice Mix + Pulp", items: "1 kg Red Beetroot + 1 kg Carrots + 7 Fresh Amla", role: "Vit A (844mcg), Amla C, Nitrates, Fiber Pulp", rule: "Blend 250ml @ 8:15 AM after eggs AND eat ALL pulp as food." },
-    { fkey: "moringa_greens", group: "Moringa Hot Water", items: "Drumstick (Moringa) Powder + Palak / Methi / Mint", role: "Vit K (399%), Vit A (162%), B6 & B2", rule: "Stir 1 tsp powder in hot water @ 1:50 PM (drink + eat powder)." },
-    { fkey: "crucifer_veg", group: "Crucifer & Veg", items: "Cabbage, Cauliflower, Green Beans, Garlic, Potato", role: "Chromium (Cr), Vit K (113mcg), Liver Detox", rule: "Garlic tadka + cabbage/beans for 7:45 PM light dinner." },
-    { fkey: "vitc_fruits", group: "Vit C Fruits", items: "7 Guava, 4 Mosambi, 12 Lemons (+7 Amla in AM Juice)", role: "Vit C (Guava 218mg / Amla 101mg), Citrate", rule: "ALWAYS eat raw—Amla & Guava/Lemon @ 8:15 AM (away from milk)." },
-    { fkey: "daily_pulses", group: "Morning Pulses", items: "Green Gram + Chickpeas (Daily Overnight Soak) + Rajma", role: "Plant Iron (~6mg), Folate B9, Zinc, Protein", rule: "Soak overnight + rinse + eat @ 8:15 AM (before 9 AM office)." },
-    { fkey: "seeds_nuts", group: "Roasted 3-Seed Mix", items: "Pumpkin, Sunflower & Flax Seeds (Mix & Grind) + Almonds", role: "Omega-3, Mg, Vit E, Selenium, Zinc", rule: "Roast Pumpkin+Sunflower+Flax -> grind -> stir in 6:50 AM Milk." },
-    { fkey: "fruits_pantry", group: "Roast Peanuts & More", items: "500g Raw Peanuts (Roast Sep.), 12 Bananas, Apples, Ragi", role: "Vit B3 Niacin, Potassium (4g), Chromium", rule: "Roast Peanuts SEPARATELY (do NOT mix in seeds) -> eat @ 5:15 PM." }
+    { fkey: "milk_curd", group: "Milk, Curd & Til", items: "2.0 L Fresh Milk (4:30 PM Flask) + 1.2 kg Curd + White Til Seeds", role: "Bone Calcium (1,000mg+), Vit K2, B12", rule: "Boil milk & pack in thermos for 4:30 PM (away from Iron meals)." },
+    { fkey: "juice_mix", group: "Juice Mix + Pulp", items: "1 kg Red Beetroot + 1 kg Carrots + 7 Fresh Amla", role: "Vit A, Amla Vit C (3x Iron), Nitrates, Fiber", rule: "Blend 250ml @ 8:15 AM after 4 eggs AND eat ALL pulp as food." },
+    { fkey: "moringa_greens", group: "Moringa + Curry Leaf", items: "Moringa Powder + Curry Leaf Powder + Keerai (Spinach/Greens)", role: "Vit K (399%), Vit A (162%), Iron, B6 & B2", rule: "Mix Moringa+Curry Leaf in 100ml warm water @ 8:15 AM after egg fats." },
+    { fkey: "crucifer_veg", group: "Crucifer & Dinner", items: "1 Broccoli (1x/wk), 2 Cabbage (2x/wk), Beans, Sweet Potato, Potato", role: "Sulforaphane, Vit C, Vit K, Clean Carbs", rule: "7:45 PM Dinner: Broccoli 1x/wk, Cabbage 2x/wk, Sweet Potato/Potato Rice." },
+    { fkey: "vitc_fruits", group: "Vit C & Nerve Nuts", items: "12 Lemons, 7 Amla, 100g Almonds + 100g Walnuts + 70% Dark Choc", role: "Vit C, Nerve Omega-3 (ALA), Vitamin E", rule: "8 Almonds + 2 Walnuts w/ 7:45 AM Eggs; Lemon water @ 5:45 AM." },
+    { fkey: "daily_pulses", group: "Pulses & Black Rice", items: "Green Gram + Chana (Chickpeas) + Black Rice + Toor/Rajma", role: "Anthocyanins (Nerves), Plant Iron, Folate B9", rule: "Soak Green Gram, Chana & Black Rice overnight -> eat @ 8:15 AM." },
+    { fkey: "seeds_nuts", group: "7 PM 3-Seed Mix", items: "Flax (Plain + Mix), Pumpkin & Sunflower Seeds", role: "Nerve Omega-3, Magnesium, Zinc, Vit E", rule: "Eat plain Flax + ground 3-Seed powder @ 7:00 PM post-office." },
+    { fkey: "fruits_pantry", group: "Peanuts & Pantry", items: "500g Raw Peanuts (Roast Sep.), Rice, Sambar Masala, Ghee", role: "Vit B3 Niacin, Potassium, Healthy Fats", rule: "Roast Peanuts SEPARATELY -> eat 35g @ 7:00 PM with 3-Seed Mix." }
   ],
   prepRules: [
-    { when: "Every Night (9:00 PM)", what: "Soak 1/2 cup Green Gram + 1/2 cup Chickpeas for 8:15 AM morning + pack 1:30 PM office lunch & 5:15 PM peanuts." },
-    { when: "Sunday Batch Roasting", what: "Dry roast Pumpkin + Sunflower + Flax seeds at the same time -> grind into jar powder. Roast Peanuts SEPARATELY." },
-    { when: "5:45 AM – 8:25 AM Home", what: "Lemon Water (5:45) -> Workout (6:00) -> Milk+3-Seeds (6:50) -> 3 Eggs + Pulses + Beet/Carrot/Amla Juice+Pulp (8:00–8:15)." },
-    { when: "9:00 AM – 1:50 PM Office", what: "9:00 AM Work (NO 10:30 AM food!) -> 1:30 PM Power Lunch (Curd/Ghee) -> 1:50 PM 1 Tsp Moringa in Hot Water (No Tea)." },
-    { when: "5:15 PM – 10:00 PM Night", what: "5:15 PM 35g Roasted Peanuts + Fruit -> 7:15 PM Warmup -> 7:45 PM Light Dinner -> 9:30 PM Plain Water + Scalp/Vagus -> 10 PM." }
+    { when: "Every Night (9:00 PM)", what: "Soak Green Gram + Chana + Black Rice for 8:15 AM + pack 1:30 PM Sambar/Keerai lunch & boiled 4:30 PM milk flask." },
+    { when: "5:45 AM – 8:30 AM Home", what: "Lemon Salt Water (5:45) -> Workout (6:00) -> 4 Eggs + Black Rice + Walnuts (7:45) -> 100ml Moringa/Curry Leaf + Juice+Pulp + Pulses (8:15)." },
+    { when: "9:00 AM – 7:00 PM Office", what: "9:00 AM Work -> 1:30 PM Packed Sambar + Rice + Keerai/Veg + Curd + Til -> 4:30 PM Boiled Plain Milk (No cooking needed)." },
+    { when: "7:00 PM – 10:00 PM Home", what: "7:00 PM Plain Flax + 3-Seed Mix + Peanuts -> 7:45 PM Sweet Potato/Rice + Broccoli(1x)/Cabbage(2x) + 2 Eggs -> 9:30 PM Sleep Prep." },
+    { when: "Sunday 4-Week Loop", what: "Wk 1: Fresh Raw Fish • Wk 2: Chicken • Wk 3: Washed Dry Fish (1x/mo) • Wk 4: Chicken + Batch Roast 3-Seeds & Peanuts." }
   ],
   workouts: [
     { split: "AM Mon • Push", goal: 10, sets: "3 x 8–10", name: "Pike Push-ups", cue: "Shoulders forward over hands" },
@@ -226,17 +226,17 @@ window.TRACKER_DATA = {
     { title: "Endure", color: "#334155", h: 79 }
   ],
   initialTasks: [
-    { id: "t1", text: "Soak 1/2 cup Green Gram + Chickpeas at 9:00 PM", done: true },
-    { id: "t2", text: "Batch roast & grind Pumpkin + Sunflower + Flax seeds", done: true },
-    { id: "t3", text: "Roast 500g Peanuts separately for 5:15 PM snack", done: false },
-    { id: "t4", text: "Log Sunday AM empty-stomach weight in Profile", done: false }
+    { id: "t1", text: "Soak Green Gram + Chana + Black Rice at 9:00 PM", done: false },
+    { id: "t2", text: "Batch roast & grind Flax + Pumpkin + Sunflower seeds", done: false },
+    { id: "t3", text: "Roast 500g Peanuts separately for 7:00 PM snack", done: false },
+    { id: "t4", text: "Log Sunday AM empty-stomach weight in Profile (55 -> 70 kg)", done: false }
   ],
   guideCards: [
-    { title: "6:50 AM Milk + 3-Seed Powder (Not 9:30 PM)", body: "Milk casein + Pumpkin, Sunflower & Flax fats digest slowly (3–5h). Taking them upright at 6:50 AM fuels morning recovery with zero night bloating and leaves 70 mins before 8:15 AM Amla & Pulses." },
-    { title: "8:15 AM Pulses + Beet/Carrot/Amla Juice & Pulp", body: "Since 9:00 AM–1:30 PM at the office has zero eating, Soaked Green Gram & Chickpeas + Juice + Consumed Pulp are completed pre-commute. Raw Amla Vit C triples plant Iron uptake, and pulp preserves gut fiber." },
-    { title: "1:50 PM Moringa Powder in Hot Water", body: "Moringa carries 399% Vit K and 162% Vit A (both fat-soluble). Drinking 1 tsp in hot water right after Lunch Ghee fats maximizes absorption. Avoid tea/coffee within ±45 mins." },
-    { title: "5:15 PM Roasted Peanuts (Separate)", body: "Keeping Roasted Peanuts separate from the 3-seed powder delivers Vitamin B3 (Niacin), Potassium, and clean evening calories without mixing flavors." },
-    { title: "9:30 PM Light Sleep Routine", body: "Plain warm/chamomile water + 4m Scalp Massage + 4m Vagus breathing 2h after a light 7:45 PM dinner eliminates reflux and unlocks deep 10 PM–2 AM GH & Testosterone recovery." },
+    { title: "8:15 AM Moringa+Curry Leaf + Juice+Pulp (After 4 Eggs)", body: "Moringa & Curry Leaf carry fat-soluble Vitamins A & K plus Iron. Taking 100ml warm Moringa+Curry Leaf right after 7:45 AM Egg Yolks—paired with Amla Vit C & Green Gram/Chana/Black Rice—maximizes both Vitamin A/K and Iron absorption." },
+    { title: "4:30 PM Boiled Plain Milk (Office Flask)", body: "Taking plain milk at 4:30 PM keeps Calcium completely separate from your 8:15 AM Iron/Amla/Pulses and 1:30 PM Keerai lunch, supporting Bone density with zero Iron-absorption conflict." },
+    { title: "7:00 PM Plain Flax + 3-Seed Mix + Peanuts", body: "Right after leaving the office at 7:00 PM, plain Flax + ground Flax/Pumpkin/Sunflower + 35g Roasted Peanuts deliver Omega-3 (ALA), Magnesium, Zinc, and B3 Niacin to recharge your nervous system." },
+    { title: "Nervous System & Bone Stack", body: "4 Whole Eggs (Choline/B12), Walnuts & Flax (Omega-3), Black Rice (anthocyanins), 1 Tbsp Til + 150g Curd + 4:30 PM Milk (Calcium/K2), plus Sunday 6:15 AM Sunlight (D3) build strong bones and calm nerves." },
+    { title: "Sunday 4-Week Protein Rotation", body: "Week 1: Fresh Raw Fish • Week 2: Chicken • Week 3: Washed Dry Fish (once a month) • Week 4: Chicken. Keeps B12, Omega-3 DHA/EPA, and lean muscle recovery optimal." },
     { title: "Private GitHub Repo Sync", body: "Click the GitHub icon in the bottom-left sidebar to connect your private repo and Fine-Grained PAT. Every check, water tap, weight update, and sleep slider syncs directly to data.json." }
   ]
 };
