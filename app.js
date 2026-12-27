@@ -332,8 +332,8 @@
     const dayXp = getDayXp(dIdx);
     const streakDays = state.checks.filter(arr => arr.some(Boolean)).length + 5;
 
-    document.getElementById("heroSubtitle").textContent =
-      `${day.name} (${day.focus}) • ${doneCount} of ${tasks.length} habits done • Zero 10:30 AM office food`;
+    const heroSubEl = document.getElementById("heroSubtitle");
+    if (heroSubEl) heroSubEl.textContent = "";
     document.getElementById("streakLabel").textContent = `${streakDays} days`;
     document.getElementById("xpLabel").textContent = `${dayXp} XP today`;
     document.getElementById("proteinHeroLabel").textContent = `${dayProt}g / ${calc.proteinGoal}g`;
@@ -407,7 +407,7 @@
                 </span>
                 <span class="habit-streak"><svg viewBox="0 0 24 24" width="11" height="11" style="vertical-align:-1px;margin-right:2px" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M12 2c1.5 3.5 5 5.5 5 10a5 5 0 1 1-10 0c0-2.5 1.2-4.8 3-6.5.2 2 1.2 3 2 3.5 0-2.5-.5-4.8 0-7z"/></svg>${streakNum}</span>
               </div>
-              <span class="habit-time">${t.time}${parseTaskDurationSec(t.title) > 0 ? `<span role="button" tabindex="0" class="habit-timer-chip" data-start-timer-day="${dIdx}" data-start-timer-task="${ti}" title="Start routine timer"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>` : ""}</span>
+              <span class="habit-time">${t.time}</span>
             </div>
             <div class="habit-bottom">
               <div>
@@ -796,32 +796,37 @@
   }
 
   // =========================================================================
-  // DRAGGABLE SLEEP MOON ARC
+  // CRESCENT FACE MOON SLEEP TRACKER (0..8h)
   // =========================================================================
   function renderSleepArc(dIdx) {
     const hrs = Math.max(0, Math.min(8, Number(state.sleepHours[dIdx] ?? 7.5)));
-    const norm = Math.max(0, Math.min(1, hrs / 8)); // 0h..8h max
-    const angle = Math.PI * (1 - norm); // pi (left) -> 0 (right)
-    const cx = 120 + 90 * Math.cos(angle);
-    const cy = 115 - 90 * Math.sin(angle);
-
-    const handle = document.getElementById("sleepMoonHandle");
-    handle.setAttribute("transform", `translate(${cx - 120}, ${cy - 25})`);
-
-    const arcLen = 283;
-    const arcFill = document.getElementById("sleepArcFill");
-    arcFill.style.strokeDasharray = `${arcLen}`;
-    arcFill.style.strokeDashoffset = `${arcLen * (1 - norm)}`;
+    const norm = Math.max(0, Math.min(1, hrs / 8));
 
     document.getElementById("sleepHoursText").textContent = `${hrs.toFixed(1)}h`;
     const diff = 8 - hrs;
     document.getElementById("sleepDiffBadge").textContent =
       diff > 0 ? `${diff.toFixed(1)}h short of 8h` : "Optimal 8h";
 
-    // Half-Moon Night-Darkness Fill (0h = Day Moon -> 8h = Full Night Moon)
-    const halfNight = document.getElementById("sleepHalfMoonNightRect");
-    if (halfNight) {
-      halfNight.setAttribute("width", (norm * 180).toFixed(1));
+    // Expressive Crescent Moon Face: Happy (7-8h), Calm (6-6.5h), Sad (<6h)
+    const mouthEl = document.getElementById("sleepMoonMouth");
+    const browEl = document.getElementById("sleepMoonBrow");
+    const moodEl = document.getElementById("sleepMoodText");
+    const svgEl = document.getElementById("sleepSvg");
+    if (hrs >= 7.0) {
+      if (mouthEl) mouthEl.setAttribute("d", "M54 90 Q74 114 95 90");
+      if (browEl) browEl.setAttribute("d", "M62 47 Q72 41 82 47");
+      if (moodEl) moodEl.textContent = "Happy Moon • Great Sleep!";
+      if (svgEl) svgEl.style.filter = "drop-shadow(0 0 14px rgba(125, 211, 252, 0.55))";
+    } else if (hrs >= 6.0) {
+      if (mouthEl) mouthEl.setAttribute("d", "M56 96 Q74 98 92 95");
+      if (browEl) browEl.setAttribute("d", "M62 48 Q72 46 82 48");
+      if (moodEl) moodEl.textContent = "Calm Moon • Aim for 7–8h";
+      if (svgEl) svgEl.style.filter = "drop-shadow(0 0 10px rgba(148, 163, 184, 0.42))";
+    } else {
+      if (mouthEl) mouthEl.setAttribute("d", "M54 104 Q74 84 94 102");
+      if (browEl) browEl.setAttribute("d", "M60 51 Q72 46 82 42");
+      if (moodEl) moodEl.textContent = "Sad Moon • Needs More Sleep";
+      if (svgEl) svgEl.style.filter = "drop-shadow(0 0 8px rgba(99, 102, 241, 0.45)) saturate(0.75)";
     }
 
     // Sync Moon-Style Night-Shade Slider (0..8h)
@@ -848,28 +853,6 @@
   }
 
   function setupSleepDrag() {
-    const svg = document.getElementById("sleepSvg");
-    let dragging = false;
-    const updateFromPointer = (e) => {
-      const rect = svg.getBoundingClientRect();
-      const px = ((e.clientX - rect.left) / rect.width) * 240;
-      const py = ((e.clientY - rect.top) / rect.height) * 135;
-      const dx = px - 120;
-      const dy = 115 - py;
-      let ang = Math.atan2(Math.max(0, dy), dx);
-      const norm = Math.max(0, Math.min(1, 1 - ang / Math.PI));
-      const hrs = Math.round((norm * 8) * 2) / 2;
-      state.sleepHours[state.selectedDay] = hrs;
-      renderSleepArc(state.selectedDay);
-    };
-    svg.addEventListener("pointerdown", (e) => {
-      dragging = true;
-      svg.setPointerCapture(e.pointerId);
-      updateFromPointer(e);
-    });
-    svg.addEventListener("pointermove", (e) => { if (dragging) updateFromPointer(e); });
-    svg.addEventListener("pointerup", () => { if (dragging) { dragging = false; saveState(); } });
-
     const moonRange = document.getElementById("sleepMoonRange");
     if (moonRange) {
       moonRange.addEventListener("input", (e) => {
@@ -2447,185 +2430,10 @@
   });
 
   function setupTimerWidget() {
-    let targetSec = 120;
-    let remainingSec = 120;
-    let tRunning = false;
-    let tIv = null;
-    let linkedTask = null; // { di, ti, label }
-
-    let swElapsed = 0;
-    let swRunning = false;
-    let swIv = null;
-
-    const dispEl = document.getElementById("timerDisplay");
-    const startBtn = document.getElementById("timerStartBtn");
-    const linkedPill = document.getElementById("timerLinkedPill");
-    const linkedTxt = document.getElementById("timerLinkedText");
-    const swDispEl = document.getElementById("swDisplay");
-    const swStartBtn = document.getElementById("swStartBtn");
-
-    const fmt = (sec) => {
-      const s = Math.max(0, Math.round(sec));
-      const mm = String(Math.floor(s / 60)).padStart(2, "0");
-      const ss = String(s % 60).padStart(2, "0");
-      return `${mm}:${ss}`;
-    };
-
-    const dialCirc = 2 * Math.PI * 28;
-    const tArc = document.getElementById("timerDialArc");
-    const swArc = document.getElementById("swDialArc");
-    if (tArc) tArc.style.strokeDasharray = `${dialCirc}`;
-    if (swArc) swArc.style.strokeDasharray = `${dialCirc}`;
-
-    const renderTimer = () => {
-      if (dispEl) dispEl.textContent = fmt(remainingSec);
-      if (startBtn) startBtn.textContent = tRunning ? "Pause" : "Start";
-      const pct = targetSec > 0 ? Math.max(0, Math.min(1, remainingSec / targetSec)) : 0;
-      if (tArc) tArc.style.strokeDashoffset = `${dialCirc * (1 - pct)}`;
-      const tHand = document.getElementById("timerHand");
-      if (tHand) tHand.setAttribute("transform", `rotate(${((1 - pct) * 360).toFixed(1)} 32 32)`);
-      if (linkedPill && linkedTxt) {
-        if (linkedTask) {
-          linkedPill.classList.remove("hidden");
-          linkedTxt.textContent = `Linked: ${linkedTask.label}`;
-        } else {
-          linkedPill.classList.add("hidden");
-        }
-      }
-    };
-
-    const renderSw = () => {
-      if (swDispEl) swDispEl.textContent = fmt(swElapsed);
-      if (swStartBtn) swStartBtn.textContent = swRunning ? "Pause" : "Start";
-      const secFrac = (swElapsed % 60) / 60;
-      if (swArc) swArc.style.strokeDashoffset = `${dialCirc * (1 - secFrac)}`;
-      const sHand = document.getElementById("swHand");
-      if (sHand) sHand.setAttribute("transform", `rotate(${(secFrac * 360).toFixed(1)} 32 32)`);
-    };
-
-    const stopTimer = () => {
-      tRunning = false;
-      clearInterval(tIv);
-      tIv = null;
-      renderTimer();
-    };
-
-    const stopSw = () => {
-      swRunning = false;
-      clearInterval(swIv);
-      swIv = null;
-      renderSw();
-    };
-
-    const finishLinkedTask = () => {
-      if (!linkedTask) return;
-      const { di, ti, label } = linkedTask;
-      if (!state.checks[di]) state.checks[di] = [];
-      state.checks[di][ti] = true;
-      saveState();
-      renderAll();
-      showToast(`Timer finished — "${label}" marked done!`);
-      linkedTask = null;
-      renderTimer();
-    };
-
-    const tickTimer = () => {
-      remainingSec = Math.max(0, remainingSec - 1);
-      if (remainingSec === 0) {
-        stopTimer();
-        if (linkedTask) finishLinkedTask();
-        else showToast("Timer complete!");
-        return;
-      }
-      renderTimer();
-    };
-
-    if (startBtn) {
-      startBtn.addEventListener("click", () => {
-        if (tRunning) {
-          stopTimer();
-        } else {
-          if (remainingSec <= 0) remainingSec = targetSec;
-          tRunning = true;
-          tIv = setInterval(tickTimer, 1000);
-          renderTimer();
-        }
-      });
-    }
-
-    document.getElementById("timerStopBtn")?.addEventListener("click", stopTimer);
-    document.getElementById("timerResetBtn")?.addEventListener("click", () => {
-      stopTimer();
-      remainingSec = targetSec;
-      renderTimer();
-    });
-    document.getElementById("timerUnlinkBtn")?.addEventListener("click", () => {
-      linkedTask = null;
-      renderTimer();
-    });
-
-    if (swStartBtn) {
-      swStartBtn.addEventListener("click", () => {
-        if (swRunning) {
-          stopSw();
-        } else {
-          swRunning = true;
-          swIv = setInterval(() => { swElapsed += 1; renderSw(); }, 1000);
-          renderSw();
-        }
-      });
-    }
-    document.getElementById("swStopBtn")?.addEventListener("click", stopSw);
-    document.getElementById("swResetBtn")?.addEventListener("click", () => {
-      stopSw();
-      swElapsed = 0;
-      renderSw();
-    });
-
-    document.querySelectorAll("[data-preset-sec]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        stopTimer();
-        targetSec = Number(btn.dataset.presetSec) || 120;
-        remainingSec = targetSec;
-        document.querySelectorAll("[data-preset-sec]").forEach(b => b.classList.toggle("active", b === btn));
-        renderTimer();
-      });
-    });
-
-    window.__startRoutineTimer = (di, ti, label, sec) => {
-      stopTimer();
-      targetSec = sec;
-      remainingSec = sec;
-      linkedTask = { di, ti, label };
-      document.querySelectorAll("[data-preset-sec]").forEach(b => b.classList.toggle("active", Number(b.dataset.presetSec) === sec));
-      document.querySelector('.nav-btn[data-tab="dashboard"]').click();
-      document.getElementById("heroBanner")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      renderTimer();
-      showToast(`Timer loaded for ${label} (${fmt(sec)}) — press Start!`);
-    };
-
-    const updateAnalogClock = () => {
-      const now = new Date();
-      const s = now.getSeconds();
-      const m = now.getMinutes() + s / 60;
-      const h = (now.getHours() % 12) + m / 60;
-      const hHand = document.getElementById("clockHourHand");
-      const mHand = document.getElementById("clockMinHand");
-      const sHand = document.getElementById("clockSecHand");
-      const txt = document.getElementById("liveClockText");
-      if (hHand) hHand.setAttribute("transform", `rotate(${(h * 30).toFixed(1)} 32 32)`);
-      if (mHand) mHand.setAttribute("transform", `rotate(${(m * 6).toFixed(1)} 32 32)`);
-      if (sHand) sHand.setAttribute("transform", `rotate(${(s * 6).toFixed(1)} 32 32)`);
-      if (txt) txt.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    };
-    updateAnalogClock();
-    setInterval(updateAnalogClock, 1000);
-
-    renderTimer();
-    renderSw();
+    // Hero clock, timer, and stopwatch removed per user preference.
   }
 
-  document.getElementById("quickAddBtn").addEventListener("click", () => {
+  document.getElementById("quickAddBtn")?.addEventListener("click", () => {
     document.querySelector('.nav-btn[data-tab="tasks"]')?.click();
     document.getElementById("newTaskTitleInput")?.focus();
   });
