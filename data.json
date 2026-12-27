@@ -283,6 +283,36 @@
       }
     ]
   },
+  "timedTasks": [
+    {
+      "id": "t1",
+      "text": "Soak 1/2 cup Green Gram + Chickpeas at 9:00 PM",
+      "done": false,
+      "startAt": 1798359738427,
+      "endAt": 1798446138427
+    },
+    {
+      "id": "t2",
+      "text": "Batch roast & grind Pumpkin + Sunflower + Flax seeds",
+      "done": false,
+      "startAt": 1798359738427,
+      "endAt": 1798446138427
+    },
+    {
+      "id": "t3",
+      "text": "Roast 500g Peanuts separately for 5:15 PM snack",
+      "done": false,
+      "startAt": 1798359738427,
+      "endAt": 1798446138427
+    },
+    {
+      "id": "t4",
+      "text": "Log Sunday AM empty-stomach weight in Profile",
+      "done": false,
+      "startAt": 1798359738427,
+      "endAt": 1798446138427
+    }
+  ],
   "books": [
     {
       "id": "bk_1798188375086",
