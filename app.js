@@ -508,11 +508,25 @@
         endAt: now + 24 * 3600 * 1000
       }));
     }
-    // Automatically drop tasks whose 24-hour window has ended (-1 if missed!)
-    const expired = state.timedTasks.filter(t => t && typeof t.endAt === "number" && t.endAt <= now);
-    if (expired.length) {
-      expired.forEach(t => { if (!t.done) recordTaskEvent("miss", -1, t.text); });
-      state.timedTasks = state.timedTasks.filter(t => t && typeof t.endAt === "number" && t.endAt > now);
+    // Completed tasks whose 24h window ended are cleared; uncompleted tasks roll over to the next day until completed or removed
+    let changed = false;
+    const nextList = [];
+    state.timedTasks.forEach(t => {
+      if (!t || typeof t.endAt !== "number") return;
+      if (t.endAt <= now) {
+        changed = true;
+        if (t.done) return; // Completed 24h task finished its cycle
+        while (t.endAt <= now) {
+          recordTaskEvent("miss", -1, t.text);
+          t.startAt = t.endAt;
+          t.endAt = t.startAt + 24 * 3600 * 1000;
+          t.rollovers = (t.rollovers || 0) + 1;
+        }
+      }
+      nextList.push(t);
+    });
+    if (changed) {
+      state.timedTasks = nextList;
       saveState(false);
     }
     return state.timedTasks;
@@ -545,7 +559,7 @@
             <span class="liquid-cb-fill"></span>
             <svg class="liquid-cb-tick" viewBox="0 0 14 14"><path d="M2.5 7.5L5.5 10.5L11.5 3.5"/></svg>
           </span>
-          <span class="task-txt">${t.text}<span class="task-window-badge">${fmtRemaining24h(t.endAt - now)}</span></span>
+          <span class="task-txt">${t.text}<span class="task-window-badge">${t.rollovers ? `Carried (${t.rollovers}d) • ` : ""}${fmtRemaining24h(t.endAt - now)}</span></span>
         </div>
       </div>`).join("");
   }
