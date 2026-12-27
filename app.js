@@ -736,35 +736,37 @@
           ${addBtnHtml}
         </div>
         <div class="shelf-props-right">
-          <svg viewBox="0 0 48 58" width="44" height="54" title="Lotus Sanctuary Bonsai">
-            <path d="M24 34 Q18 22 10 18 M24 34 Q28 20 36 14 M24 34 L25 10" stroke="#78350f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-            <circle cx="10" cy="18" r="5" fill="#c4b5fd"/><circle cx="10" cy="24" r="3.5" fill="#a78bfa"/>
-            <circle cx="25" cy="10" r="6" fill="#ddd6fe"/><circle cx="25" cy="17" r="4.2" fill="#8b5cf6"/>
-            <circle cx="36" cy="14" r="5.5" fill="#c4b5fd"/><circle cx="36" cy="20" r="3.8" fill="#a78bfa"/>
-            <circle cx="19" cy="22" r="4.5" fill="#4ade80" opacity="0.8"/>
-            <path d="M14 34 L34 34 Q37 44 31 53 L17 53 Q11 44 14 34 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
-            <path d="M14 40 Q24 44 34 40" fill="none" stroke="#3b82f6" stroke-width="1.5"/>
+          <svg viewBox="0 0 60 72" width="70" height="84" title="Lotus Sanctuary Bonsai">
+            <path d="M30 42 Q22 28 12 22 M30 42 Q36 25 46 18 M30 42 L31 12" stroke="#78350f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <circle cx="12" cy="22" r="6.5" fill="#c4b5fd"/><circle cx="12" cy="30" r="4.5" fill="#a78bfa"/>
+            <circle cx="31" cy="12" r="7.5" fill="#ddd6fe"/><circle cx="31" cy="21" r="5.2" fill="#8b5cf6"/>
+            <circle cx="46" cy="18" r="6.8" fill="#c4b5fd"/><circle cx="46" cy="26" r="4.8" fill="#a78bfa"/>
+            <circle cx="24" cy="28" r="5.5" fill="#4ade80" opacity="0.85"/>
+            <circle cx="38" cy="30" r="5.2" fill="#22c55e" opacity="0.82"/>
+            <path d="M16 42 L44 42 Q48 56 40 67 L20 67 Q12 56 16 42 Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+            <path d="M16 50 Q30 55 44 50" fill="none" stroke="#3b82f6" stroke-width="1.8"/>
           </svg>
           <div class="goal-frame">
             <strong>${fin}</strong>
             <span>of 20 books</span>
           </div>
           <div class="candle-prop" title="Sanctuary Candle"><span class="candle-flame"></span></div>
-          <svg class="cat-prop" viewBox="0 0 46 52" title="Sanctuary Cat">
-            <path d="M13 48 L13 28 Q13 20 22 20 Q31 20 31 28 L31 48 Z" fill="#18181b"/>
-            <path d="M16 48 L16 32 Q22 29 28 32 L28 48 Z" fill="#27272a"/>
-            <circle cx="22" cy="15" r="8.5" fill="#18181b"/>
-            <polygon points="14,11 13,2 20,8" fill="#18181b"/>
-            <polygon points="30,11 31,2 24,8" fill="#18181b"/>
-            <polygon points="15,9 14.5,4 18.5,7.5" fill="#f472b6" opacity="0.65"/>
-            <polygon points="29,9 29.5,4 25.5,7.5" fill="#f472b6" opacity="0.65"/>
-            <path d="M31 42 Q41 38 39 26 Q38 22 35 23" stroke="#18181b" stroke-width="3.6" stroke-linecap="round" fill="none"/>
-            <path d="M15 22 Q22 25 29 22" stroke="#ef4444" stroke-width="2.2" fill="none"/>
-            <circle cx="22" cy="24.5" r="2.2" fill="#facc15"/>
-            <ellipse class="cat-eye" cx="18.5" cy="15" rx="1.8" ry="2.0" fill="#fde047"/>
-            <ellipse class="cat-eye" cx="25.5" cy="15" rx="1.8" ry="2.0" fill="#fde047"/>
-            <circle cx="18.8" cy="14.4" r="0.6" fill="#09090b"/>
-            <circle cx="25.8" cy="14.4" r="0.6" fill="#09090b"/>
+          <svg class="cat-prop" viewBox="0 0 64 74" title="Sanctuary Cat">
+            <path d="M18 68 L18 40 Q18 28 30 28 Q42 28 42 40 L42 68 Z" fill="#18181b"/>
+            <path d="M22 68 L22 45 Q30 41 38 45 L38 68 Z" fill="#27272a"/>
+            <circle cx="30" cy="21" r="11.5" fill="#18181b"/>
+            <polygon points="19,15 17,3 27,11" fill="#18181b"/>
+            <polygon points="41,15 43,3 33,11" fill="#18181b"/>
+            <polygon points="20,13 19,6 25,10.5" fill="#f472b6" opacity="0.65"/>
+            <polygon points="40,13 41,6 35,10.5" fill="#f472b6" opacity="0.65"/>
+            <path d="M42 60 Q57 54 54 36 Q52 29 48 31" stroke="#18181b" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+            <path d="M20 31 Q30 35 40 31" stroke="#ef4444" stroke-width="2.6" fill="none"/>
+            <circle cx="30" cy="34.5" r="2.8" fill="#facc15"/>
+            <ellipse class="cat-eye" cx="25" cy="21" rx="2.4" ry="2.6" fill="#fde047"/>
+            <ellipse class="cat-eye" cx="35" cy="21" rx="2.4" ry="2.6" fill="#fde047"/>
+            <circle cx="25.4" cy="20.2" r="0.9" fill="#09090b"/>
+            <circle cx="35.4" cy="20.2" r="0.9" fill="#09090b"/>
+            <path d="M16 23 L10 21 M16 26 L10 27 M44 23 L50 21 M44 26 L50 27" stroke="rgba(226,232,240,0.45)" stroke-width="1" stroke-linecap="round"/>
           </svg>
         </div>
       </div>
@@ -813,18 +815,18 @@
     const moodEl = document.getElementById("sleepMoodText");
     const svgEl = document.getElementById("sleepSvg");
     if (hrs >= 7.0) {
-      if (mouthEl) mouthEl.setAttribute("d", "M54 90 Q74 114 95 90");
-      if (browEl) browEl.setAttribute("d", "M62 47 Q72 41 82 47");
+      if (mouthEl) mouthEl.setAttribute("d", "M66 104 Q88 124 110 104");
+      if (browEl) browEl.setAttribute("d", "M68 57 Q82 49 96 56");
       if (moodEl) moodEl.textContent = "Happy Moon • Great Sleep!";
-      if (svgEl) svgEl.style.filter = "drop-shadow(0 0 14px rgba(125, 211, 252, 0.55))";
+      if (svgEl) svgEl.style.filter = "drop-shadow(0 0 16px rgba(125, 211, 252, 0.58))";
     } else if (hrs >= 6.0) {
-      if (mouthEl) mouthEl.setAttribute("d", "M56 96 Q74 98 92 95");
-      if (browEl) browEl.setAttribute("d", "M62 48 Q72 46 82 48");
+      if (mouthEl) mouthEl.setAttribute("d", "M68 109 Q88 111 106 108");
+      if (browEl) browEl.setAttribute("d", "M68 58 Q82 56 96 58");
       if (moodEl) moodEl.textContent = "Calm Moon • Aim for 7–8h";
       if (svgEl) svgEl.style.filter = "drop-shadow(0 0 10px rgba(148, 163, 184, 0.42))";
     } else {
-      if (mouthEl) mouthEl.setAttribute("d", "M54 104 Q74 84 94 102");
-      if (browEl) browEl.setAttribute("d", "M60 51 Q72 46 82 42");
+      if (mouthEl) mouthEl.setAttribute("d", "M66 116 Q88 96 108 115");
+      if (browEl) browEl.setAttribute("d", "M66 61 Q82 55 96 51");
       if (moodEl) moodEl.textContent = "Sad Moon • Needs More Sleep";
       if (svgEl) svgEl.style.filter = "drop-shadow(0 0 8px rgba(99, 102, 241, 0.45)) saturate(0.75)";
     }
